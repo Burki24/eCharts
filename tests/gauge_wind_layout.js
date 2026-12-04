@@ -282,10 +282,27 @@ for (const mode of ['symcon', 'ipsview']) {
         resize();
         assertFacetedPointer(true);
 
+        const rotorImage = 'data:image/svg+xml;base64,c3Zn';
+        update({speed: 12, style: {...model.style, animationEnabled: true, rotorImage}});
+        const svgRotor = () => elements().find(e => e.type === 'image' && e.style.image === rotorImage);
+        const svgRotation = () => svgRotor().animators.find(animator => animator.scope === 'keyframe');
+        const sprite = svgRotor(), spriteAnimation = svgRotation();
+        assert.ok(spriteAnimation);
+        assert.equal(leaf(), undefined);
+        assert.equal(sprite.style.x, -sprite.style.width / 2);
+        assert.equal(sprite.style.y, -sprite.style.height / 2);
+        assert.deepEqual(Array.from(sprite.transformCoordToGlobal(0, 0)), [sprite.x, sprite.y]);
+        update({direction: 185});
+        assert.equal(svgRotor(), sprite, 'Bearing updates must preserve the SVG rotor and its animation phase.');
+        assert.equal(svgRotation(), spriteAnimation);
         update({speed: null});
         assert.ok(elements().every(e => e.type !== 'tspan' || !e.style.text.includes('km/h')));
         update({speed: 0});
+        assert.equal(svgRotation(), undefined);
         assert.ok(elements().some(e => e.type === 'tspan' && e.style.text === '0,00 km/h'));
+        update({style: {...model.style, rotorImage: ''}, speed: 12});
+        assert.ok(leaf() && rotation());
+        assert.equal(svgRotor(), undefined);
         update({style: {...sideStyle, showRotor: false, twoTonePointer: false}, speed: 12});
         assert.equal(leaf(), undefined);
         const simple = series().getData().getItemGraphicEl(0);

@@ -28,6 +28,16 @@ Unter **Kompass → Position des Windrotors** wählst Du **In der Windrose**,
 seitlichen Position steht der Geschwindigkeitswert direkt unter dem Rotor.
 Ist die Anzeige zu schmal, wandern Rotor und Wert gemeinsam unter die Rose.
 
+Unter **Kompass → Rotorform** wählst Du **Blatt**, **Dreiflügeliger Rotor**
+oder **Eigener Rotor (SVG)**. Für ein eigenes Motiv lade eine SVG-Datei bis
+12 KiB mit gültiger `viewBox` hoch. Lege die Nabe in die Mitte der `viewBox`,
+damit sich das Motiv mittig dreht. Unterstützt sind einfache SVG-Formen,
+Pfade und lokale Farbverläufe.
+Unter **Farben → Rotorfarbe** kannst Du jedes Motiv einfärben. **Automatisch**
+verwendet bei den mitgelieferten Formen Mintgrün und beim eigenen SVG seine
+Originalfarben. Transparente Bereiche lassen weiterhin den Hintergrund
+durchscheinen.
+
 Unter **Kompass → Zeigerform** kannst Du die **Facettierte Nadel** mit heller
 und dunkler Fläche sowie einem leichten Schatten wählen. Diese Form hat zwei
 Enden. Für zwei Enden bei der **Flachen Nadel** aktiviere **Zweifarbige Nadel**.

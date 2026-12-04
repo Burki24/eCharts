@@ -156,6 +156,31 @@
                 },
                 {
                     "type": "Select",
+                    "name": "RotorShape",
+                    "caption": "Wind rotor shape",
+                    "options": [
+                        {
+                            "caption": "Leaf rotor",
+                            "value": "leaf"
+                        },
+                        {
+                            "caption": "Three-blade rotor",
+                            "value": "three-blade"
+                        },
+                        {
+                            "caption": "Custom rotor (SVG)",
+                            "value": "custom"
+                        }
+                    ]
+                },
+                {
+                    "type": "SelectFile",
+                    "name": "RotorSvg",
+                    "caption": "Custom rotor (SVG)",
+                    "extensions": ".svg"
+                },
+                {
+                    "type": "Select",
                     "name": "PointerShape",
                     "caption": "Wind needle shape",
                     "options": [
@@ -304,7 +329,7 @@
                             "caption": "Rotor color",
                             "width": "225px",
                             "allowTransparent": true,
-                            "transparentCaption": "Automatic (theme)"
+                            "transparentCaption": "Automatic (default or SVG colors)"
                         }
                     ]
                 },

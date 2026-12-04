@@ -135,9 +135,9 @@ final class EChartsSvgImage
     ];
 
     /** @return array{dataUri: string, viewBox: string, width: float, height: float} */
-    public static function Import(string $fileData): array
+    public static function Import(string $fileData, int $maxFileBytes = self::MAX_FILE_BYTES): array
     {
-        return self::ImportDocument($fileData, 'image');
+        return self::ImportDocument($fileData, 'image', $maxFileBytes);
     }
 
     /** Inert image paints additionally permit bounded, non-nested local patterns. */
@@ -152,14 +152,14 @@ final class EChartsSvgImage
         return self::ImportDocument($fileData, 'compass');
     }
 
-    private static function ImportDocument(string $fileData, string $profile): array
+    private static function ImportDocument(string $fileData, string $profile, int $maxFileBytes = self::MAX_FILE_BYTES): array
     {
         $root = EChartsSvgInput::Load(
             $fileData,
-            self::MAX_INPUT_BYTES,
-            self::MAX_FILE_BYTES,
+            min(self::MAX_INPUT_BYTES, intdiv($maxFileBytes * 3, 2)),
+            $maxFileBytes,
             'The selected SVG background is empty or too large.',
-            'The SVG background exceeds the 256 KiB import limit.'
+            'The SVG background exceeds the ' . ($maxFileBytes / 1024) . ' KiB import limit.'
         );
         $document = $root->ownerDocument;
         $viewBox = self::NormalizeViewBox($root->getAttribute('viewBox'));

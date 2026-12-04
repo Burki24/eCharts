@@ -71,20 +71,28 @@
         var duration = animate && model.speed > 0
             ? Math.round(clamp(4500 / (1 + model.speed / 5), 320, 4500)) : 0;
         var color = style.rotorColor || '#70CBAF';
-        var signature = [x, y, radius, duration, color].join('|');
+        var image = style.rotorImage || '';
+        var signature = [x, y, radius, duration, color, image].join('|');
         if (signature === rotorSignature) { return; }
         rotorSignature = signature;
-        var leaf = {id: 'wind-leaf', type: 'polygon', $action: 'replace', silent: true, z: 2,
-            x: x, y: y, shape: {smooth: 0.3, points: [
+        var rotor = {id: 'wind-leaf', $action: 'replace', silent: true, z: 2, x: x, y: y};
+        if (image) {
+            rotor.type = 'image';
+            rotor.style = {image: image, x: -radius, y: -radius, width: radius * 2, height: radius * 2};
+        } else {
+            rotor.type = 'polygon';
+            rotor.shape = {smooth: 0.3, points: [
                 [0, -radius], [radius * 0.46, -radius * 0.25], [radius * 0.28, radius * 0.34],
                 [-radius * 0.15, radius * 0.62], [-radius * 0.32, radius * 0.94],
                 [-radius * 0.27, radius * 0.47], [-radius * 0.48, -radius * 0.13]
-            ]}, style: {fill: color}};
+            ]};
+            rotor.style = {fill: color};
+        }
         if (duration) {
-            leaf.keyframeAnimation = {duration: duration, loop: true,
+            rotor.keyframeAnimation = {duration: duration, loop: true,
                 keyframes: [{percent: 0, rotation: 0}, {percent: 1, rotation: -2 * Math.PI, easing: 'linear'}]};
         }
-        graphic.push(leaf);
+        graphic.push(rotor);
     }
 
     function separateRotorLayout(width, height, top, font, speed, position) {

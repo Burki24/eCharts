@@ -51,6 +51,22 @@ steht der formatierte Originalwert unter dem Rotor. Bei zu schmaler Ausgabe
 werden Rotor und Wert als Block unter die Windrose gesetzt. Bei fehlender
 Geschwindigkeitsquelle fällt nur der Wert weg.
 
+`RotorShape=leaf|three-blade|custom` ergänzt die Motivwahl für beide
+Designer. `leaf` verwendet dieselbe native Darstellung und Animation wie
+bisher. Die beiden SVG-Formen teilen das jeweilige Bild zwischen
+Live-Vorschau, Kachel und IPSView. Der eigene Upload in `RotorSvg` verwendet
+die bestehende Prüfung für passive SVG-Grafiken mit einem Limit von
+12 KiB. Der vollständige Bildausschnitt passt in den Drehkreis und dreht
+sich um die Mitte der `viewBox`. Eine gesetzte `RotorColor` ersetzt bei
+eigenen SVGs die sichtbaren Farben unter Erhalt des Alphakanals.
+`RotorColor=-1` erhält die Originalfarben des Uploads und zeigt die
+mitgelieferten Motive in Mintgrün. Ein Upload wird ausgewertet, wenn der
+Rotor sichtbar ist und die Form `custom` gewählt wurde. Die
+Designvererbung und Kopierfunktion gelten auch für die neuen Felder.
+Bei großen Windrosen betten die Designer-Vorschauen die geprüfte Geometrie
+mit eigenen IDs direkt ein. So passen beide Vorschauen auch mit maximalen
+SVG-Uploads für Rose und Rotor in den Symcon-Ausgabepuffer.
+
 `TwoTonePointer` (Standard aus) ergänzt eine zweite Nadelhälfte gegenüber
 der Zeigerspitze. `PointerColor` bleibt die Farbe des richtungsanzeigenden
 Endes. `PointerTailColor` steuert die Farbe des Gegenendes. Der native Zeiger
@@ -88,3 +104,18 @@ der Facetten und den transparenten Schatten. Der Zeigerdrehpunkt
 lag in beiden Größen an der Nabe. Je Ausgabe scrollten zwölf echte
 Mausradaktionen die umgebende Seite bei stabiler Nadelstellung.
 Die native Prüfung dieser Form in Symcon und IPSView steht aus.
+
+## Prüfnachweis für die Rotorformen
+
+Am 04.12.2026 wurden der Dreiflügler in der Kachelausgabe und ein
+eingefärbtes, rechteckiges Rotor-SVG in der IPSView-Ausgabe in lokal
+verschachtelten Browserframes geprüft. Bei 490 × 260 Pixeln standen die
+Rotoren rechts beziehungsweise links neben der Rose. Bei 155 × 260 Pixeln
+standen sie jeweils unter der Rose. Der Geschwindigkeitswert blieb
+darunter. Beide Bilder drehten sich um ihre Mitte. Die Rasterung des
+SVG-Uploads bestätigte eingefärbte Flächen mit voller und halber Deckkraft
+sowie vollständig transparente Bereiche.
+Je Ausgabe erreichten zwölf echte Mausradaktionen über Rose, Rotor und
+Messwert den inneren Frame. Die umgebende Seite scrollte in beide
+Richtungen bei unveränderter Position der Rose und des Rotordrehpunkts.
+Die native Prüfung der neuen Rotorformen in Symcon und IPSView steht aus.

@@ -24,6 +24,7 @@ use eCharts\EChartsSvgImage;
 use eCharts\EChartsTransientRefresh;
 use eCharts\WindCompassCatalog;
 use eCharts\WindNeedle;
+use eCharts\WindRotor;
 
 require_once __DIR__ . '/../libs/helper/ConfigurationFormHelper.php';
 require_once __DIR__ . '/../libs/helper/DataFlowHelper.php';
@@ -45,6 +46,7 @@ require_once __DIR__ . '/../libs/EChartsTransientRefresh.php';
 require_once __DIR__ . '/WindCompassCatalog.php';
 require_once __DIR__ . '/WindNeedle.php';
 require_once __DIR__ . '/WindPreview.php';
+require_once __DIR__ . '/WindRotor.php';
 
 class EChartsGaugeWind extends IPSModuleStrict
 {
@@ -73,6 +75,7 @@ class EChartsGaugeWind extends IPSModuleStrict
     private const SETTINGS_INVALID = 'Check the wind gauge settings.';
     private const COMPASS_INVALID = 'Select a supported SVG compass rose or clear the file.';
     private const PRESET_INVALID = 'Select an available compass rose preset.';
+    private const ROTOR_INVALID = 'Select a supported rotor SVG up to 12 KiB with a valid viewBox.';
     private const BACKGROUND_INVALID = 'Select a valid chart background color.';
     private const NO_GATEWAY = 'Connect an active EChartsGateway.';
     private const NEGATIVE_SPEED = 'Wind speed must be non-negative.';
@@ -83,16 +86,18 @@ class EChartsGaugeWind extends IPSModuleStrict
     private const COLORS = ['DialColor', 'RingColor', 'TickColor', 'CardinalColor', 'PointerColor', 'PointerTailColor',
         'HubColor', 'RotorColor', 'TitleColor', 'ValueColor'];
     private const ROTOR_POSITIONS = ['inside', 'left', 'right'];
+    private const ROTOR_SHAPES = ['leaf', 'three-blade', 'custom'];
     private const POINTER_SHAPES = ['flat', 'faceted'];
     private const POINTER_COLOR_TRANSITIONS = ['hard', 'smooth'];
     private const SWITCHES = ['RotateCompass', 'ShowRotor', 'ShowDegreeValue', 'TwoTonePointer'];
     private const ANIMATION_FIELDS = ['AnimationEnabled', 'AnimationDuration', 'AnimationDurationUpdate',
         'AnimationEasing', 'AnimationEasingUpdate', 'AnimationDelay', 'AnimationDelayUpdate'];
-    private const DESIGN_FIELDS = ['EChartsTheme', 'CompassPreset', 'CompassSvg', 'RotorPosition', 'PointerShape', 'PointerColorTransition',
+    private const DESIGN_FIELDS = ['EChartsTheme', 'CompassPreset', 'CompassSvg', 'RotorPosition', 'RotorShape', 'RotorSvg', 'PointerShape', 'PointerColorTransition',
         ...self::SWITCHES, ...self::COLORS, ...self::ANIMATION_FIELDS];
 
     /** Last validated upload per designer, reused across outputs in the same module call. */
     private array $compassImages = [];
+    private array $rotorImages = [];
 
     public function Create(): void
     {
@@ -112,6 +117,8 @@ class EChartsGaugeWind extends IPSModuleStrict
                 $this->RegisterPropertyString($prefix . 'CompassSvg', '');
                 $this->RegisterPropertyString($prefix . 'CompassPreset', 'auto');
                 $this->RegisterPropertyString($prefix . 'RotorPosition', 'inside');
+                $this->RegisterPropertyString($prefix . 'RotorShape', 'leaf');
+                $this->RegisterPropertyString($prefix . 'RotorSvg', '');
                 $this->RegisterPropertyString($prefix . 'PointerShape', 'flat');
                 $this->RegisterPropertyString($prefix . 'PointerColorTransition', 'hard');
                 foreach (self::SWITCHES as $name) {
@@ -260,6 +267,7 @@ class EChartsGaugeWind extends IPSModuleStrict
         $speed = self::IsNumericVariable($speedID) ? (float) GetValue($speedID) : null;
         try {
             $image = $this->CompassImage($values, $ipsView);
+            $rotor = $this->RotorImage($values, $ipsView);
         } catch (DomainException $exception) {
             return EChartsGaugeDesign::CreateErrorSvg($this->Translate($exception->getMessage()));
         }
@@ -268,7 +276,8 @@ class EChartsGaugeWind extends IPSModuleStrict
             $values,
             is_finite($direction) ? $direction : 45.0,
             $speed !== null && is_finite($speed) && $speed >= 0 ? $speed : null,
-            $image
+            $image,
+            $rotor
         );
         $chart['style'] = EChartsIPSViewBackground::WithPreviewStyle(
             $chart['style'],
@@ -315,6 +324,7 @@ class EChartsGaugeWind extends IPSModuleStrict
         }
         return EChartsAsset::IsSupportedTheme($this->ReadPropertyString($prefix . 'EChartsTheme'))
             && in_array($this->ReadPropertyString($prefix . 'RotorPosition'), self::ROTOR_POSITIONS, true)
+            && in_array($this->ReadPropertyString($prefix . 'RotorShape'), self::ROTOR_SHAPES, true)
             && in_array($this->ReadPropertyString($prefix . 'PointerShape'), self::POINTER_SHAPES, true)
             && in_array($this->ReadPropertyString($prefix . 'PointerColorTransition'), self::POINTER_COLOR_TRANSITIONS, true)
             && $this->AnimationIsValid($prefix);
@@ -354,10 +364,13 @@ class EChartsGaugeWind extends IPSModuleStrict
             throw new DomainException($error['Message'], $error['Status']);
         }
         $image = $this->CompassImage([], false);
+        $rotor = $this->RotorImage([], false);
         if (!$this->ReadPropertyBoolean('IPSViewUseTileDesign')) {
             $ipsViewImage = $this->CompassImage([], true);
+            $ipsViewRotor = $this->RotorImage([], true);
             if ($ipsView) {
                 $image = $ipsViewImage;
+                $rotor = $ipsViewRotor;
             }
         }
         if (!$this->HasActiveParent()) {
@@ -370,7 +383,7 @@ class EChartsGaugeWind extends IPSModuleStrict
         if ($speed !== null && $speed['Value'] < 0) {
             throw new DomainException(self::NEGATIVE_SPEED, 205);
         }
-        $chart = $this->WindChart($ipsView, [], $direction['Value'], $speed['Value'] ?? null, $image);
+        $chart = $this->WindChart($ipsView, [], $direction['Value'], $speed['Value'] ?? null, $image, $rotor);
         $chart['directionVariableID'] = $directionID;
         $chart['directionTimestamp'] = $direction['Timestamp'];
         $chart['speedVariableID'] = $speedID;
@@ -401,11 +414,37 @@ class EChartsGaugeWind extends IPSModuleStrict
         return $image;
     }
 
-    private function WindChart(bool $ipsView, array $values, float $direction, ?float $speed, string $image): array
+    private function RotorImage(array $values, bool $ipsView): string
+    {
+        if (!$this->BarPreviewValue($values, 'ShowRotor', 'boolean', $ipsView)) {
+            return '';
+        }
+        $shape = $this->BarPreviewValue($values, 'RotorShape', 'string', $ipsView);
+        if (!in_array($shape, ['three-blade', 'custom'], true)) {
+            return '';
+        }
+        $file = $shape === 'custom' ? $this->BarPreviewValue($values, 'RotorSvg', 'string', $ipsView) : '';
+        $color = EChartsIPSViewBackground::Color($this->BarPreviewValue($values, 'RotorColor', 'integer', $ipsView));
+        $key = [$shape, $file, $color];
+        $cached = $this->rotorImages[(int) $ipsView] ?? null;
+        if ($cached !== null && $cached['key'] === $key) {
+            return $cached['image'];
+        }
+        try {
+            $image = $shape === 'custom' ? WindRotor::Custom($file, $color) : WindRotor::ThreeBlade($color);
+        } catch (InvalidArgumentException $exception) {
+            throw new DomainException(self::ROTOR_INVALID, 202, $exception);
+        }
+        $this->rotorImages[(int) $ipsView] = ['key' => $key, 'image' => $image];
+        return $image;
+    }
+
+    private function WindChart(bool $ipsView, array $values, float $direction, ?float $speed, string $image, string $rotor): array
     {
         $prefix = $ipsView && !($values['IPSViewUseTileDesign'] ?? $this->ReadPropertyBoolean('IPSViewUseTileDesign')) ? 'IPSView' : '';
         $style = $this->AnimationStyleFromFormValues($values, $prefix);
         $style['compassImage'] = $image;
+        $style['rotorImage'] = $rotor;
         $position = $this->BarPreviewValue($values, 'RotorPosition', 'string', $ipsView);
         $style['rotorPosition'] = in_array($position, self::ROTOR_POSITIONS, true) ? $position : 'inside';
         $transition = $this->BarPreviewValue($values, 'PointerColorTransition', 'string', $ipsView);
@@ -495,7 +534,8 @@ class EChartsGaugeWind extends IPSModuleStrict
             ) : '',
             'state'        => $this->BuildVisualizationState($ipsView),
             'translations' => $this->IPSViewTranslationsFor([self::DIRECTION_INVALID, self::SPEED_INVALID,
-                self::SETTINGS_INVALID, self::COMPASS_INVALID, self::PRESET_INVALID, self::BACKGROUND_INVALID, self::NO_GATEWAY, self::NEGATIVE_SPEED, self::LOAD_ERROR,
+                self::SETTINGS_INVALID, self::COMPASS_INVALID, self::PRESET_INVALID, self::ROTOR_INVALID, self::BACKGROUND_INVALID,
+                self::NO_GATEWAY, self::NEGATIVE_SPEED, self::LOAD_ERROR,
                 'Data could not be refreshed. Showing the last available values.']),
             'options' => [
                 'echartsVersion' => EChartsAsset::VERSION, 'echartsThemes' => EChartsAsset::ThemePalettes(),

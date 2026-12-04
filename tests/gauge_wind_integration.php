@@ -57,7 +57,8 @@ foreach ([[$tile, false], [$ipsView, true]] as [$html, $independent]) {
     assertGatewayGauge(
         $shown['direction'] === 314.5 && $shown['style']['showRotor'] === $independent
         && $shown['style']['rotateCompass'] === $independent
-        && $shown['style']['rotorPosition'] === 'inside' && $shown['style']['twoTonePointer'] === false
+        && $shown['style']['rotorPosition'] === 'inside' && $shown['style']['rotorImage'] === ''
+        && $shown['style']['twoTonePointer'] === false
         && $shown['style']['pointerColorTransition'] === 'hard'
         && !isset($shown['style']['pointerImage'])
         && strtoupper($shown['style']['pointerColor']) === ($independent ? '#ABCDEF' : '')
@@ -67,6 +68,16 @@ foreach ([[$tile, false], [$ipsView, true]] as [$html, $independent]) {
 }
 $form = json_decode($wind->GetConfigurationForm(), true, 512, JSON_THROW_ON_ERROR);
 foreach (['', 'IPSView'] as $prefix) {
+    $rotor = findGaugeFormElement($form['elements'], $prefix . 'RotorShape');
+    $rotorFile = findGaugeFormElement($form['elements'], $prefix . 'RotorSvg');
+    assertGatewayGauge(
+        ($rotor['type'] ?? '') === 'Select'
+        && array_column($rotor['options'], 'value') === ['leaf', 'three-blade', 'custom']
+        && str_contains($rotor['onChange'], 'ECWI_UpdateBarPreviewFromForm')
+        && ($rotorFile['type'] ?? '') === 'SelectFile' && $rotorFile['extensions'] === '.svg'
+        && str_contains($rotorFile['onChange'], 'ECWI_UpdateBarPreviewFromForm'),
+        'Each designer must offer the three-blade motif and a custom rotor SVG with live preview.'
+    );
     $shape = findGaugeFormElement($form['elements'], $prefix . 'PointerShape');
     assertGatewayGauge(
         ($shape['type'] ?? '') === 'Select'
@@ -74,7 +85,7 @@ foreach (['', 'IPSView'] as $prefix) {
         && str_contains($shape['onChange'], 'ECWI_UpdateBarPreviewFromForm'),
         'Each designer must offer the faceted needle and update its live draft.'
     );
-    foreach (['RotorPosition' => 'Select', 'TwoTonePointer' => 'CheckBox',
+    foreach (['RotorPosition' => 'Select', 'RotorColor' => 'SelectColor', 'TwoTonePointer' => 'CheckBox',
         'PointerTailColor'    => 'SelectColor', 'PointerColorTransition' => 'Select'] as $field => $type) {
         $element = findGaugeFormElement($form['elements'], $prefix . $field);
         assertGatewayGauge(
@@ -213,12 +224,50 @@ assertGatewayGauge(
     && $originalWindProperties['PointerShape'] === 'flat' && $originalWindProperties['IPSViewPointerShape'] === 'flat',
     'Draft updates must leave the saved design values unchanged.'
 );
+$rotorFile = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 40">'
+    . '<path fill="#CC7722" d="M5 10H40V30H5Z"/><circle fill="#245ACA" fill-opacity=".5" cx="55" cy="20" r="13"/></svg>';
+$windDraft += [
+    'RotorShape'        => 'three-blade', 'RotorColor' => 0xAD510D,
+    'IPSViewRotorShape' => 'custom', 'IPSViewRotorSvg' => base64_encode($rotorFile)
+];
+$rotorPreviews = [];
+foreach ([-1, 0xC34912] as $tint) {
+    $windDraft['IPSViewRotorColor'] = $tint;
+    $wind->UpdateBarPreviewFromForm(json_encode($windDraft, JSON_THROW_ON_ERROR));
+    foreach (array_slice($wind->GetTestFormUpdates(), -2) as $update) {
+        $independent = $update['Field'] === 'IPSViewBarPreview';
+        $svg = new DOMDocument();
+        $svg->loadXML(base64_decode(explode(',', $update['Value'], 2)[1], true));
+        $xpath = new DOMXPath($svg);
+        $xpath->registerNamespace('s', 'http://www.w3.org/2000/svg');
+        $image = $xpath->query('//s:image[@id="wind-rotor"]')->item(0);
+        assertGatewayGauge($image !== null, 'Each rotor artwork must reach its own draft preview.');
+        $rotorPreviews[$update['Field']] = $image->getAttribute('href');
+        $artwork = base64_decode(explode(',', $image->getAttribute('href'), 2)[1], true);
+        if ($independent) {
+            assertGatewayGauge(
+                str_contains($artwork, 'fill="#CC7722"') && str_contains($artwork, 'fill-opacity=".5"')
+                && str_contains($artwork, 'viewBox="0 0 80 40"') && str_contains($artwork, 'preserveAspectRatio="xMidYMid meet"')
+                && ($tint === -1 ? !str_contains($artwork, '<filter')
+                    : stripos($artwork, 'flood-color="#C34912"') !== false && str_contains($artwork, 'in2="SourceAlpha"')),
+                'Custom rotors must retain their shape and transparency, with optional tint.'
+            );
+        } else {
+            assertGatewayGauge(
+                substr_count($artwork, '<path ') === 3 && str_contains($artwork, 'rotate(120)')
+                && str_contains($artwork, 'rotate(240)') && stripos($artwork, 'fill="#AD510D"') !== false,
+                'The three-blade artwork must use three balanced blades and the configured color.'
+            );
+        }
+    }
+}
 foreach ($windDraft as $name => $value) {
     $wind->SetTestProperty($name, $value);
 }
 assertGatewayGauge(
-    str_contains($wind->GetVisualizationTile(), $needlePreviews['BarPreview']),
-    'The tile must use the same needle image as its preview.'
+    str_contains($wind->GetVisualizationTile(), $needlePreviews['BarPreview'])
+    && json_decode($wind->GetWindData(), true, 512, JSON_THROW_ON_ERROR)['style']['rotorImage'] === $rotorPreviews['BarPreview'],
+    'The tile must use the same needle and rotor artwork as its preview.'
 );
 foreach ([false, true] as $inherit) {
     $wind->SetTestProperty('IPSViewUseTileDesign', $inherit);
@@ -231,7 +280,8 @@ foreach ([false, true] as $inherit) {
         $style['rotorPosition'] === ($inherit ? 'right' : 'left') && !$style['twoTonePointer']
         && $style['pointerColorTransition'] === ($inherit ? 'smooth' : 'hard')
         && strtoupper($style['pointerTailColor']) === ($inherit ? '#236BC7' : '#18A1C9')
-        && $style['pointerImage']['dataUri'] === $needlePreviews[$inherit ? 'BarPreview' : 'IPSViewBarPreview'],
+        && $style['pointerImage']['dataUri'] === $needlePreviews[$inherit ? 'BarPreview' : 'IPSViewBarPreview']
+        && $style['rotorImage'] === $rotorPreviews[$inherit ? 'BarPreview' : 'IPSViewBarPreview'],
         'IPSView must use the artwork from the independent or inherited designer.'
     );
 }
@@ -457,6 +507,55 @@ assertGatewayGauge(
     && $readPageImage($wind->GetIPSViewHTML()) === $uris['IPSViewBarPreview'],
     'Returning to automatic mode must restore each previously selected upload.'
 );
+
+$compassAtLimit = '<svg viewBox="0 0 10 10"><defs><linearGradient id="rim"><stop stop-color="#122456"/>'
+    . '</linearGradient></defs><circle r="3" cx="5" cy="5" fill="url(#rim)"/><text></text></svg>';
+$compassAtLimit = str_replace('<text>', '<text>' . str_repeat('N', 262144 - strlen($compassAtLimit)), $compassAtLimit);
+$rotorAtLimit = str_replace('</svg>', str_repeat(' ', 12288 - strlen($rotorFile)) . '</svg>', $rotorFile);
+foreach (['', 'IPSView'] as $prefix) {
+    $wind->SetTestProperty($prefix . 'CompassSvg', base64_encode($compassAtLimit));
+    $wind->SetTestProperty($prefix . 'ShowRotor', true);
+    $wind->SetTestProperty($prefix . 'RotorShape', 'custom');
+    $wind->SetTestProperty($prefix . 'RotorSvg', base64_encode($rotorAtLimit));
+    $wind->SetTestProperty($prefix . 'RotorColor', $windDraft['IPSViewRotorColor']);
+    $wind->SetTestProperty($prefix . 'PointerShape', 'faceted');
+}
+$wind->ApplyChanges();
+$largeForm = $wind->GetConfigurationForm();
+$maxWindOutputs = array_map(strlen(...), [$largeForm, $wind->GetVisualizationTile(), $wind->GetIPSViewHTML()]);
+assertGatewayGauge(
+    $wind->GetTestStatus() === IS_ACTIVE && max($maxWindOutputs) < SYMCON_OUTPUT_BUFFER_LIMIT,
+    'Largest supported wind rose and rotor uploads must fit combined in both output pages and designer previews. Status '
+    . $wind->GetTestStatus() . ', byte counts ' . implode(', ', $maxWindOutputs)
+);
+$largeForm = json_decode($largeForm, true, 512, JSON_THROW_ON_ERROR);
+foreach (['BarPreview', 'IPSViewBarPreview'] as $name) {
+    $largePreview = findGaugeFormElement($largeForm['elements'], $name)['image'];
+    $markup = base64_decode(explode(',', $largePreview, 2)[1], true);
+    assertGatewayGauge(
+        str_contains($markup, 'id="wind-compass-rim"') && str_contains($markup, 'fill="url(#wind-compass-rim)"')
+        && str_contains($markup, 'id="wind-rotor"') && str_contains($markup, 'id="wind-pointer-image"'),
+        'The compact preview must keep the wind rose paint isolated and include the selected rotor and needle.'
+    );
+}
+$wind->SetTestProperty('CompassSvg', $tileFile);
+$wind->SetTestProperty('IPSViewCompassSvg', $ipsFile);
+$badRotor = '<svg viewBox="0 0 10 10"><script>untrusted()</script></svg>';
+$wind->SetTestProperty('IPSViewRotorSvg', base64_encode($badRotor));
+$wind->SetTestProperty('IPSViewUseTileDesign', true);
+$wind->ApplyChanges();
+assertGatewayGauge($wind->GetTestStatus() === IS_ACTIVE, 'Inheritance must ignore an unused independent rotor upload.');
+$wind->SetTestProperty('IPSViewUseTileDesign', false);
+$rotorError = 'Select a supported rotor SVG up to 12 KiB with a valid viewBox.';
+foreach ([$badRotor, '', str_replace('</svg>', ' </svg>', $rotorAtLimit)] as $invalid) {
+    $wind->SetTestProperty('IPSViewRotorSvg', base64_encode($invalid));
+    $wind->ApplyChanges();
+    assertGatewayGauge($wind->GetTestStatus() === 202 && $readState()['error'] === $rotorError, 'Any invalid active rotor upload must be rejected.');
+}
+$wind->SetTestProperty('IPSViewShowRotor', false);
+$wind->ApplyChanges();
+assertGatewayGauge($wind->GetTestStatus() === IS_ACTIVE, 'Hiding the rotor must recover an invalid active upload.');
+
 $wind->SetTestParentActive(false);
 $wind->ApplyChanges();
 assertGatewayGauge($wind->GetTestStatus() === 203, 'Missing wind gateway is reported explicitly.');

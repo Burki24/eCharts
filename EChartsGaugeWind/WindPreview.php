@@ -9,6 +9,7 @@ use Burki24\SymconModuleHelper\SVGPreviewHelper;
 final class EChartsGaugeWindPreview
 {
     private const ROTOR_PATH = 'M0 -13.5 Q11 0 -2 8 L-4 13 L-3 6 Q-10 0 0 -13.5Z';
+    private const MAX_EMBEDDED_COMPASS_DATA_URI_BYTES = 262144;
 
     /** @param array<string, mixed> $chart */
     public static function CreateSvg(array $chart): string
@@ -65,8 +66,7 @@ final class EChartsGaugeWindPreview
             $rotorX = $left + ($rotorLeft ? 0 : $dialWidth + $gap) + $panelWidth / 2;
             $font = min(20, max(8, ($panelWidth - 8) / (0.62 * max(1, mb_strlen($speedReading)))));
             $rotorY = $center - ($speedReading === '' ? 0 : ($gap + $font) / 2);
-            $svg .= '<path id="wind-rotor" transform="translate(' . $rotorX . ' ' . $rotorY . ') scale(2.2)"'
-                . ' d="' . self::ROTOR_PATH . '" fill="' . $textColor('rotorColor', '#70CBAF') . '"/>';
+            $svg .= self::Rotor($style, $rotorX, $rotorY, 2.2);
             if ($speedReading !== '') {
                 $maxCharacters = (int) floor(($panelWidth - 8) / (0.62 * $font));
                 $svg .= '<text id="wind-rotor-speed" x="' . $rotorX . '" y="' . ($rotorY + 31 + $gap + $font / 2)
@@ -77,8 +77,7 @@ final class EChartsGaugeWindPreview
         }
         $svg .= '<g transform="translate(' . $centerX . ' ' . $center . ') scale(' . ($dialWidth * 0.0048) . ')">';
         if (!empty($style['compassImage'])) {
-            $svg .= '<image x="-100" y="-100" width="200" height="200" transform="rotate(' . $dialOffset . ')"'
-                . ' href="' . SVGPreviewHelper::escape($style['compassImage']) . '"/>';
+            $svg .= self::Compass($style['compassImage'], $dialOffset);
         } else {
             $svg .= '<circle r="100" fill="url(#rim)"/><circle r="91" fill="' . $textColor('dialColor', '#616871') . '"/>'
                 . '<circle r="85.25" fill="none" stroke="' . $textColor('ringColor', '#1678BD') . '" stroke-width="9.5"/>';
@@ -95,14 +94,53 @@ final class EChartsGaugeWindPreview
             }
         }
         if ($style['showRotor'] && !$separated) {
-            $svg .= '<path transform="translate(0 34)" d="' . self::ROTOR_PATH . '"'
-                . ' fill="' . $textColor('rotorColor', '#70CBAF') . '"/>';
+            $svg .= self::Rotor($style, 0, 34, 1);
         }
         $rotation = ' transform="rotate(' . ($style['rotateCompass'] ? 0 : $direction) . ')"';
         $svg .= self::Needle($style, $rotation, $textColor);
         return $svg
             . '<circle r="7" fill="' . $textColor('hubColor', '#F1F5F8') . '" stroke="#858E97" stroke-width="1"/>'
             . '</g></svg>';
+    }
+
+    private static function Compass(string $image, float $angle): string
+    {
+        $viewport = ['x' => '-100', 'y' => '-100', 'width' => '200', 'height' => '200'];
+        if (strlen($image) <= self::MAX_EMBEDDED_COMPASS_DATA_URI_BYTES) {
+            return '<image x="-100" y="-100" width="200" height="200" transform="rotate(' . $angle . ')"'
+                . ' href="' . SVGPreviewHelper::escape($image) . '"/>';
+        }
+
+        // Avoid a second Base64 expansion for large, already validated compass artwork.
+        $size = strlen($image);
+        $svg = EChartsSvgInput::Load($image, $size, $size, 'Invalid compass image.', 'Invalid compass image.');
+        foreach ($svg->ownerDocument->getElementsByTagName('*') as $element) {
+            foreach ($element->attributes as $attribute) {
+                if ($attribute->localName === 'id') {
+                    $attribute->value = 'wind-compass-' . $attribute->value;
+                } elseif ($attribute->localName === 'aria-labelledby') {
+                    $attribute->value = preg_replace('/\S+/', 'wind-compass-$0', $attribute->value);
+                } elseif (str_contains($attribute->value, 'url(#')) {
+                    $attribute->value = str_replace('url(#', 'url(#wind-compass-', $attribute->value);
+                }
+            }
+        }
+        foreach ($viewport as $name => $value) {
+            $svg->setAttribute($name, $value);
+        }
+        $svg->setAttribute('overflow', 'hidden');
+        return '<g transform="rotate(' . $angle . ')">' . $svg->ownerDocument->saveXML($svg) . '</g>';
+    }
+
+    private static function Rotor(array $style, float $x, float $y, float $scale): string
+    {
+        $transform = ' transform="translate(' . $x . ' ' . $y . ') scale(' . $scale . ')"';
+        if (!empty($style['rotorImage'])) {
+            return '<image id="wind-rotor"' . $transform . ' x="-13.5" y="-13.5" width="27" height="27"'
+                . ' href="' . SVGPreviewHelper::escape($style['rotorImage']) . '"/>';
+        }
+        return '<path id="wind-rotor"' . $transform . ' d="' . self::ROTOR_PATH . '"'
+            . ' fill="' . SVGPreviewHelper::escape(($style['rotorColor'] ?? '') ?: WindRotor::DEFAULT_COLOR) . '"/>';
     }
 
     private static function Needle(array $style, string $rotation, callable $textColor): string

@@ -764,15 +764,18 @@ wird getrennt gespeichert. Es gibt keine Diagramm-Designer oder Ausgabevariablen
 | Windrose drehen (Zeiger oben fixieren) | `RotateCompass` | aus | Richtungsanzeige so ausrichten, dass die gemeldete Windrichtung oben am festen Zeiger steht |
 | Windrose | `CompassPreset`, `IPSViewCompassPreset` | `auto` | Automatisch die eigene SVG oder das Standardzifferblatt verwenden, die Standardwindrose ausdrücklich wählen oder eines von 37 Motiven anzeigen. Bei den fünf einfarbigen Motiven scheint der gewählte Diagrammhintergrund durch. |
 | Eigene Windrose (SVG) | `CompassSvg`, `IPSViewCompassSvg` | leer | Eigenes Kompassbild mit Skala und Himmelsrichtungen, bis 256 KiB. Die Vorschau folgt der Dateiauswahl und dem Drehmodus. |
-| Windrotor anzeigen | `ShowRotor` | aus | Zusätzliches Rotorblatt für die Windgeschwindigkeit einblenden |
+| Windrotor anzeigen | `ShowRotor` | aus | Zusätzlichen Rotor für die Windgeschwindigkeit einblenden |
 | Position des Windrotors | `RotorPosition`, `IPSViewRotorPosition` | `inside` | In der Rose (`inside`), links (`left`) oder rechts (`right`). Seitlich steht die Geschwindigkeit unter dem Rotor. Schmale Ausgaben setzen beide unter die Rose. |
+| Rotorform | `RotorShape`, `IPSViewRotorShape` | `leaf` | Blatt (`leaf`), Dreiflügler (`three-blade`) oder eigenes SVG (`custom`) |
+| Eigener Rotor (SVG) | `RotorSvg`, `IPSViewRotorSvg` | leer | SVG bis 12 KiB mit gültiger `viewBox`. Der Rotor dreht sich um die Mitte der `viewBox`. |
+| Rotorfarbe | `RotorColor`, `IPSViewRotorColor` | automatisch | Mintgrün für die mitgelieferten Motive und Originalfarben beim eigenen SVG. Eine gewählte Farbe vereinheitlicht die sichtbaren Flächen bei erhaltener Transparenz. |
 | Zeigerform | `PointerShape`, `IPSViewPointerShape` | `flat` | Flache Nadel (`flat`) oder zweifarbige facettierte Nadel mit Mittelkante und Schatten (`faceted`) |
 | Zweifarbige Nadel | `TwoTonePointer`, `IPSViewTwoTonePointer` | aus | Bei der flachen Nadel ein zweites Ende gegenüber der richtungsanzeigenden Spitze ergänzen |
 | Farbübergang der Nadel | `PointerColorTransition`, `IPSViewPointerColorTransition` | `hard` | Bei zweifarbiger Nadel scharf an der Nabe (`hard`) oder fließend von Spitze zu Gegenende (`smooth`) |
 | Windrichtung in Grad anzeigen | `ShowDegreeValue` | aus | Himmelsrichtung und Winkel zusätzlich als Text anzeigen |
 | Animation | `AnimationEnabled`, `AnimationDuration`, `AnimationDurationUpdate` | an, 350 ms, 500 ms | Bewegung zulassen und Dauer für Start und Aktualisierung wählen |
 | ECharts-Theme | `EChartsTheme` | auto | Automatisches Symcon-Design oder eine der angebotenen Vorlagen |
-| Farben | `DialColor`, `RingColor`, `TickColor`, `CardinalColor`, `PointerColor`, `PointerTailColor`, `HubColor`, `RotorColor`, `TitleColor`, `ValueColor` | automatisch | Farben für Zifferblatt, Ring, Striche, Himmelsrichtungen, Zeigerspitze, Gegenende der zweifarbigen Nadel, Nabe, Blatt und Texte. Eigene Farben im unabhängigen IPSView-Designer verwenden das Präfix `IPSView`. |
+| Farben | `DialColor`, `RingColor`, `TickColor`, `CardinalColor`, `PointerColor`, `PointerTailColor`, `HubColor`, `TitleColor`, `ValueColor` | automatisch | Farben für Zifferblatt, Ring, Striche, Himmelsrichtungen, Zeigerspitze, Gegenende der zweifarbigen Nadel, Nabe und Texte. Eigene Farben im unabhängigen IPSView-Designer verwenden das Präfix `IPSView`. |
 
 IPSView übernimmt standardmäßig das Kacheldesign (`IPSViewUseTileDesign`).
 Für eine abweichende Darstellung stehen die Designfelder mit Präfix

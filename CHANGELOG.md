@@ -2,6 +2,10 @@
 
 ## Neu
 
+- EChartsGaugeWind bietet für Kachel und IPSView drei Rotorformen. Neben
+  dem Blatt stehen ein Dreiflügler und ein eigener SVG-Rotor zur Auswahl.
+  Die Rotorfarbe lässt sich frei wählen, eigene SVGs können ihre
+  Originalfarben behalten.
 - EChartsGaugeWind bietet für Kachel und IPSView eine facettierte Zeigerform
   mit heller und dunkler Fläche sowie leichtem Schatten. Spitzenfarbe,
   Farbe des Gegenendes und Farbübergang sind einstellbar.

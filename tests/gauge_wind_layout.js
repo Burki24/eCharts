@@ -260,6 +260,28 @@ for (const mode of ['symcon', 'ipsview']) {
         assertSideLayout('stacked');
         assertTwoToneNeedle(false, true);
 
+        const pointerImage = {dataUri: compassImage, width: 42, height: 152};
+        update({style: {...model.style, twoTonePointer: false, pointerImage}});
+        function assertFacetedPointer(east) {
+            const pointer = series().getData().getItemGraphicEl(0);
+            assert.ok(elements().includes(pointer));
+            assert.equal(pointer.type, 'image');
+            assert.equal(pointer.style.image, pointerImage.dataUri);
+            const box = pointer.getBoundingRect();
+            const [cx, cy] = series().get('center');
+            const pivot = pointer.transformCoordToGlobal(box.x + box.width / 2, box.y + box.height / 2);
+            const tip = pointer.transformCoordToGlobal(0, -66 * box.height / pointerImage.height);
+            assert.ok(Math.hypot(pivot[0] - cx, pivot[1] - cy) < 1e-6);
+            assert.ok(east ? tip[0] > cx && Math.abs(tip[1] - cy) < 1e-6
+                : tip[1] < cy && Math.abs(tip[0] - cx) < 1e-6);
+        }
+        assertFacetedPointer(false);
+        update({style: {...model.style, rotateCompass: false}});
+        assertFacetedPointer(true);
+        chartElement.clientWidth = 340;
+        resize();
+        assertFacetedPointer(true);
+
         update({speed: null});
         assert.ok(elements().every(e => e.type !== 'tspan' || !e.style.text.includes('km/h')));
         update({speed: 0});
@@ -267,6 +289,7 @@ for (const mode of ['symcon', 'ipsview']) {
         update({style: {...sideStyle, showRotor: false, twoTonePointer: false}, speed: 12});
         assert.equal(leaf(), undefined);
         const simple = series().getData().getItemGraphicEl(0);
+        assert.notEqual(simple.type, 'image');
         assert.equal(simple.style.fill, '#C83038');
         const simpleBox = simple.getBoundingRect();
         assert.ok(Math.abs(simpleBox.y + simpleBox.height) < 1e-6, 'Returning to one color must restore the short pointer.');

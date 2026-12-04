@@ -155,6 +155,21 @@
                     ]
                 },
                 {
+                    "type": "Select",
+                    "name": "PointerShape",
+                    "caption": "Wind needle shape",
+                    "options": [
+                        {
+                            "caption": "Flat needle",
+                            "value": "flat"
+                        },
+                        {
+                            "caption": "Faceted needle",
+                            "value": "faceted"
+                        }
+                    ]
+                },
+                {
                     "type": "RowLayout",
                     "items": [
                         {

@@ -28,8 +28,12 @@ Unter **Kompass → Position des Windrotors** wählst Du **In der Windrose**,
 seitlichen Position steht der Geschwindigkeitswert direkt unter dem Rotor.
 Ist die Anzeige zu schmal, wandern Rotor und Wert gemeinsam unter die Rose.
 
-Aktiviere unter **Kompass** die **Zweifarbige Nadel**. Unter **Farben** stellst
-Du **Farbe der Zeigerspitze** und **Farbe des Gegenendes** getrennt ein.
+Unter **Kompass → Zeigerform** kannst Du die **Facettierte Nadel** mit heller
+und dunkler Fläche sowie einem leichten Schatten wählen. Diese Form hat zwei
+Enden. Für zwei Enden bei der **Flachen Nadel** aktiviere **Zweifarbige Nadel**.
+Unter **Farben** stellst Du **Farbe der Zeigerspitze** und **Farbe des Gegenendes**
+getrennt ein. Die Automatik verwendet für die facettierte Form eine orangerote
+Spitze, ein hellgraues Gegenende und eine dunkle Nabe.
 Unter **Farbübergang der Nadel** wählst Du eine scharfe Farbtrennung an der
 Nabe oder einen stufenlosen Verlauf von der Spitze zum Gegenende.
 Die Spitze zeigt die Windrichtung an, das Gegenende weist um 180° versetzt

@@ -766,7 +766,8 @@ wird getrennt gespeichert. Es gibt keine Diagramm-Designer oder Ausgabevariablen
 | Eigene Windrose (SVG) | `CompassSvg`, `IPSViewCompassSvg` | leer | Eigenes Kompassbild mit Skala und Himmelsrichtungen, bis 256 KiB. Die Vorschau folgt der Dateiauswahl und dem Drehmodus. |
 | Windrotor anzeigen | `ShowRotor` | aus | Zusätzliches Rotorblatt für die Windgeschwindigkeit einblenden |
 | Position des Windrotors | `RotorPosition`, `IPSViewRotorPosition` | `inside` | In der Rose (`inside`), links (`left`) oder rechts (`right`). Seitlich steht die Geschwindigkeit unter dem Rotor. Schmale Ausgaben setzen beide unter die Rose. |
-| Zweifarbige Nadel | `TwoTonePointer`, `IPSViewTwoTonePointer` | aus | Zweites Nadelende gegenüber der richtungsanzeigenden Spitze ergänzen |
+| Zeigerform | `PointerShape`, `IPSViewPointerShape` | `flat` | Flache Nadel (`flat`) oder zweifarbige facettierte Nadel mit Mittelkante und Schatten (`faceted`) |
+| Zweifarbige Nadel | `TwoTonePointer`, `IPSViewTwoTonePointer` | aus | Bei der flachen Nadel ein zweites Ende gegenüber der richtungsanzeigenden Spitze ergänzen |
 | Farbübergang der Nadel | `PointerColorTransition`, `IPSViewPointerColorTransition` | `hard` | Bei zweifarbiger Nadel scharf an der Nabe (`hard`) oder fließend von Spitze zu Gegenende (`smooth`) |
 | Windrichtung in Grad anzeigen | `ShowDegreeValue` | aus | Himmelsrichtung und Winkel zusätzlich als Text anzeigen |
 | Animation | `AnimationEnabled`, `AnimationDuration`, `AnimationDurationUpdate` | an, 350 ms, 500 ms | Bewegung zulassen und Dauer für Start und Aktualisierung wählen |

@@ -2,6 +2,9 @@
 
 ## Neu
 
+- EChartsGaugeWind bietet für Kachel und IPSView eine facettierte Zeigerform
+  mit heller und dunkler Fläche sowie leichtem Schatten. Spitzenfarbe,
+  Farbe des Gegenendes und Farbübergang sind einstellbar.
 - EChartsGaugeWind kann den Rotor links oder rechts neben der Windrose
   mit dem Geschwindigkeitswert darunter anzeigen. Bei der zweifarbigen Nadel
   kannst Du beide Enden getrennt einfärben und einen scharfen oder fließenden

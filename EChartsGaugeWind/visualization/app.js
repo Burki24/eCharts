@@ -124,7 +124,14 @@
         var tip = style.pointerColor || '#42B7FF';
         var pointer = {width: radius * 0.145, length: '73%', offsetCenter: [0, 0], itemStyle: {color: tip},
             icon: 'path://M 0 -100 L 11 -5 L 0 0 L -11 -5 Z'};
-        if (style.twoTonePointer) {
+        if (style.pointerImage) {
+            var image = style.pointerImage;
+            // The image uses the preview coordinate system, where the gauge radius is 90 and the hub is at its center.
+            pointer.width = radius * image.width / 90;
+            pointer.length = radius * image.height / 90;
+            pointer.offsetCenter = [0, pointer.length / 2];
+            pointer.icon = 'image://' + image.dataUri;
+        } else if (style.twoTonePointer) {
             var tail = style.pointerTailColor || '#D35B46';
             // ECharts measures the icon from its lower edge. Offset by half its length to put the color split at the hub.
             pointer.length = '146%';

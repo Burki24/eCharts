@@ -23,6 +23,7 @@ use eCharts\EChartsIPSViewTransport;
 use eCharts\EChartsSvgImage;
 use eCharts\EChartsTransientRefresh;
 use eCharts\WindCompassCatalog;
+use eCharts\WindNeedle;
 
 require_once __DIR__ . '/../libs/helper/ConfigurationFormHelper.php';
 require_once __DIR__ . '/../libs/helper/DataFlowHelper.php';
@@ -42,6 +43,7 @@ require_once __DIR__ . '/../libs/EChartsIPSViewDesignForm.php';
 require_once __DIR__ . '/../libs/EChartsIPSViewTransport.php';
 require_once __DIR__ . '/../libs/EChartsTransientRefresh.php';
 require_once __DIR__ . '/WindCompassCatalog.php';
+require_once __DIR__ . '/WindNeedle.php';
 require_once __DIR__ . '/WindPreview.php';
 
 class EChartsGaugeWind extends IPSModuleStrict
@@ -81,11 +83,12 @@ class EChartsGaugeWind extends IPSModuleStrict
     private const COLORS = ['DialColor', 'RingColor', 'TickColor', 'CardinalColor', 'PointerColor', 'PointerTailColor',
         'HubColor', 'RotorColor', 'TitleColor', 'ValueColor'];
     private const ROTOR_POSITIONS = ['inside', 'left', 'right'];
+    private const POINTER_SHAPES = ['flat', 'faceted'];
     private const POINTER_COLOR_TRANSITIONS = ['hard', 'smooth'];
     private const SWITCHES = ['RotateCompass', 'ShowRotor', 'ShowDegreeValue', 'TwoTonePointer'];
     private const ANIMATION_FIELDS = ['AnimationEnabled', 'AnimationDuration', 'AnimationDurationUpdate',
         'AnimationEasing', 'AnimationEasingUpdate', 'AnimationDelay', 'AnimationDelayUpdate'];
-    private const DESIGN_FIELDS = ['EChartsTheme', 'CompassPreset', 'CompassSvg', 'RotorPosition', 'PointerColorTransition',
+    private const DESIGN_FIELDS = ['EChartsTheme', 'CompassPreset', 'CompassSvg', 'RotorPosition', 'PointerShape', 'PointerColorTransition',
         ...self::SWITCHES, ...self::COLORS, ...self::ANIMATION_FIELDS];
 
     /** Last validated upload per designer, reused across outputs in the same module call. */
@@ -109,6 +112,7 @@ class EChartsGaugeWind extends IPSModuleStrict
                 $this->RegisterPropertyString($prefix . 'CompassSvg', '');
                 $this->RegisterPropertyString($prefix . 'CompassPreset', 'auto');
                 $this->RegisterPropertyString($prefix . 'RotorPosition', 'inside');
+                $this->RegisterPropertyString($prefix . 'PointerShape', 'flat');
                 $this->RegisterPropertyString($prefix . 'PointerColorTransition', 'hard');
                 foreach (self::SWITCHES as $name) {
                     $this->RegisterPropertyBoolean($prefix . $name, false);
@@ -311,6 +315,7 @@ class EChartsGaugeWind extends IPSModuleStrict
         }
         return EChartsAsset::IsSupportedTheme($this->ReadPropertyString($prefix . 'EChartsTheme'))
             && in_array($this->ReadPropertyString($prefix . 'RotorPosition'), self::ROTOR_POSITIONS, true)
+            && in_array($this->ReadPropertyString($prefix . 'PointerShape'), self::POINTER_SHAPES, true)
             && in_array($this->ReadPropertyString($prefix . 'PointerColorTransition'), self::POINTER_COLOR_TRANSITIONS, true)
             && $this->AnimationIsValid($prefix);
     }
@@ -410,6 +415,14 @@ class EChartsGaugeWind extends IPSModuleStrict
         }
         foreach (self::COLORS as $name) {
             $style[lcfirst($name)] = EChartsIPSViewBackground::Color($this->BarPreviewValue($values, $name, 'integer', $ipsView));
+        }
+        if ($this->BarPreviewValue($values, 'PointerShape', 'string', $ipsView) === 'faceted') {
+            $style['pointerImage'] = WindNeedle::Faceted(
+                $style['pointerColor'],
+                $style['pointerTailColor'],
+                $style['pointerColorTransition'] === 'smooth'
+            );
+            $style['hubColor'] = $style['hubColor'] ?: '#26282C';
         }
         $bearing = fmod($direction, 360.0);
         if ($bearing < 0) {

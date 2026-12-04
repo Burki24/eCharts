@@ -99,6 +99,21 @@ final class EChartsGaugeWindPreview
                 . ' fill="' . $textColor('rotorColor', '#70CBAF') . '"/>';
         }
         $rotation = ' transform="rotate(' . ($style['rotateCompass'] ? 0 : $direction) . ')"';
+        $svg .= self::Needle($style, $rotation, $textColor);
+        return $svg
+            . '<circle r="7" fill="' . $textColor('hubColor', '#F1F5F8') . '" stroke="#858E97" stroke-width="1"/>'
+            . '</g></svg>';
+    }
+
+    private static function Needle(array $style, string $rotation, callable $textColor): string
+    {
+        if (!empty($style['pointerImage'])) {
+            $image = $style['pointerImage'];
+            return '<image id="wind-pointer-image"' . $rotation . ' x="' . (-$image['width'] / 2) . '" y="' . (-$image['height'] / 2)
+                . '" width="' . $image['width'] . '" height="' . $image['height']
+                . '" href="' . SVGPreviewHelper::escape($image['dataUri']) . '"/>';
+        }
+        $svg = '';
         $tip = 'M0 -66 L6.5 -3.3 L0 0 L-6.5 -3.3Z';
         $tipColor = $textColor('pointerColor', '#42B7FF');
         if (!empty($style['twoTonePointer'])) {
@@ -114,9 +129,6 @@ final class EChartsGaugeWindPreview
                 $svg .= '<path id="wind-pointer-tail"' . $rotation . ' d="M0 66 L-6.5 0 H6.5Z" fill="' . $tailColor . '"/>';
             }
         }
-        $svg .= '<path id="wind-pointer-tip"' . $rotation . ' d="' . $tip . '" fill="' . $tipColor . '"/>';
-        return $svg
-            . '<circle r="7" fill="' . $textColor('hubColor', '#F1F5F8') . '" stroke="#858E97" stroke-width="1"/>'
-            . '</g></svg>';
+        return $svg . '<path id="wind-pointer-tip"' . $rotation . ' d="' . $tip . '" fill="' . $tipColor . '"/>';
     }
 }

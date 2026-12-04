@@ -60,6 +60,15 @@ Spitze zu Gegenende (`smooth`).
 Im Modus mit drehender Rose bleibt die Nadel fixiert. Beide Optionen
 folgen der Designvererbung und sind in den beiden SVG-Vorschauen verfügbar.
 
+`PointerShape=flat|faceted` wird für Kachel und IPSView getrennt gespeichert.
+`flat` ist der kompatible Standard und folgt `TwoTonePointer`. Die facettierte
+Form hat zwei Enden mit jeweils heller und dunkler Fläche sowie einen
+leichten Schatten. Beide Endfarben und die Art des Farbübergangs werden
+weiterhin im jeweiligen Designer gewählt. SVG-Vorschau und nativer Zeiger
+beziehen dasselbe lokal erzeugte SVG mit mittigem Drehpunkt. Sein
+Bildrahmen enthält den Schatten. Zeigerbewegung und fixierte Spitze
+verwenden denselben nativen Winkelpfad wie bei der flachen Form.
+
 ## Prüfnachweis für Rotorposition und Nadel
 
 Am 04.12.2026 wurden die erzeugten Kachel- und IPSView-Seiten in lokal
@@ -71,3 +80,11 @@ Je Ausgabe erreichten zwölf echte Mausradaktionen über Rose, Rotor und
 Messwert den inneren Frame. Die umgebende Seite scrollte in beide Richtungen
 bei stabiler Nadelstellung. Die Prüfung in der nativen Symcon-Kachel und
 in der IPSView-App steht für diese Erweiterung noch aus.
+
+Die facettierte Form wurde ebenfalls in beiden verschachtelten
+Browserausgaben bei 490 × 260 und 155 × 260 Pixeln geprüft. Die
+Bildprüfung bestätigt auf beiden Enden die Helligkeitsunterschiede
+der Facetten und den transparenten Schatten. Der Zeigerdrehpunkt
+lag in beiden Größen an der Nabe. Je Ausgabe scrollten zwölf echte
+Mausradaktionen die umgebende Seite bei stabiler Nadelstellung.
+Die native Prüfung dieser Form in Symcon und IPSView steht aus.

@@ -57,12 +57,24 @@ foreach ([[$tile, false], [$ipsView, true]] as [$html, $independent]) {
     assertGatewayGauge(
         $shown['direction'] === 314.5 && $shown['style']['showRotor'] === $independent
         && $shown['style']['rotateCompass'] === $independent
+        && $shown['style']['rotorPosition'] === 'inside' && $shown['style']['twoTonePointer'] === false
+        && $shown['style']['pointerColorTransition'] === 'hard'
         && strtoupper($shown['style']['pointerColor']) === ($independent ? '#ABCDEF' : '')
         && ($independent ? str_contains($html, EChartsAsset::RendererScript('gauge', true)) : str_contains($html, EChartsAsset::JavaScript())),
         'Tile and IPSView must use the dedicated wind chart and their effective design with the shipped Gauge runtime.'
     );
 }
 $form = json_decode($wind->GetConfigurationForm(), true, 512, JSON_THROW_ON_ERROR);
+foreach (['', 'IPSView'] as $prefix) {
+    foreach (['RotorPosition' => 'Select', 'TwoTonePointer' => 'CheckBox',
+        'PointerTailColor'    => 'SelectColor', 'PointerColorTransition' => 'Select'] as $field => $type) {
+        $element = findGaugeFormElement($form['elements'], $prefix . $field);
+        assertGatewayGauge(
+            ($element['type'] ?? '') === $type && str_contains($element['onChange'], 'ECWI_UpdateBarPreviewFromForm'),
+            'Both designers must expose the new rotor and pointer options in the live draft.'
+        );
+    }
+}
 foreach (['RotateCompass', 'IPSViewRotateCompass'] as $name) {
     assertGatewayGauge(
         findGaugeFormElement($form['elements'], $name)['type'] === 'CheckBox',
@@ -99,6 +111,82 @@ foreach (array_slice($wind->GetTestFormUpdates(), -2) as $update) {
             : ((float) $southEast->getAttribute('x') > 0 && (float) $southEast->getAttribute('y') > 0)),
         'At 135 degrees the rotating preview must place SE under the fixed pointer while the standard preview shows SE at bottom right.'
     );
+}
+$windDraft = [
+    'ShowRotor'           => true, 'RotorPosition' => 'right', 'TwoTonePointer' => true,
+    'PointerColor'        => 0xC83038, 'PointerTailColor' => 0x236BC7, 'RotateCompass' => false,
+    'IPSViewShowRotor'    => true, 'IPSViewRotorPosition' => 'left', 'IPSViewTwoTonePointer' => true,
+    'IPSViewPointerColor' => 0x6E193F, 'IPSViewPointerTailColor' => 0x18A1C9, 'IPSViewRotateCompass' => true
+];
+$wind->UpdateBarPreviewFromForm(json_encode($windDraft, JSON_THROW_ON_ERROR));
+foreach (array_slice($wind->GetTestFormUpdates(), -2) as $update) {
+    $independent = $update['Field'] === 'IPSViewBarPreview';
+    $svg = new DOMDocument();
+    $svg->loadXML(base64_decode(explode(',', $update['Value'], 2)[1], true));
+    $xpath = new DOMXPath($svg);
+    $xpath->registerNamespace('s', 'http://www.w3.org/2000/svg');
+    $tip = $xpath->query('//s:path[@id="wind-pointer-tip"]')->item(0);
+    $tail = $xpath->query('//s:path[@id="wind-pointer-tail"]')->item(0);
+    $rotor = $xpath->query('//s:path[@id="wind-rotor"]')->item(0);
+    $reading = $xpath->query('//s:text[@id="wind-rotor-speed"]')->item(0);
+    assertGatewayGauge(
+        $tip !== null && $tail !== null && $rotor !== null && $reading !== null
+        && strtoupper($tip->getAttribute('fill')) === ($independent ? '#6E193F' : '#C83038')
+        && strtoupper($tail->getAttribute('fill')) === ($independent ? '#18A1C9' : '#236BC7')
+        && $tip->getAttribute('transform') === ($independent ? 'rotate(0)' : 'rotate(135)')
+        && $tail->getAttribute('transform') === $tip->getAttribute('transform')
+        && preg_match('/translate\(([\d.]+) ([\d.]+)\)/', $rotor->getAttribute('transform'), $rotorPosition) === 1
+        && (float) $reading->getAttribute('x') === (float) $rotorPosition[1]
+        && ((float) $rotorPosition[1] < 160) === $independent
+        && (float) $reading->getAttribute('y') > (float) $rotorPosition[2]
+        && preg_match('/^12[,.]750 m\/s$/', $reading->textContent) === 1,
+        'Each draft must independently position the rotor and speed and rotate both colored ends of the needle together.'
+    );
+}
+$windDraft['PointerColorTransition'] = 'smooth';
+$windDraft['IPSViewPointerColorTransition'] = 'hard';
+$wind->UpdateBarPreviewFromForm(json_encode($windDraft, JSON_THROW_ON_ERROR));
+foreach (array_slice($wind->GetTestFormUpdates(), -2) as $update) {
+    $smooth = $update['Field'] === 'BarPreview';
+    $svg = new DOMDocument();
+    $svg->loadXML(base64_decode(explode(',', $update['Value'], 2)[1], true));
+    $xpath = new DOMXPath($svg);
+    $xpath->registerNamespace('s', 'http://www.w3.org/2000/svg');
+    $tip = $xpath->query('//s:path[@id="wind-pointer-tip"]')->item(0);
+    $stops = $xpath->query('//s:linearGradient[@id="wind-needle-gradient"]/s:stop');
+    assertGatewayGauge(
+        $smooth
+        ? $stops->length === 2 && $tip->getAttribute('fill') === 'url(#wind-needle-gradient)'
+            && $stops->item(0)->getAttribute('offset') === '0' && strtoupper($stops->item(0)->getAttribute('stop-color')) === '#C83038'
+            && $stops->item(1)->getAttribute('offset') === '1' && strtoupper($stops->item(1)->getAttribute('stop-color')) === '#236BC7'
+        : $stops->length === 0 && strtoupper($tip->getAttribute('fill')) === '#6E193F',
+        'Each preview must render its own hard split or smooth gradient with the selected endpoint colors.'
+    );
+}
+$originalWindProperties = $wind->GetTestProperties();
+assertGatewayGauge(
+    $originalWindProperties['RotorPosition'] === 'inside' && !$originalWindProperties['TwoTonePointer'],
+    'Draft updates must leave the saved design values unchanged.'
+);
+foreach ($windDraft as $name => $value) {
+    $wind->SetTestProperty($name, $value);
+}
+foreach ([false, true] as $inherit) {
+    $wind->SetTestProperty('IPSViewUseTileDesign', $inherit);
+    assertGatewayGauge(
+        preg_match('/window\.SYMC_VISUALIZATION = (.+?);<\/script>/s', $wind->GetIPSViewHTML(), $matches) === 1,
+        'The IPSView runtime must receive the effective wind design.'
+    );
+    $style = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR)['state']['chart']['style'];
+    assertGatewayGauge(
+        $style['rotorPosition'] === ($inherit ? 'right' : 'left') && $style['twoTonePointer']
+        && $style['pointerColorTransition'] === ($inherit ? 'smooth' : 'hard')
+        && strtoupper($style['pointerTailColor']) === ($inherit ? '#236BC7' : '#18A1C9'),
+        'IPSView must use its own rotor and tail color or inherit both from the tile.'
+    );
+}
+foreach ([...array_keys($windDraft), 'IPSViewUseTileDesign'] as $name) {
+    $wind->SetTestProperty($name, $originalWindProperties[$name]);
 }
 assertTransientRetry($wind, 'Wind Gauge');
 

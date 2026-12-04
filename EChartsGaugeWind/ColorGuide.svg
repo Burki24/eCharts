@@ -7,12 +7,10 @@
 <g font-size="8" fill="var(--CardinalColor,#ffffff)">
 <text x="83" y="28">N</text><text x="106" y="50">E</text><text x="83" y="72">S</text><text x="60" y="50">W</text>
 </g>
-<path d="M69 62L79 44L98 33L87 51Z" fill="var(--PointerColor,#42b7ff)"/>
+<path d="M98 32L86 50L80 44Z" fill="var(--PointerColor,#42b7ff)"/>
+<path d="M68 62L80 44L86 50Z" fill="var(--PointerTailColor,#d35b46)"/>
 <circle cx="83" cy="47" r="4" fill="var(--HubColor,#f1f5f8)"/>
-<g transform="translate(143 40)" fill="var(--RotorColor,#70cbaf)">
-<path d="M0 0Q-10-7-4-17Q3-12 0 0Z M0 0Q11-6 17 3Q10 7 0 0Z M0 0Q0 13-12 14Q-12 6 0 0Z"/>
-<circle r="2"/>
-</g>
+<path transform="translate(142 39)" fill="var(--RotorColor,#70cbaf)" d="M0 -13.5 Q11 0 -2 8 L-4 13 L-3 6 Q-10 0 0 -13.5Z"/>
 <text x="142" y="67" font-size="11" fill="var(--ValueColor,#43535e)">12 km/h</text>
 </g>
 </svg>

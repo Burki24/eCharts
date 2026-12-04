@@ -212,6 +212,65 @@ for (const mode of ['symcon', 'ipsview']) {
         update({style: {...model.style, compassImage: ''}});
         assert.equal(image(), undefined, 'Returning to the standard rose removes the SVG.');
         assert.equal(series().get('axisLabel').show, true);
+
+        chartElement.clientWidth = 340;
+        chartElement.clientHeight = 240;
+        resize();
+        const sideStyle = {...model.style, rotateCompass: false, animationEnabled: false, twoTonePointer: true,
+            pointerColor: '#C83038', pointerTailColor: '#236BC7', rotorPosition: 'right'};
+        update({direction: 90, speed: 12, style: sideStyle});
+        function assertSideLayout(position) {
+            const [roseX, roseY] = series().get('center');
+            const rotor = leaf();
+            const speedText = elements().find(e => e.type === 'tspan' && e.style.text === '12,00 km/h')?.parent;
+            assert.ok(speedText && speedText.x === rotor.x && speedText.y > rotor.y,
+                'The original speed and unit must be displayed below the separate rotor.');
+            assert.equal(elements().filter(e => e.type === 'tspan' && e.style.text.includes('12,00 km/h')).length, 1);
+            if (position === 'stacked') {
+                assert.equal(rotor.x, roseX);
+                assert.ok(rotor.y > roseY + series().get('radius'));
+            } else {
+                assert.ok(Math.abs(rotor.x - roseX) > series().get('radius'));
+                assert.equal(rotor.x < roseX, position === 'left');
+            }
+        }
+        function assertTwoToneNeedle(east, smooth = false) {
+            const pointer = series().getData().getItemGraphicEl(0);
+            const box = pointer.getBoundingRect();
+            assert.ok(Math.abs(box.y + box.height / 2) < 1e-6, 'The color split must be at the hub.');
+            assert.deepEqual(Array.from(pointer.style.fill.colorStops, stop => [stop.offset, stop.color]), smooth
+                ? [[0, '#C83038'], [1, '#236BC7']]
+                : [[0, '#C83038'], [0.5, '#C83038'], [0.5, '#236BC7'], [1, '#236BC7']]);
+            assert.equal(pointer.style.fill.y, 0);
+            assert.equal(pointer.style.fill.y2, 1);
+            const [cx, cy] = series().get('center');
+            const tip = pointer.transformCoordToGlobal(0, box.y);
+            const tail = pointer.transformCoordToGlobal(0, box.y + box.height);
+            assert.ok(east ? tip[0] > cx && tail[0] < cx : tip[1] < cy && tail[1] > cy,
+                'The tip must indicate the bearing or stay north in the rotating dial mode.');
+        }
+        assertSideLayout('right');
+        assertTwoToneNeedle(true);
+        update({style: {...sideStyle, rotorPosition: 'left', rotateCompass: true, pointerColorTransition: 'smooth'}});
+        assertSideLayout('left');
+        assertTopLabel('O');
+        assertTwoToneNeedle(false, true);
+        chartElement.clientWidth = 150;
+        resize();
+        assertSideLayout('stacked');
+        assertTwoToneNeedle(false, true);
+
+        update({speed: null});
+        assert.ok(elements().every(e => e.type !== 'tspan' || !e.style.text.includes('km/h')));
+        update({speed: 0});
+        assert.ok(elements().some(e => e.type === 'tspan' && e.style.text === '0,00 km/h'));
+        update({style: {...sideStyle, showRotor: false, twoTonePointer: false}, speed: 12});
+        assert.equal(leaf(), undefined);
+        const simple = series().getData().getItemGraphicEl(0);
+        assert.equal(simple.style.fill, '#C83038');
+        const simpleBox = simple.getBoundingRect();
+        assert.ok(Math.abs(simpleBox.y + simpleBox.height) < 1e-6, 'Returning to one color must restore the short pointer.');
+        assert.ok(elements().some(e => e.type === 'tspan' && e.style.text.startsWith('Wind: 12,00')));
     } finally {
         native.dispose();
     }

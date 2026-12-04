@@ -21,6 +21,23 @@ und die Windrose darunter drehen. Eine zweite Variable ergänzt die Windgeschwin
    Bewegung darstellen. Dieser kleine Rotor dreht sich bei stärkerem Wind
    schneller und steht bei Windstille.
 
+## Rotor und Nadel gestalten
+
+Unter **Kompass → Position des Windrotors** wählst Du **In der Windrose**,
+**Links neben der Windrose** oder **Rechts neben der Windrose**. Bei einer
+seitlichen Position steht der Geschwindigkeitswert direkt unter dem Rotor.
+Ist die Anzeige zu schmal, wandern Rotor und Wert gemeinsam unter die Rose.
+
+Aktiviere unter **Kompass** die **Zweifarbige Nadel**. Unter **Farben** stellst
+Du **Farbe der Zeigerspitze** und **Farbe des Gegenendes** getrennt ein.
+Unter **Farbübergang der Nadel** wählst Du eine scharfe Farbtrennung an der
+Nabe oder einen stufenlosen Verlauf von der Spitze zum Gegenende.
+Die Spitze zeigt die Windrichtung an, das Gegenende weist um 180° versetzt
+in die entgegengesetzte Richtung. Bei drehender Windrose bleibt die Spitze oben.
+
+Für eigene Einstellungen in IPSView schalte im **IPSView-Designer**
+**Kacheldesign verwenden** aus. Beide Designer zeigen ihre Auswahl in der Vorschau.
+
 ## Windrose auswählen
 
 Unter **Kacheldesigner → Kompass → Windrose** kannst Du eines von 37 mitgelieferten

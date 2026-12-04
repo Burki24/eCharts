@@ -78,12 +78,15 @@ class EChartsGaugeWind extends IPSModuleStrict
     private const MAX_TITLE_LENGTH = 200;
     private const MAX_UNIT_LENGTH = 32;
     private const MAX_SPEED_DECIMALS = 6;
-    private const COLORS = ['DialColor', 'RingColor', 'TickColor', 'CardinalColor', 'PointerColor',
+    private const COLORS = ['DialColor', 'RingColor', 'TickColor', 'CardinalColor', 'PointerColor', 'PointerTailColor',
         'HubColor', 'RotorColor', 'TitleColor', 'ValueColor'];
-    private const SWITCHES = ['RotateCompass', 'ShowRotor', 'ShowDegreeValue'];
+    private const ROTOR_POSITIONS = ['inside', 'left', 'right'];
+    private const POINTER_COLOR_TRANSITIONS = ['hard', 'smooth'];
+    private const SWITCHES = ['RotateCompass', 'ShowRotor', 'ShowDegreeValue', 'TwoTonePointer'];
     private const ANIMATION_FIELDS = ['AnimationEnabled', 'AnimationDuration', 'AnimationDurationUpdate',
         'AnimationEasing', 'AnimationEasingUpdate', 'AnimationDelay', 'AnimationDelayUpdate'];
-    private const DESIGN_FIELDS = ['EChartsTheme', 'CompassPreset', 'CompassSvg', ...self::SWITCHES, ...self::COLORS, ...self::ANIMATION_FIELDS];
+    private const DESIGN_FIELDS = ['EChartsTheme', 'CompassPreset', 'CompassSvg', 'RotorPosition', 'PointerColorTransition',
+        ...self::SWITCHES, ...self::COLORS, ...self::ANIMATION_FIELDS];
 
     /** Last validated upload per designer, reused across outputs in the same module call. */
     private array $compassImages = [];
@@ -105,6 +108,8 @@ class EChartsGaugeWind extends IPSModuleStrict
                 $this->RegisterPropertyString($prefix . 'EChartsTheme', 'auto');
                 $this->RegisterPropertyString($prefix . 'CompassSvg', '');
                 $this->RegisterPropertyString($prefix . 'CompassPreset', 'auto');
+                $this->RegisterPropertyString($prefix . 'RotorPosition', 'inside');
+                $this->RegisterPropertyString($prefix . 'PointerColorTransition', 'hard');
                 foreach (self::SWITCHES as $name) {
                     $this->RegisterPropertyBoolean($prefix . $name, false);
                 }
@@ -305,6 +310,8 @@ class EChartsGaugeWind extends IPSModuleStrict
             }
         }
         return EChartsAsset::IsSupportedTheme($this->ReadPropertyString($prefix . 'EChartsTheme'))
+            && in_array($this->ReadPropertyString($prefix . 'RotorPosition'), self::ROTOR_POSITIONS, true)
+            && in_array($this->ReadPropertyString($prefix . 'PointerColorTransition'), self::POINTER_COLOR_TRANSITIONS, true)
             && $this->AnimationIsValid($prefix);
     }
 
@@ -394,6 +401,10 @@ class EChartsGaugeWind extends IPSModuleStrict
         $prefix = $ipsView && !($values['IPSViewUseTileDesign'] ?? $this->ReadPropertyBoolean('IPSViewUseTileDesign')) ? 'IPSView' : '';
         $style = $this->AnimationStyleFromFormValues($values, $prefix);
         $style['compassImage'] = $image;
+        $position = $this->BarPreviewValue($values, 'RotorPosition', 'string', $ipsView);
+        $style['rotorPosition'] = in_array($position, self::ROTOR_POSITIONS, true) ? $position : 'inside';
+        $transition = $this->BarPreviewValue($values, 'PointerColorTransition', 'string', $ipsView);
+        $style['pointerColorTransition'] = in_array($transition, self::POINTER_COLOR_TRANSITIONS, true) ? $transition : 'hard';
         foreach (self::SWITCHES as $name) {
             $style[lcfirst($name)] = $this->BarPreviewValue($values, $name, 'boolean', $ipsView);
         }

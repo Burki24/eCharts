@@ -44,3 +44,30 @@ und einer stabilen Motiv-ID aus dem mitgelieferten Katalog. Nur das gewählte
 Motiv durchläuft denselben Import- und Renderpfad wie ein eigener Upload.
 Ein Motivwechsel erhält den gespeicherten Upload. Neue Properties verwenden
 `auto`, sodass vorhandene Instanzen ihre bisherige Darstellung behalten.
+
+`RotorPosition` wählt `inside` (bisheriger Standard), `left` oder `right`
+für den über `ShowRotor` eingeblendeten Rotor. Bei seitlicher Anordnung
+steht der formatierte Originalwert unter dem Rotor. Bei zu schmaler Ausgabe
+werden Rotor und Wert als Block unter die Windrose gesetzt. Bei fehlender
+Geschwindigkeitsquelle fällt nur der Wert weg.
+
+`TwoTonePointer` (Standard aus) ergänzt eine zweite Nadelhälfte gegenüber
+der Zeigerspitze. `PointerColor` bleibt die Farbe des richtungsanzeigenden
+Endes. `PointerTailColor` steuert die Farbe des Gegenendes. Der native Zeiger
+dreht beide Hälften als einen Pfad. `PointerColorTransition` bietet die scharfe
+Trennung an der Nabe (`hard`, Standard) und einen stufenlosen Verlauf von
+Spitze zu Gegenende (`smooth`).
+Im Modus mit drehender Rose bleibt die Nadel fixiert. Beide Optionen
+folgen der Designvererbung und sind in den beiden SVG-Vorschauen verfügbar.
+
+## Prüfnachweis für Rotorposition und Nadel
+
+Am 04.12.2026 wurden die erzeugten Kachel- und IPSView-Seiten in lokal
+verschachtelten Browserframes bei 490 × 260 und 155 × 260 Pixeln geprüft.
+Canvas zeichnet die eingestellten Farben bei scharfer Trennung und
+stufenlosem Verlauf. Beim Umschalten bleiben Position und Ausrichtung
+der Zeigerspitze und des Gegenendes erhalten.
+Je Ausgabe erreichten zwölf echte Mausradaktionen über Rose, Rotor und
+Messwert den inneren Frame. Die umgebende Seite scrollte in beide Richtungen
+bei stabiler Nadelstellung. Die Prüfung in der nativen Symcon-Kachel und
+in der IPSView-App steht für diese Erweiterung noch aus.

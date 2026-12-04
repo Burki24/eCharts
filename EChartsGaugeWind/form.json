@@ -130,6 +130,35 @@
                     "items": [
                         {
                             "type": "Select",
+                            "name": "RotorPosition",
+                            "caption": "Wind rotor position",
+                            "options": [
+                                {
+                                    "caption": "Inside the compass rose",
+                                    "value": "inside"
+                                },
+                                {
+                                    "caption": "Left of the compass rose",
+                                    "value": "left"
+                                },
+                                {
+                                    "caption": "Right of the compass rose",
+                                    "value": "right"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "CheckBox",
+                            "name": "TwoTonePointer",
+                            "caption": "Two-tone needle"
+                        }
+                    ]
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "Select",
                             "name": "EChartsTheme",
                             "caption": "ECharts theme",
                             "options": [
@@ -213,15 +242,15 @@
                         {
                             "type": "SelectColor",
                             "name": "PointerColor",
-                            "caption": "Direction pointer color",
+                            "caption": "Needle tip color",
                             "width": "225px",
                             "allowTransparent": true,
                             "transparentCaption": "Automatic (theme)"
                         },
                         {
                             "type": "SelectColor",
-                            "name": "HubColor",
-                            "caption": "Hub color",
+                            "name": "PointerTailColor",
+                            "caption": "Needle tail color",
                             "width": "225px",
                             "allowTransparent": true,
                             "transparentCaption": "Automatic (theme)"
@@ -229,8 +258,31 @@
                     ]
                 },
                 {
+                    "type": "Select",
+                    "name": "PointerColorTransition",
+                    "caption": "Needle color transition",
+                    "options": [
+                        {
+                            "caption": "Hard split at the hub",
+                            "value": "hard"
+                        },
+                        {
+                            "caption": "Smooth gradient from tip to tail",
+                            "value": "smooth"
+                        }
+                    ]
+                },
+                {
                     "type": "RowLayout",
                     "items": [
+                        {
+                            "type": "SelectColor",
+                            "name": "HubColor",
+                            "caption": "Hub color",
+                            "width": "225px",
+                            "allowTransparent": true,
+                            "transparentCaption": "Automatic (theme)"
+                        },
                         {
                             "type": "SelectColor",
                             "name": "RotorColor",

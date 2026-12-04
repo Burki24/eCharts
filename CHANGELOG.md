@@ -1,5 +1,12 @@
 # Unveröffentlicht
 
+## Neu
+
+- EChartsGaugeWind kann den Rotor links oder rechts neben der Windrose
+  mit dem Geschwindigkeitswert darunter anzeigen. Bei der zweifarbigen Nadel
+  kannst Du beide Enden getrennt einfärben und einen scharfen oder fließenden
+  Farbübergang wählen. Die Einstellungen gibt es für Kachel und IPSView.
+
 # Erste Stable-Ausgabe in Vorbereitung
 
 Die erste Stable-Ausgabe bündelt die 32 Diagrammmodule und das gemeinsame

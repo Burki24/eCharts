@@ -8,21 +8,29 @@ use Burki24\SymconModuleHelper\SVGPreviewHelper;
 
 final class EChartsGaugeWindPreview
 {
+    private const ROTOR_PATH = 'M0 -13.5 Q11 0 -2 8 L-4 13 L-3 6 Q-10 0 0 -13.5Z';
+
     /** @param array<string, mixed> $chart */
     public static function CreateSvg(array $chart): string
     {
         $palette = EChartsAsset::ThemePreviewPalette($chart['theme']);
         $style = $chart['style'];
         $background = EChartsIPSViewBackground::PreviewBackground($palette, $style);
-        $textColor = static fn (string $name, string $fallback): string => SVGPreviewHelper::escape($style[$name] ?: $fallback);
+        $textColor = static fn (string $name, string $fallback): string => SVGPreviewHelper::escape(($style[$name] ?? '') ?: $fallback);
         $labels = $chart['labels'];
         $direction = $chart['direction'];
         $dialOffset = $style['rotateCompass'] ? -$direction : 0;
         $german = str_starts_with($chart['language'], 'de');
+        $position = $style['rotorPosition'] ?? 'inside';
+        $separated = $style['showRotor'] && in_array($position, ['left', 'right'], true);
         $readings = [];
+        $speedReading = '';
         if ($chart['speed'] !== null) {
             $speed = number_format($chart['speed'], $chart['speedDecimals'], $german ? ',' : '.', $german ? '.' : ',');
-            $readings[] = trim($chart['windLabel'] . ': ' . $speed . ' ' . $chart['speedUnit']);
+            $speedReading = trim($speed . ' ' . $chart['speedUnit']);
+            if (!$separated) {
+                $readings[] = $chart['windLabel'] . ': ' . $speedReading;
+            }
         }
         if ($style['showDegreeValue']) {
             $degrees = rtrim(rtrim(number_format($direction, 1, '.', ''), '0'), '.');
@@ -44,8 +52,30 @@ final class EChartsGaugeWindPreview
             }
         }
         $center = (320 + $top) / 2;
-        $scale = (320 - $top) * 0.0048;
-        $svg .= '<g transform="translate(160 ' . $center . ') scale(' . $scale . ')">';
+        $available = 320 - $top;
+        $centerX = 160;
+        $dialWidth = $available;
+        if ($separated) {
+            $panelWidth = 134;
+            $gap = 8;
+            $dialWidth = min($available, 320 - $panelWidth - $gap);
+            $left = (320 - $dialWidth - $gap - $panelWidth) / 2;
+            $rotorLeft = $position === 'left';
+            $centerX = $left + ($rotorLeft ? $panelWidth + $gap : 0) + $dialWidth / 2;
+            $rotorX = $left + ($rotorLeft ? 0 : $dialWidth + $gap) + $panelWidth / 2;
+            $font = min(20, max(8, ($panelWidth - 8) / (0.62 * max(1, mb_strlen($speedReading)))));
+            $rotorY = $center - ($speedReading === '' ? 0 : ($gap + $font) / 2);
+            $svg .= '<path id="wind-rotor" transform="translate(' . $rotorX . ' ' . $rotorY . ') scale(2.2)"'
+                . ' d="' . self::ROTOR_PATH . '" fill="' . $textColor('rotorColor', '#70CBAF') . '"/>';
+            if ($speedReading !== '') {
+                $maxCharacters = (int) floor(($panelWidth - 8) / (0.62 * $font));
+                $svg .= '<text id="wind-rotor-speed" x="' . $rotorX . '" y="' . ($rotorY + 31 + $gap + $font / 2)
+                    . '" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-weight="600" font-size="'
+                    . $font . '" fill="' . $textColor('valueColor', $palette['text']) . '">'
+                    . SVGPreviewHelper::escape(mb_strimwidth($speedReading, 0, $maxCharacters, '…')) . '</text>';
+            }
+        }
+        $svg .= '<g transform="translate(' . $centerX . ' ' . $center . ') scale(' . ($dialWidth * 0.0048) . ')">';
         if (!empty($style['compassImage'])) {
             $svg .= '<image x="-100" y="-100" width="200" height="200" transform="rotate(' . $dialOffset . ')"'
                 . ' href="' . SVGPreviewHelper::escape($style['compassImage']) . '"/>';
@@ -64,12 +94,28 @@ final class EChartsGaugeWindPreview
                     . ' font-size="12.6" fill="' . $textColor('cardinalColor', '#FFFFFF') . '">' . SVGPreviewHelper::escape($label) . '</text>';
             }
         }
-        if ($style['showRotor']) {
-            $svg .= '<path transform="translate(0 34)" d="M0 -13.5 Q11 0 -2 8 L-4 13 L-3 6 Q-10 0 0 -13.5Z"'
+        if ($style['showRotor'] && !$separated) {
+            $svg .= '<path transform="translate(0 34)" d="' . self::ROTOR_PATH . '"'
                 . ' fill="' . $textColor('rotorColor', '#70CBAF') . '"/>';
         }
-        return $svg . '<path transform="rotate(' . ($style['rotateCompass'] ? 0 : $direction) . ')" d="M0 -66 L6.5 -3.3 L0 0 L-6.5 -3.3Z"'
-            . ' fill="' . $textColor('pointerColor', '#42B7FF') . '"/>'
+        $rotation = ' transform="rotate(' . ($style['rotateCompass'] ? 0 : $direction) . ')"';
+        $tip = 'M0 -66 L6.5 -3.3 L0 0 L-6.5 -3.3Z';
+        $tipColor = $textColor('pointerColor', '#42B7FF');
+        if (!empty($style['twoTonePointer'])) {
+            $tailColor = $textColor('pointerTailColor', '#D35B46');
+            if (($style['pointerColorTransition'] ?? 'hard') === 'smooth') {
+                $svg .= '<defs><linearGradient id="wind-needle-gradient" x1="0%" y1="0%" x2="0%" y2="100%">'
+                    . '<stop offset="0" stop-color="' . $tipColor . '"/><stop offset="1" stop-color="' . $tailColor
+                    . '"/></linearGradient></defs>';
+                $tip = 'M0 -66 L6.5 0 L0 66 L-6.5 0Z';
+                $tipColor = 'url(#wind-needle-gradient)';
+            } else {
+                $tip = 'M0 -66 L6.5 0 H-6.5Z';
+                $svg .= '<path id="wind-pointer-tail"' . $rotation . ' d="M0 66 L-6.5 0 H6.5Z" fill="' . $tailColor . '"/>';
+            }
+        }
+        $svg .= '<path id="wind-pointer-tip"' . $rotation . ' d="' . $tip . '" fill="' . $tipColor . '"/>';
+        return $svg
             . '<circle r="7" fill="' . $textColor('hubColor', '#F1F5F8') . '" stroke="#858E97" stroke-width="1"/>'
             . '</g></svg>';
     }

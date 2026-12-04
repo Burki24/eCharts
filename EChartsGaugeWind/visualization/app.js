@@ -35,20 +35,22 @@
         ]};
     }
 
-    function reading(model) {
+    function reading(model, separated) {
         var locale = model.language || document.documentElement.lang || 'en';
         var speed = '';
         if (model.speed != null) {
             var decimals = model.speedDecimals;
-            speed = model.windLabel + ': ' + model.speed.toLocaleString(locale, {
+            speed = model.speed.toLocaleString(locale, {
                 minimumFractionDigits: decimals, maximumFractionDigits: decimals
             }) + (model.speedUnit ? ' ' + model.speedUnit : '');
         }
         var degrees = model.direction.toLocaleString(locale, {maximumFractionDigits: 1}) + '°';
         var bearing = model.labels[Math.round(model.direction / 45) % 8] + ' ' + degrees;
+        var labeledSpeed = speed ? model.windLabel + ': ' + speed : '';
         return {
-            header: [speed, model.style.showDegreeValue ? bearing : ''].filter(Boolean).join(' · '),
-            accessible: [model.title, bearing, speed].filter(Boolean).join(', ')
+            header: [separated ? '' : labeledSpeed, model.style.showDegreeValue ? bearing : ''].filter(Boolean).join(' · '),
+            rotorSpeed: separated ? speed : '',
+            accessible: [model.title, bearing, labeledSpeed].filter(Boolean).join(', ')
         };
     }
 
@@ -83,6 +85,58 @@
                 keyframes: [{percent: 0, rotation: 0}, {percent: 1, rotation: -2 * Math.PI, easing: 'linear'}]};
         }
         graphic.push(leaf);
+    }
+
+    function separateRotorLayout(width, height, top, font, speed, position) {
+        var available = Math.max(1, height - top);
+        var gap = Math.min(8, available * 0.06);
+        var panelWidth = Math.min(width * 0.48, Math.max(84, font * 6.4));
+        var side = width - panelWidth - gap >= 112;
+        if (!side) { panelWidth = width; }
+        var valueWidth = Math.max(1, panelWidth - 8);
+        var valueFont = Math.min(font, 20, available * 0.20,
+            Math.max(8, valueWidth / (0.62 * Math.max(1, Array.from(speed).length))));
+        var rotorRadius = Math.min(31, panelWidth * 0.23, available * (side ? 0.26 : 0.17));
+        var panelHeight = 2 * rotorRadius + (speed ? gap + valueFont : 0);
+        var dialSize = side ? Math.min(width - panelWidth - gap, available)
+            : Math.min(width, Math.max(1, available - panelHeight - gap));
+        var roseX = width / 2;
+        var roseY = (top + height) / 2;
+        var rotorX = roseX;
+        var rotorY;
+        if (side) {
+            var left = (width - dialSize - gap - panelWidth) / 2;
+            var rotorLeft = position === 'left';
+            roseX = left + (rotorLeft ? panelWidth + gap : 0) + dialSize / 2;
+            rotorX = left + (rotorLeft ? 0 : dialSize + gap) + panelWidth / 2;
+            rotorY = roseY - panelHeight / 2 + rotorRadius;
+        } else {
+            var blockTop = top + Math.max(0, available - dialSize - gap - panelHeight) / 2;
+            roseY = blockTop + dialSize / 2;
+            rotorY = blockTop + dialSize + gap + rotorRadius;
+        }
+        return {roseX: roseX, roseY: roseY, radius: dialSize * 0.48, rotorX: rotorX, rotorY: rotorY,
+            rotorRadius: rotorRadius, valueY: rotorY + rotorRadius + gap + valueFont / 2,
+            valueWidth: valueWidth, valueFont: valueFont};
+    }
+
+    function pointerOptions(style, radius) {
+        var tip = style.pointerColor || '#42B7FF';
+        var pointer = {width: radius * 0.145, length: '73%', offsetCenter: [0, 0], itemStyle: {color: tip},
+            icon: 'path://M 0 -100 L 11 -5 L 0 0 L -11 -5 Z'};
+        if (style.twoTonePointer) {
+            var tail = style.pointerTailColor || '#D35B46';
+            // ECharts measures the icon from its lower edge. Offset by half its length to put the color split at the hub.
+            pointer.length = '146%';
+            pointer.offsetCenter = [0, '73%'];
+            pointer.icon = 'path://M 0 -100 L 11 0 L 0 100 L -11 0 Z';
+            var stops = [{offset: 0, color: tip}, {offset: 1, color: tail}];
+            if (style.pointerColorTransition !== 'smooth') {
+                stops.splice(1, 0, {offset: 0.5, color: tip}, {offset: 0.5, color: tail});
+            }
+            pointer.itemStyle.color = {type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: stops};
+        }
+        return pointer;
     }
 
     function stopDial() {
@@ -135,7 +189,8 @@
         var font = clamp(Math.min(width, height - inset) * 0.067, 10, 26);
         var top = inset + 4;
         var graphic = [];
-        var value = reading(model);
+        var separated = style.showRotor && (style.rotorPosition === 'left' || style.rotorPosition === 'right');
+        var value = reading(model, separated);
         chartElement.setAttribute('aria-label', value.accessible);
         graphic.push(text('wind-title', model.title, width / 2, top + font / 2,
             style.titleColor || textColor, font, width - 8));
@@ -143,9 +198,10 @@
         graphic.push(text('wind-speed', value.header, width / 2, top + font / 2,
             style.valueColor || textColor, font, width - 8));
         if (value.header) { top += font + 4; }
-        var cx = width / 2;
-        var cy = (top + height) / 2;
-        var radius = Math.max(1, Math.min(width, height - top) * 0.48);
+        var layout = separated ? separateRotorLayout(width, height, top, font, value.rotorSpeed, style.rotorPosition) : null;
+        var cx = layout ? layout.roseX : width / 2;
+        var cy = layout ? layout.roseY : (top + height) / 2;
+        var radius = Math.max(1, layout ? layout.radius : Math.min(width, height - top) * 0.48);
         graphic.push(
             {id: 'wind-bezel', type: 'circle', z: 0, silent: true, invisible: !!style.compassImage,
                 shape: {cx: cx, cy: cy, r: radius}, style: {fill: bezel()}},
@@ -174,7 +230,14 @@
             animation.animationDelayUpdate = 0;
         }
         previousDirection = model.direction;
-        updateRotor(graphic, model, cx, cy + 0.38 * r, r * 0.15, animation.animation);
+        if (layout) {
+            updateRotor(graphic, model, layout.rotorX, layout.rotorY, layout.rotorRadius, animation.animation);
+            graphic.push(text('wind-rotor-speed', value.rotorSpeed, layout.rotorX, layout.valueY,
+                style.valueColor || textColor, layout.valueFont, layout.valueWidth));
+        } else {
+            updateRotor(graphic, model, cx, cy + 0.38 * r, r * 0.15, animation.animation);
+            graphic.push({id: 'wind-rotor-speed', type: 'text', invisible: true, silent: true});
+        }
         return Object.assign({}, animation, {
             backgroundColor: design.chartBackground(bootstrap, model, background),
             graphic: graphic,
@@ -189,8 +252,7 @@
                 axisLabel: {show: !style.compassImage, distance: r * 0.16, color: style.cardinalColor || '#FFFFFF',
                     fontSize: clamp(r * 0.14, 7, 30), fontWeight: 'bold',
                     formatter: function (angle) { return angle === 360 ? '' : model.labels[Math.round(angle / 45)]; }},
-                pointer: {width: r * 0.145, length: '73%', itemStyle: {color: style.pointerColor || '#42B7FF'},
-                    icon: 'path://M 0 -100 L 11 -5 L 0 0 L -11 -5 Z'},
+                pointer: pointerOptions(style, r),
                 anchor: {show: true, showAbove: true, size: r * 0.155, itemStyle: {
                     color: style.hubColor || '#F1F5F8', borderColor: '#858E97', borderWidth: Math.max(1, r * 0.012)}},
                 title: {show: false}, detail: {show: false}, data: [{value: model.direction}],

@@ -5,15 +5,15 @@
         create: function (onChange) {
             var cache = Object.create(null);
 
-            function key(source, sizePercent, aspectRatio) {
+            function key(source, sizePercent, aspectRatio, background) {
                 if (typeof source !== 'string' || source.indexOf('data:image/svg+xml;base64,') !== 0) {
                     return null;
                 }
-                return source + '|' + sizePercent + '|' + aspectRatio;
+                return source + '|' + sizePercent + '|' + aspectRatio + '|' + (background || '');
             }
 
-            function ensure(source, sizePercent, aspectRatio) {
-                var patternKey = key(source, sizePercent, aspectRatio);
+            function ensure(source, sizePercent, aspectRatio, background) {
+                var patternKey = key(source, sizePercent, aspectRatio, background);
                 if (patternKey === null || typeof window.Image !== 'function') { return true; }
                 if (cache[patternKey]) { return cache[patternKey].status !== 'loading'; }
 
@@ -30,6 +30,10 @@
                             canvas.height = Math.max(8, Math.round(size / ratio));
                             var context = canvas.getContext('2d');
                             if (context && typeof context.drawImage === 'function') {
+                                if (background && typeof context.fillRect === 'function') {
+                                    context.fillStyle = background;
+                                    context.fillRect(0, 0, canvas.width, canvas.height);
+                                }
                                 context.drawImage(image, 0, 0, canvas.width, canvas.height);
                                 patternImage = canvas;
                             }
@@ -48,13 +52,23 @@
                 return false;
             }
 
-            function resolve(source, sizePercent, aspectRatio) {
-                var patternKey = key(source, sizePercent, aspectRatio);
+            function resolve(source, sizePercent, aspectRatio, background) {
+                var patternKey = key(source, sizePercent, aspectRatio, background);
                 var cached = patternKey === null ? null : cache[patternKey];
                 return cached && cached.status === 'ready' ? cached.pattern : null;
             }
 
-            return { ensure: ensure, resolve: resolve };
+            function barFill(style, sourcePreset, color) {
+                var presets = style.barPatternPresets || {};
+                var image = presets[sourcePreset] || (style.barPatternPreset ? style.barPatternImage : '');
+                if (!image) {
+                    return resolve(style.barPatternImage, style.barSVGSizePercent, style.barPatternAspectRatio) || color;
+                }
+                ensure(image, style.barSVGSizePercent, 1, color);
+                return resolve(image, style.barSVGSizePercent, 1, color) || color;
+            }
+
+            return { ensure: ensure, resolve: resolve, barFill: barFill };
         }
     };
 }());

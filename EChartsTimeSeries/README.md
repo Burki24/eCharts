@@ -101,7 +101,8 @@ Die Gruppen **1–32** stehen bei automatischer und fester Verdichtung zur Verf�
 - optionales Einzeldesign je Quelle für Linienart, Linienstärke, Glättung,
   Punktsymbol und Punktgröße sowie Flächendeckkraft;
 - einfarbige Flächen, lineare Farbverläufe oder sicher importierte,
-  größenverstellbare SVG-Flächenmuster;
+  größenverstellbare SVG-Flächenmuster mit fertiger Schraffur, Punkten,
+  senkrechten Streifen oder eigener Datei;
 - automatische Übernahme von Einheit und Nachkommastellen aus der
   Variablendarstellung mit manuellen Rückfallwerten;
 - standardmäßig eine gemeinsame Y-Achse je effektiver Einheit, bei Bedarf eine
@@ -201,7 +202,10 @@ Kachel einen Hinweis auf das wirksame Punktbudget.
    gewählten Themes; eine ausgewählte Farbe überschreibt sie für diese Reihe.
    Über das Zahnrad einer Quelle kann außerdem das **Einzeldesign** aktiviert
    werden. Ohne Einzeldesign erbt die Reihe weiterhin alle gemeinsamen Werte
-   des Kachel- beziehungsweise IPSView-Designers. SVG-Flächenmuster werden nur
+   des Kachel- beziehungsweise IPSView-Designers. Im Einzeldesign der Quelle
+   unter **Flächenfüllung → SVG** das **SVG-Motiv** auswählen. Schraffur,
+   Punkte und Streifen liegen über der Quellenfarbe und können je Reihe
+   gewählt werden. SVG-Flächenmuster werden nur
    für den Flächenstil verwendet und vor der Ausgabe sicher validiert.
 5. Optional den Kacheldesigner öffnen und Darstellung sowie Vorschau anpassen.
 6. Für normale Messkurven genügt der Eintrag unter **Zeitreihenquellen**.

@@ -323,8 +323,7 @@
                     ]
                 } : color;
                 if (style.barFillMode === 'svg') {
-                    fill = barPatterns.resolve(style.barPatternImage, style.barSVGSizePercent,
-                        style.barPatternAspectRatio) || color;
+                    fill = barPatterns.barFill(style, item.barPattern, color);
                 }
                 var decimals = Math.max(0, Math.min(6, Number(item.decimals ?? bar.decimals) || 0));
                 return {
@@ -398,7 +397,7 @@
             return;
         }
         var style = state.chart.bar && state.chart.bar.style || {};
-        if (style.barFillMode === 'svg') {
+        if (style.barFillMode === 'svg' && !style.barPatternPreset) {
             barPatterns.ensure(style.barPatternImage, style.barSVGSizePercent, style.barPatternAspectRatio);
         }
         errorElement.hidden = true;

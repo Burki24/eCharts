@@ -2,6 +2,9 @@
 
 ## Neu
 
+- EChartsBarCategory, EChartsBarHistory und EChartsTimeSeries bieten
+  diagonale Schraffur, Punkte und senkrechte Streifen als SVG-Muster.
+  Die Motive behalten die Quellenfarbe und lassen sich je Quelle wählen.
 - EChartsGaugeSingle und EChartsGaugeChronograph bieten drei fertige
   SVG-Zifferblattmotive für Temperatur, Luftfeuchte und Luftdruck. Im
   Chronographen kann jedes Instrument ein eigenes Motiv erhalten.

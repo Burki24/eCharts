@@ -64,10 +64,12 @@ declare(strict_types=1);
             'Saved gradients must reveal their own controls, not SVG controls.'
         );
     }
+    $start = count($bar->GetTestFormUpdates());
     $bar->UpdateBarDesignForm(false, 'gradient');
-    $visibility = array_slice($bar->GetTestFormUpdates(), -7);
+    $visibility = array_slice($bar->GetTestFormUpdates(), $start);
     assertGatewayGauge(
-        count(array_filter($visibility, static fn (array $update): bool => $update['Value'] === true)) === 5,
+        count(array_filter($visibility, static fn (array $update): bool => $update['Value'] === true)) === 5
+        && in_array(['Field' => 'BarSVGPreset', 'Parameter' => 'visible', 'Value' => false], $visibility, true),
         'Selecting gradient must immediately reveal its five settings.'
     );
     copyDesignAndApplyForm($bar);

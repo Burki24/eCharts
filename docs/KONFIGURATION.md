@@ -147,6 +147,7 @@ abweichen. Anleitung: [Migration von JSLive](JSLIVE_MIGRATION.md).
 | Balkenbreite | `BarWidthPercent` | Integer | `70` | 20–100 % |
 | Balkenfüllung | `BarFillMode` | String | `"solid"` | `"solid"` Vollfarbe; `"svg"` SVG-Muster; `"gradient"` Farbverlauf entlang der Werteachse |
 | Balken-SVG-Muster | `BarSVG` | String | `""` | Siehe Modulanleitung |
+| SVG-Motiv | `BarSVGPreset`, `IPSViewBarSVGPreset` | String | `"custom"` | Eigene Datei (`custom`), diagonale Schraffur (`hatch`), Punkte (`dots`) oder senkrechte Streifen (`stripes`). `Sources[].BarSVGPattern` kann das Designmotiv pro Quelle überschreiben und verwendet standardmäßig `inherit`. |
 | SVG-Mustergröße | `BarSVGSizePercent` | Integer | `100` | 25–400 % |
 | Farbskala Minimum | `ColorMinimum` | Float | `0.0` | -1000000000000.0–1000000000000.0 |
 | Farbskala Maximum | `ColorMaximum` | Float | `100.0` | -1000000000000.0–1000000000000.0 |
@@ -218,6 +219,7 @@ Quellen gleicher Einheit bei automatischer oder fester Verdichtung.
 | Balkenfüllung | `BarFillMode` | String | `"solid"` | `"solid"` Vollfarbe; `"gradient"` Farbverlauf; `"svg"` SVG-Muster |
 | Endfarbe des Farbverlaufs | `BarGradientColor` | Integer | `-1` | `0xRRGGBB`; Automatik nach Feldvorgabe |
 | Balken-SVG-Muster | `BarSVG` | String | `""` | Siehe Modulanleitung |
+| SVG-Motiv | `BarSVGPreset`, `IPSViewBarSVGPreset` | String | `"custom"` | Eigene Datei (`custom`), diagonale Schraffur (`hatch`), Punkte (`dots`) oder senkrechte Streifen (`stripes`). `Sources[].BarSVGPattern` kann das Designmotiv pro Reihe überschreiben und verwendet standardmäßig `inherit`. |
 | SVG-Mustergröße | `BarSVGSizePercent` | Integer | `100` | 25–400 % |
 | Balkendeckkraft | `BarOpacityPercent` | Integer | `100` | 0–100 % |
 | Eckenradius | `BarCornerRadius` | Integer | `6` | 0–24 |
@@ -2280,6 +2282,7 @@ zwei Leistungsvariablen steht in der [Modulanleitung](../EChartsTimeSeries/READM
 | SeriesAreaFillMode | `SeriesAreaFillMode` | String | `"color"` | `"color"` Farbe; `"gradient"` Verlauf; `"svg"` SVG |
 | SeriesAreaGradientColor | `SeriesAreaGradientColor` | Integer | `-1` | `0xRRGGBB`; Automatik nach Feldvorgabe |
 | SeriesAreaSVG | `SeriesAreaSVG` | String | `""` | Siehe Modulanleitung |
+| SVG-Motiv | `SeriesAreaSVGPreset` | String | `"custom"` | Eigene Datei (`custom`), diagonale Schraffur (`hatch`), Punkte (`dots`) oder senkrechte Streifen (`stripes`) |
 | SeriesAreaSVGSizePercent | `SeriesAreaSVGSizePercent` | Integer | `100` | 25–400  % |
 
 ### Zeilenfelder von `Annotations`

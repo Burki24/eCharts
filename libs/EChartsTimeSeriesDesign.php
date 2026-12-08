@@ -6,7 +6,7 @@ namespace eCharts;
 
 use InvalidArgumentException;
 
-require_once __DIR__ . '/EChartsSvgImage.php';
+require_once __DIR__ . '/EChartsSvgPatterns.php';
 require_once __DIR__ . '/EChartsValueAxisForm.php';
 
 /**
@@ -33,6 +33,7 @@ final class EChartsTimeSeriesDesign
         'SeriesAreaFillMode'       => 'color',
         'SeriesAreaGradientColor'  => -1,
         'SeriesAreaSVG'            => '',
+        'SeriesAreaSVGPreset'      => 'custom',
         'SeriesAreaSVGSizePercent' => 100
     ];
 
@@ -108,6 +109,7 @@ final class EChartsTimeSeriesDesign
                     ['type' => 'NumberSpinner', 'name' => 'SeriesAreaOpacityPercent', 'caption' => 'Area opacity', 'minimum' => 0, 'maximum' => 100, 'suffix' => ' %'],
                     ['type' => 'SelectColor', 'name' => 'SeriesAreaGradientColor', 'caption' => 'Gradient end color', 'allowTransparent' => true, 'transparentCaption' => 'Transparent']
                 ]],
+                EChartsSvgPatterns::Select('SeriesAreaSVGPreset'),
                 ['type' => 'SelectFile', 'name' => 'SeriesAreaSVG', 'caption' => 'Area SVG pattern', 'extensions' => '.svg'],
                 ['type' => 'NumberSpinner', 'name' => 'SeriesAreaSVGSizePercent', 'caption' => 'SVG pattern size', 'minimum' => 25, 'maximum' => 400, 'suffix' => ' %']
             ]]
@@ -185,12 +187,16 @@ final class EChartsTimeSeriesDesign
             'areaSVGSizePercent' => $values['SeriesAreaSVGSizePercent']
         ];
         if ($values['SeriesAreaFillMode'] === 'svg') {
-            if (!is_string($values['SeriesAreaSVG'])) {
+            $preset = $values['SeriesAreaSVGPreset'];
+            if (!is_string($preset) || ($preset === 'custom' && !is_string($values['SeriesAreaSVG']))) {
                 throw new InvalidArgumentException('The individual time series SVG pattern is invalid.');
             }
-            $image = EChartsSvgImage::Import($values['SeriesAreaSVG']);
+            $image = EChartsSvgPatterns::Import($preset, $preset === 'custom' ? $values['SeriesAreaSVG'] : '');
             $style['areaPatternImage'] = $image['dataUri'];
             $style['areaPatternAspectRatio'] = $image['width'] / $image['height'];
+            if ($preset !== 'custom') {
+                $style['areaPatternPreset'] = $preset;
+            }
         }
 
         return $style;

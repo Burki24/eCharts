@@ -163,3 +163,18 @@ Readable `app.js` remains authoritative; committed `app.min.js` is served via
 the existing scriptAsset option. The native layout suite verifies exact
 reproducibility and exercises the shipped artifact. No ECharts code, upstream
 artifact, dependency version or import/source limit changes.
+
+## Extension: built-in SVG fills (2026-12-08)
+
+The two bar families share diagonal hatching, dots, and vertical stripes
+with TimeSeries area fills. The design-level `BarSVGPreset` and
+`IPSViewBarSVGPreset` default to `custom`, which uses the existing upload.
+In SVG fill mode an optional `Sources[].BarSVGPattern` can override the
+design motif with a shipped pattern. It defaults to `inherit`.
+The shared Canvas pattern adapter composites shipped artwork over each
+source or series color. TimeSeries configures the motif per area source in
+`SeriesAreaSVGPreset`.
+
+If a generated Category Bar document exceeds 1 MiB, it uses the shared
+lossless gzip startup state. The startup path retains all source identities
+and data. A state update arriving during decoding cancels that older startup.

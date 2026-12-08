@@ -8,6 +8,7 @@ use Burki24\SymconModuleHelper\SVGPreviewHelper;
 
 require_once __DIR__ . '/EChartsSourceIdentity.php';
 require_once __DIR__ . '/EChartsSliderSize.php';
+require_once __DIR__ . '/EChartsSvgPatterns.php';
 require_once __DIR__ . '/EChartsVariablePresentation.php';
 
 /** Shared SVG primitives and bounded source resolution; chart geometry stays with each module. */
@@ -212,6 +213,19 @@ final class EChartsBarPreview
     public static function PatternSize(int $sizePercent): float
     {
         return max(4.0, min(14.0, 7.0 * $sizePercent / 100));
+    }
+
+    public static function FillPattern(string $id, mixed $sourcePreset, string $designPreset, int $sizePercent, string $color, string $ink): string
+    {
+        $preset = EChartsSvgPatterns::IsPreset($sourcePreset) ? $sourcePreset : $designPreset;
+        if (EChartsSvgPatterns::IsPreset($preset)) {
+            $size = 64.0 * max(25, min(400, $sizePercent)) / 100;
+            return EChartsSvgPatterns::PreviewTile($id, EChartsSvgPatterns::Import($preset, '')['dataUri'], $size, $size, $color);
+        }
+        $size = self::N(self::PatternSize($sizePercent));
+        return '<pattern id="' . self::E($id) . '" width="' . $size . '" height="' . $size . '" patternUnits="userSpaceOnUse">'
+            . '<rect width="' . $size . '" height="' . $size . '" fill="' . self::E($color) . '"/>'
+            . '<path d="M 0 ' . $size . ' L ' . $size . ' 0" stroke="' . self::E($ink) . '" stroke-opacity="0.5"/></pattern>';
     }
 
     public static function Color(int $configured, string $fallback): string

@@ -12,6 +12,7 @@ require_once __DIR__ . '/../libs/EChartsLabelDesign.php';
 require_once __DIR__ . '/../libs/EChartsPreviewSymbol.php';
 require_once __DIR__ . '/../libs/EChartsValueAxisLayout.php';
 require_once __DIR__ . '/../libs/EChartsSliderSize.php';
+require_once __DIR__ . '/../libs/EChartsSvgPatterns.php';
 
 final class EChartsTimeSeriesPreview
 {
@@ -303,11 +304,13 @@ final class EChartsTimeSeriesPreview
                         $patternWidth = 64.0 * max(25, min(400, (int) ($sourceDesign['areaSVGSizePercent'] ?? 100))) / 100;
                         $aspectRatio = max(0.05, min(20.0, (float) ($sourceDesign['areaPatternAspectRatio'] ?? 1.0)));
                         $patternHeight = $patternWidth / $aspectRatio;
-                        $definitions .= '<pattern id="' . $patternID . '" width="' . self::N($patternWidth)
-                            . '" height="' . self::N($patternHeight) . '" patternUnits="userSpaceOnUse">'
-                            . '<image href="' . SVGPreviewHelper::escape((string) $sourceDesign['areaPatternImage'])
-                            . '" width="' . self::N($patternWidth) . '" height="' . self::N($patternHeight)
-                            . '" preserveAspectRatio="xMidYMid meet"/></pattern>';
+                        $definitions .= EChartsSvgPatterns::PreviewTile(
+                            $patternID,
+                            $sourceDesign['areaPatternImage'],
+                            $patternWidth,
+                            $patternHeight,
+                            isset($sourceDesign['areaPatternPreset']) ? $color : ''
+                        );
                         $fill = 'url(#' . $patternID . ')';
                     }
                 }

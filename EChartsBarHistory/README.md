@@ -126,10 +126,14 @@ liegt bei vertikalen Säulen oben und bei horizontalen Balken rechts. Andere
 Seiten oder Innenpositionen sind mit 0–100 px Abstand wählbar.
 
 **Balkenfüllung: Farbverlauf** aktiviert die Endfarbe. Bei automatischer Endfarbe
-läuft der Verlauf zum Theme-Hintergrund aus. **SVG-Muster** wiederholt eine
-eigenständige geprüfte Datei bis 256 KiB innerhalb der Balken. Es ändert nicht
-deren Form. Bei Ladeproblemen bleibt die Quellenfarbe erhalten. Für dichte
-Archive hineinzoomen, um das Motiv erkennen zu können.
+läuft der Verlauf zum Theme-Hintergrund aus. Mit **Balkenfüllung → SVG-Muster**
+steht bei **SVG-Motiv** die Auswahl **Diagonale Schraffur**, **Punkte**,
+**Senkrechte Streifen** oder **Eigene SVG-Datei** bereit. Die mitgelieferten
+Muster liegen über der Quellenfarbe. **SVG-Muster der Quelle** im Quellendialog
+legt auf Wunsch ein eigenes Motiv pro Reihe fest. Die Mustergröße lässt sich
+im Kachel- oder im unabhängigen IPSView-Designer einstellen. Eigene
+SVG-Dateien bis 256 KiB werden innerhalb der Balken wiederholt. Bei
+Ladeproblemen erscheint die Quellenfarbe.
 
 IPSView übernimmt standardmäßig das Kacheldesign oder erhält ein unabhängiges
 Design. Vor der eigenen Bearbeitung **Kacheldesign verwenden** ausschalten.
@@ -158,7 +162,8 @@ Quellen mit passenden Einheitenachsen werden gezeigt; ein Ausschnitt nennt die
 angezeigte und gesamte Anzahl. Sind alle verborgen, erscheinen keine Beispielbalken.
 Die ursprüngliche Quellenreihenfolge bestimmt weiterhin die Farben.
 Einheiten und Dezimalstellen folgen der wirksamen Quellenformatierung.
-SVG-Motive werden schematisch dargestellt. Echte Werte, numerische Skalen,
+Die Vorschau zeigt mitgelieferte Muster und zeichnet eigene SVG-Dateien
+schematisch. Echte Werte, numerische Skalen,
 Zoom und Muster beurteilen Sie in der Kachel beziehungsweise im IPSView-Widget.
 
 Bei vorübergehendem Archivfehler bleiben die letzte gültige Grafik und ihr

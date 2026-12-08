@@ -88,10 +88,15 @@ positive und negative Stapel bleiben getrennt. Eine geänderte Legendenauswahl
 berechnet diese Positionen neu. Legendenfarben kennzeichnen weiterhin die Reihe.
 **Einfarbig** bleibt die Standardfüllung.
 
-**SVG-Muster** wiederholt ein geprüftes SVG innerhalb der rechteckigen Balken;
-es verändert nicht deren Form. Zulässig sind eigenständige Dateien bis 256 KiB
-ohne Skripte oder externe Referenzen. Die Mustergröße ist einstellbar.
-Kann ein Browser das SVG nicht laden, bleibt die Quellenfarbe als Rückfall.
+Unter **Balkenfüllung und Muster → Balkenfüllung** kannst Du **SVG-Muster**
+aktivieren. Bei **SVG-Motiv** stehen **Diagonale Schraffur**, **Punkte**,
+**Senkrechte Streifen** und **Eigene SVG-Datei** zur Auswahl. Die mitgelieferten
+Motive liegen über der jeweiligen Quellenfarbe. Mit **SVG-Muster der Quelle**
+im Quellendialog kannst Du einzelne Balken abweichend gestalten, zum Beispiel
+PV-Erzeugung schraffieren und Verbrauch mit Punkten markieren.
+Die Mustergröße ist einstellbar. Eigene SVG-Dateien bis 256 KiB werden als
+Muster innerhalb der Balken wiederholt. Bei Ladeproblemen erscheint die
+Quellenfarbe.
 
 Wertbeschriftungen können automatisch, oberhalb, unterhalb, links, rechts oder
 innen mit 0–100 px Abstand stehen. Innenbeschriftungen erhalten automatischen
@@ -111,8 +116,8 @@ Die SVG-Vorschau reagiert auf ungespeicherte Änderungen. Sie verwendet aktuelle
 Quellen oder deutlich gekennzeichnete Beispieldaten. Der begrenzte Ausschnitt
 folgt Größe, Orientierung und Schrift; sortiert wird zuvor der vollständige
 Bestand. Angezeigte und gesamte Quellenzahl werden bei einem Ausschnitt genannt.
-Ein SVG-Motiv wird schematisch schraffiert. Die tatsächliche Kachel beziehungsweise
-das IPSView-Widget bleibt maßgeblich für Motiv, Navigation und responsive Geometrie.
+Die mitgelieferten Motive sind in der Vorschau sichtbar. Für eigene
+SVG-Dateien zeigt die Vorschau eine schematische Schraffur.
 
 Animationen für Start und Aktualisierung lassen sich getrennt von 0–3000 ms
 einstellen, zusätzlich Bewegungskurve und Verzögerung von 0–3000 ms.

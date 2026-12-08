@@ -29,7 +29,7 @@ use eCharts\EChartsPreviewSourceCount;
 use eCharts\EChartsSliderSize;
 use eCharts\EChartsSourceIdentity;
 use eCharts\EChartsStartupState;
-use eCharts\EChartsSvgImage;
+use eCharts\EChartsSvgPatterns;
 use eCharts\EChartsUnitAxes;
 use eCharts\EChartsValueAxisForm;
 use eCharts\EChartsValueAxisLayout;
@@ -58,7 +58,7 @@ require_once __DIR__ . '/../libs/EChartsIPSViewDesignForm.php';
 require_once __DIR__ . '/../libs/EChartsIPSViewTransport.php';
 require_once __DIR__ . '/../libs/EChartsSourceIdentity.php';
 require_once __DIR__ . '/../libs/EChartsStartupState.php';
-require_once __DIR__ . '/../libs/EChartsSvgImage.php';
+require_once __DIR__ . '/../libs/EChartsSvgPatterns.php';
 require_once __DIR__ . '/../libs/EChartsUnitAxes.php';
 require_once __DIR__ . '/../libs/EChartsValueAxisForm.php';
 require_once __DIR__ . '/../libs/EChartsValueAxisLayout.php';
@@ -115,6 +115,7 @@ class EChartsBarHistory extends IPSModuleStrict
         'BarFillMode'             => 'string',
         'BarGradientColor'        => 'integer',
         'BarSVG'                  => 'string',
+        'BarSVGPreset'            => 'string',
         'BarSVGSizePercent'       => 'integer',
         'BarOpacityPercent'       => 'integer',
         'BarCornerRadius'         => 'integer',
@@ -171,6 +172,7 @@ class EChartsBarHistory extends IPSModuleStrict
             $this->RegisterPropertyString('BarFillMode', 'solid');
             $this->RegisterPropertyInteger('BarGradientColor', -1);
             $this->RegisterPropertyString('BarSVG', '');
+            $this->RegisterPropertyString('BarSVGPreset', 'custom');
             $this->RegisterPropertyInteger('BarSVGSizePercent', 100);
             $this->RegisterPropertyInteger('BarOpacityPercent', 100);
             $this->RegisterPropertyInteger('BarCornerRadius', 6);
@@ -206,6 +208,7 @@ class EChartsBarHistory extends IPSModuleStrict
                     'ValueAxisSpacing', 'ZoomSliderSize'                                   => 0,
                     'BarFillMode'                                                          => 'solid',
                     'BarSVG'                                                               => '',
+                    'BarSVGPreset'                                                         => 'custom',
                     'BarSVGSizePercent'                                                    => 100,
                     'EnablePeriodSelection', 'ShowValues', 'RoundedBars'                   => false,
                     'ValueLabelPosition'                                                   => 'auto',
@@ -296,6 +299,7 @@ class EChartsBarHistory extends IPSModuleStrict
             }
             $form = $this->LoadConfigurationForm();
             if (isset($form['elements']) && is_array($form['elements'])) {
+                $form['elements'] = EChartsSvgPatterns::WithBarControls($form['elements']);
                 foreach ($form['elements'] as &$element) {
                     if (($element['name'] ?? '') === 'Sources') {
                         array_push($element['columns'], ...EChartsValueAxisForm::Columns());
@@ -319,7 +323,7 @@ class EChartsBarHistory extends IPSModuleStrict
                 );
                 $form['elements'] = $this->SetFormFieldVisibility(
                     $form['elements'],
-                    ['BarSVG', 'BarSVGSizePercent'],
+                    ['BarSVG', 'BarSVGSizePercent', 'BarSVGPreset'],
                     $this->ReadPropertyString('BarFillMode') === 'svg'
                 );
                 $form['elements'] = $this->SetFormFieldVisibility(
@@ -411,6 +415,7 @@ class EChartsBarHistory extends IPSModuleStrict
             $this->UpdateFormField($prefix . 'BarGradientColor', 'visible', $BarFillMode === 'gradient');
             $this->UpdateFormField($prefix . 'BarSVG', 'visible', $BarFillMode === 'svg');
             $this->UpdateFormField($prefix . 'BarSVGSizePercent', 'visible', $BarFillMode === 'svg');
+            $this->UpdateFormField($prefix . 'BarSVGPreset', 'visible', $BarFillMode === 'svg');
             $this->UpdateFormField($prefix . 'BarCornerRadius', 'visible', $RoundedBars);
         } catch (\Throwable $debugFlowException) {
             $debugFlowFailed = true;
@@ -733,10 +738,10 @@ class EChartsBarHistory extends IPSModuleStrict
             $this->BarPreviewValue($values, 'BarGradientColor', 'integer', $ipsView),
             $palette['background']
         );
+        $schematic = false;
         if ($fillMode === 'gradient' || $fillMode === 'svg') {
-            $patternSize = $fillMode === 'svg' ? EChartsBarPreview::PatternSize(
-                $this->BarPreviewValue($values, 'BarSVGSizePercent', 'integer', $ipsView)
-            ) : 0.0;
+            $patternSize = $this->BarPreviewValue($values, 'BarSVGSizePercent', 'integer', $ipsView);
+            $designPreset = $this->BarPreviewValue($values, 'BarSVGPreset', 'string', $ipsView);
             $svg .= '<defs>';
             foreach ($items as $index => $item) {
                 $color = $item['color'] !== '' ? $item['color'] : $palette['seriesColors'][$item['previewPaletteIndex'] % count($palette['seriesColors'])];
@@ -746,14 +751,9 @@ class EChartsBarHistory extends IPSModuleStrict
                         . '<stop offset="0" stop-color="' . EChartsBarPreview::E($color) . '"/>'
                         . '<stop offset="1" stop-color="' . EChartsBarPreview::E($gradientEnd) . '"/></linearGradient>';
                 } else {
-                    $size = EChartsBarPreview::N($patternSize);
-                    $svg .= '<pattern id="bar-history-preview-' . $index . '" width="' . $size
-                        . '" height="' . $size . '" patternUnits="userSpaceOnUse">'
-                        . '<rect width="' . $size . '" height="' . $size . '" fill="'
-                        . EChartsBarPreview::E($color) . '"/>'
-                        . '<path d="M 0 ' . $size . ' L ' . $size . ' 0" stroke="'
-                        . EChartsBarPreview::E($palette['text'])
-                        . '" stroke-opacity="0.45"/></pattern>';
+                    $sourcePreset = $item['BarSVGPattern'] ?? 'inherit';
+                    $schematic = $schematic || (!EChartsSvgPatterns::IsPreset($sourcePreset) && !EChartsSvgPatterns::IsPreset($designPreset));
+                    $svg .= EChartsBarPreview::FillPattern('bar-history-preview-' . $index, $sourcePreset, $designPreset, $patternSize, $color, $palette['text']);
                 }
             }
             $svg .= '</defs>';
@@ -851,7 +851,7 @@ class EChartsBarHistory extends IPSModuleStrict
         $svg .= '<text ' . $rangePosition . ' fill="' . EChartsBarPreview::E($axisColor)
             . '" font-size="' . $axisSize . '">' . EChartsBarPreview::E($range)
             . '</text>';
-        if ($fillMode === 'svg') {
+        if ($schematic) {
             $svg .= '<text x="' . (696 - ($horizontal ? $extraZoomSpace : 0)) . '" y="' . (307 - ($horizontal ? 0 : $extraZoomSpace))
                 . '" text-anchor="end" fill="' . EChartsBarPreview::E($palette['muted'])
                 . '" font-size="10">' . EChartsBarPreview::E($this->Translate('SVG pattern (schematic)')) . '</text>';
@@ -931,6 +931,7 @@ class EChartsBarHistory extends IPSModuleStrict
                 'decimals'               => $source['Decimals'],
                 'axisIndex'              => $axisModel['SeriesIndexes'][$index],
                 'color'                  => $source['Color'],
+                ...($source['BarSVGPattern'] === 'inherit' ? [] : ['barPattern' => $source['BarSVGPattern']]),
                 'effectiveReducer'       => $archive['EffectiveReducer'],
                 'archiveAggregationType' => $archive['ArchiveAggregationType'],
                 'points'                 => $archive['Points']
@@ -950,7 +951,7 @@ class EChartsBarHistory extends IPSModuleStrict
                 'timeAxisLabelFormat' => $this->EffectiveTimeAxisLabelFormat($ipsView),
                 'unit'                => $sources[0]['Unit'],
                 'decimals'            => $sources[0]['Decimals'],
-                'style'               => $this->ReadDesignStyle($ipsView)
+                'style'               => $this->ReadDesignStyle($ipsView, array_column($series, 'barPattern'))
             ],
             'axes'          => $axisModel['Axes'],
             'range'         => [
@@ -1108,7 +1109,7 @@ class EChartsBarHistory extends IPSModuleStrict
         return null;
     }
 
-    /** @return list<array{VariableID:int,Label:string,Unit:string,Decimals:int,Color:string,Reducer:string,AxisPosition:string,OwnAxis:bool,AxisRange:?array{minimum:float,maximum:float},InitiallyVisible:bool,StackGroup:int}> */
+    /** @return list<array{VariableID:int,Label:string,Unit:string,Decimals:int,Color:string,Reducer:string,AxisPosition:string,OwnAxis:bool,AxisRange:?array{minimum:float,maximum:float},InitiallyVisible:bool,StackGroup:int,BarSVGPattern:string}> */
     private function GetValidatedSources(): array
     {
         try {
@@ -1166,6 +1167,7 @@ class EChartsBarHistory extends IPSModuleStrict
                 'Unit'             => $presentation['unit'],
                 'Decimals'         => $presentation['decimals'],
                 'Color'            => $color < 0 ? '' : EChartsAsset::ColorToHex($color),
+                'BarSVGPattern'    => EChartsSvgPatterns::SourcePreset($source['BarSVGPattern'] ?? 'inherit'),
                 'Reducer'          => $reducer,
                 'AxisPosition'     => $axisPosition,
                 'OwnAxis'          => $ownAxis,
@@ -1434,7 +1436,7 @@ class EChartsBarHistory extends IPSModuleStrict
 
         if ($this->ReadPropertyString($prefix . 'BarFillMode') === 'svg') {
             try {
-                EChartsSvgImage::Import($this->ReadPropertyString($prefix . 'BarSVG'));
+                EChartsSvgPatterns::Import($this->ReadPropertyString($prefix . 'BarSVGPreset'), $this->ReadPropertyString($prefix . 'BarSVG'));
             } catch (InvalidArgumentException) {
                 return false;
             }
@@ -1491,8 +1493,8 @@ class EChartsBarHistory extends IPSModuleStrict
             : $this->ReadPropertyString('EChartsTheme');
     }
 
-    /** @return array<string, bool|int|string|float> */
-    private function ReadDesignStyle(bool $ipsView): array
+    /** @param list<string> $sourcePresets @return array<string,mixed> */
+    private function ReadDesignStyle(bool $ipsView, array $sourcePresets = []): array
     {
         $prefix = $ipsView && !$this->ReadPropertyBoolean('IPSViewUseTileDesign') ? 'IPSView' : '';
 
@@ -1523,10 +1525,12 @@ class EChartsBarHistory extends IPSModuleStrict
             'gridColor'            => $this->OptionalDesignColor($prefix . 'GridColor')
         ];
         if ($style['barFillMode'] === 'svg') {
-            $image = EChartsSvgImage::Import($this->ReadPropertyString($prefix . 'BarSVG'));
-            $style['barPatternImage'] = $image['dataUri'];
-            $style['barPatternAspectRatio'] = $image['width'] / $image['height'];
-            $style['barSVGSizePercent'] = $this->ReadPropertyInteger($prefix . 'BarSVGSizePercent');
+            $style += EChartsSvgPatterns::BarStyle(
+                $this->ReadPropertyString($prefix . 'BarSVGPreset'),
+                $this->ReadPropertyString($prefix . 'BarSVG'),
+                $this->ReadPropertyInteger($prefix . 'BarSVGSizePercent'),
+                $sourcePresets
+            );
         }
 
         return $style;
@@ -1647,7 +1651,7 @@ class EChartsBarHistory extends IPSModuleStrict
                     if ($name === 'BarGradientColor') {
                         $item['visible'] = $this->ReadPropertyString('IPSViewBarFillMode') === 'gradient';
                     }
-                    if (in_array($name, ['BarSVG', 'BarSVGSizePercent'], true)) {
+                    if (in_array($name, ['BarSVG', 'BarSVGSizePercent', 'BarSVGPreset'], true)) {
                         $item['visible'] = $this->ReadPropertyString('IPSViewBarFillMode') === 'svg';
                     }
                     if ($name === 'BarCornerRadius') {

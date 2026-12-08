@@ -25,7 +25,8 @@ use eCharts\EChartsLabelDesign;
 use eCharts\EChartsNormalization;
 use eCharts\EChartsPreviewSourceCount;
 use eCharts\EChartsSliderSize;
-use eCharts\EChartsSvgImage;
+use eCharts\EChartsStartupState;
+use eCharts\EChartsSvgPatterns;
 use eCharts\EChartsTransientRefresh;
 use eCharts\EChartsVariablePresentation;
 
@@ -51,7 +52,8 @@ require_once __DIR__ . '/../libs/EChartsIPSViewBackground.php';
 require_once __DIR__ . '/../libs/EChartsIPSViewDesignForm.php';
 require_once __DIR__ . '/../libs/EChartsIPSViewTransport.php';
 require_once __DIR__ . '/../libs/EChartsTransientRefresh.php';
-require_once __DIR__ . '/../libs/EChartsSvgImage.php';
+require_once __DIR__ . '/../libs/EChartsSvgPatterns.php';
+require_once __DIR__ . '/../libs/EChartsStartupState.php';
 require_once __DIR__ . '/../libs/EChartsVariablePresentation.php';
 
 class EChartsBarCategory extends IPSModuleStrict
@@ -87,6 +89,7 @@ class EChartsBarCategory extends IPSModuleStrict
     private const ORIENTATIONS = ['vertical', 'horizontal'];
     private const SORT_ORDERS = ['configured', 'ascending', 'descending'];
     private const BAR_FILL_MODES = ['solid', 'svg', 'gradient'];
+    private const MODEL_TOO_LARGE = 'The Category Bar model is too large. Simplify the SVG pattern.';
     private const TEXT_FONTS = [
         'TitleFontSizePercent' => 'Title size', 'LegendFontSizePercent' => 'Legend size',
         'AxisFontSizePercent'  => 'Axis label size', 'ValueFontSizePercent' => 'Value label size'
@@ -189,14 +192,15 @@ class EChartsBarCategory extends IPSModuleStrict
             $form = $this->LoadConfigurationForm();
             if (isset($form['elements']) && is_array($form['elements'])) {
                 $form['elements'] = $this->WithAnimationFormControls($form['elements']);
+                $form['elements'] = EChartsSvgPatterns::WithBarControls($form['elements']);
                 $form['elements'] = $this->SetFormFieldVisibility(
                     $form['elements'],
-                    ['BarSVG', 'BarSVGSizePercent'],
+                    ['BarSVG', 'BarSVGSizePercent', 'BarSVGPreset'],
                     $this->ReadPropertyString('BarFillMode') === 'svg'
                 );
                 $form['elements'] = $this->SetFormFieldVisibility(
                     $form['elements'],
-                    ['IPSViewBarSVG', 'IPSViewBarSVGSizePercent'],
+                    ['IPSViewBarSVG', 'IPSViewBarSVGSizePercent', 'IPSViewBarSVGPreset'],
                     $this->ReadPropertyString('IPSViewBarFillMode') === 'svg'
                 );
                 $form['elements'] = $this->WithAnimationFormVisibility($form['elements']);
@@ -254,6 +258,7 @@ class EChartsBarCategory extends IPSModuleStrict
             }
             $this->UpdateFormField($prefix . 'BarSVG', 'visible', $BarFillMode === 'svg');
             $this->UpdateFormField($prefix . 'BarSVGSizePercent', 'visible', $BarFillMode === 'svg');
+            $this->UpdateFormField($prefix . 'BarSVGPreset', 'visible', $BarFillMode === 'svg');
         } catch (\Throwable $debugFlowException) {
             $debugFlowFailed = true;
             $this->DebugFlowException(__FUNCTION__, __LINE__, $debugFlowException);
@@ -328,6 +333,7 @@ class EChartsBarCategory extends IPSModuleStrict
                     ] : []),
                     'timestamp'  => $current['Timestamp'],
                     'color'      => $source['Color'] < 0 ? '' : EChartsAsset::ColorToHex($source['Color']),
+                    ...($source['BarSVGPattern'] === 'inherit' ? [] : ['barPattern' => $source['BarSVGPattern']]),
                     'order'      => $index
                 ];
             }
@@ -347,7 +353,7 @@ class EChartsBarCategory extends IPSModuleStrict
                     'unit'        => $normalized ? '' : $sources[0]['Unit'],
                     'normalized'  => $normalized,
                     'decimals'    => max(array_column($sources, 'Decimals')),
-                    'style'       => $this->ReadDesignStyle()
+                    'style'       => $this->ReadDesignStyle('', array_column($items, 'barPattern'))
                 ],
                 'items'         => $items
             ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
@@ -612,22 +618,22 @@ class EChartsBarCategory extends IPSModuleStrict
         $rounded = $this->BarPreviewValue($values, 'RoundedBars', 'boolean', $ipsView) ? 5 : 0;
         $fillMode = $this->BarPreviewValue($values, 'BarFillMode', 'string', $ipsView);
         if ($fillMode === 'svg') {
-            $patternSize = EChartsBarPreview::PatternSize(
-                $this->BarPreviewValue($values, 'BarSVGSizePercent', 'integer', $ipsView)
-            );
+            $patternSize = $this->BarPreviewValue($values, 'BarSVGSizePercent', 'integer', $ipsView);
+            $designPreset = $this->BarPreviewValue($values, 'BarSVGPreset', 'string', $ipsView);
+            $schematic = false;
             $svg .= '<defs>';
             foreach ($items as $index => $item) {
                 $color = $item['color'] !== '' ? $item['color'] : $palette['seriesColors'][$index % count($palette['seriesColors'])];
-                $svg .= '<pattern id="bar-category-preview-' . $index . '" width="' . EChartsBarPreview::N($patternSize)
-                    . '" height="' . EChartsBarPreview::N($patternSize) . '" patternUnits="userSpaceOnUse">'
-                    . '<rect width="100%" height="100%" fill="' . EChartsBarPreview::E($color) . '"/>'
-                    . '<path d="M 0 ' . EChartsBarPreview::N($patternSize) . ' L ' . EChartsBarPreview::N($patternSize)
-                    . ' 0" stroke="' . EChartsBarPreview::E($palette['text'])
-                    . '" stroke-opacity="0.5"/></pattern>';
+                $sourcePreset = $item['BarSVGPattern'] ?? 'inherit';
+                $schematic = $schematic || (!EChartsSvgPatterns::IsPreset($sourcePreset) && !EChartsSvgPatterns::IsPreset($designPreset));
+                $svg .= EChartsBarPreview::FillPattern('bar-category-preview-' . $index, $sourcePreset, $designPreset, $patternSize, $color, $palette['text']);
             }
-            $svg .= '</defs><text x="696" y="71" text-anchor="end" fill="'
-                . EChartsBarPreview::E($palette['muted']) . '" font-size="10">'
-                . EChartsBarPreview::E($this->Translate('SVG pattern (schematic)')) . '</text>';
+            $svg .= '</defs>';
+            if ($schematic) {
+                $svg .= '<text x="696" y="71" text-anchor="end" fill="'
+                    . EChartsBarPreview::E($palette['muted']) . '" font-size="10">'
+                    . EChartsBarPreview::E($this->Translate('SVG pattern (schematic)')) . '</text>';
+            }
         }
         $groups = [];
         foreach ($items as $index => $item) {
@@ -795,7 +801,7 @@ class EChartsBarCategory extends IPSModuleStrict
 
     private function RenderBarHTMLPage(bool $ipsView): string
     {
-        return $this->RenderChartPage($ipsView, [
+        $configuration = [
             'scriptAsset'        => 'app.min.js',
             'language'           => $this->NormalizeHelperTranslationLanguage($this->ResolveHelperTranslationLanguage()),
             'title'              => 'ECharts Category Bar',
@@ -812,6 +818,7 @@ class EChartsBarCategory extends IPSModuleStrict
                 'The Category Bar values could not be loaded.' => $this->Translate(
                     'The Category Bar values could not be loaded.'
                 ),
+                self::MODEL_TOO_LARGE                                             => $this->Translate(self::MODEL_TOO_LARGE),
                 'Data could not be refreshed. Showing the last available values.' => $this->Translate(
                     'Data could not be refreshed. Showing the last available values.'
                 ),
@@ -833,7 +840,25 @@ class EChartsBarCategory extends IPSModuleStrict
                 '{{ECHARTS_PATTERN_SCRIPT}}'   => EChartsAsset::PatternJavaScript(),
                 '{{IPSVIEW_TRANSPORT_SCRIPT}}' => $ipsView ? $this->EChartsIPSViewTransportJavaScript() : ''
             ]
-        ]);
+        ];
+        $html = $this->RenderChartPage($ipsView, $configuration);
+        if (strlen($html) <= 1048576) {
+            return $html;
+        }
+
+        $startup = EChartsStartupState::Startup($configuration['state'], forceCompression: true);
+        $configuration['state'] = $startup['state'];
+        $configuration['options']['compressedStateGzipBase64'] = $startup['compressedStateGzipBase64'];
+        $configuration['replacements']['{{ECHARTS_DESIGN_SCRIPT}}'] .= "\n" . EChartsAsset::StartupJavaScript();
+        $html = $this->RenderChartPage($ipsView, $configuration);
+        if (strlen($html) <= 1048576) {
+            return $html;
+        }
+
+        $configuration['state'] = ['schemaVersion' => 1, 'family' => 'bar', 'variant' => 'category',
+            'status'                               => 'error', 'chart' => null, 'error' => self::MODEL_TOO_LARGE];
+        $configuration['options']['compressedStateGzipBase64'] = null;
+        return $this->RenderChartPage($ipsView, $configuration);
     }
 
     private function Initialize(): void
@@ -885,7 +910,7 @@ class EChartsBarCategory extends IPSModuleStrict
         return null;
     }
 
-    /** @return list<array{VariableID:int, Category:string, Series:string, Unit:string, Decimals:int, Color:int}> */
+    /** @return list<array{VariableID:int,Category:string,Series:string,Unit:string,Decimals:int,Color:int,BarSVGPattern:string}> */
     private function GetValidatedSources(): array
     {
         try {
@@ -948,12 +973,13 @@ class EChartsBarCategory extends IPSModuleStrict
                 $series = $legacyLabel;
             }
             $validated[] = [
-                'VariableID' => $variableID,
-                'Category'   => $category,
-                'Series'     => $series,
-                'Unit'       => $presentation['unit'],
-                'Decimals'   => $presentation['decimals'],
-                'Color'      => $color,
+                'VariableID'    => $variableID,
+                'Category'      => $category,
+                'Series'        => $series,
+                'Unit'          => $presentation['unit'],
+                'Decimals'      => $presentation['decimals'],
+                'Color'         => $color,
+                'BarSVGPattern' => EChartsSvgPatterns::SourcePreset($source['BarSVGPattern'] ?? 'inherit'),
                 ...($normalized ? array_combine(['Minimum', 'Maximum'], EChartsNormalization::Range($source)) : [])
             ];
         }
@@ -992,7 +1018,7 @@ class EChartsBarCategory extends IPSModuleStrict
                 $chart['bar']['mode'] = $this->ReadPropertyString('IPSViewBarMode');
                 $chart['bar']['orientation'] = $this->ReadPropertyString('IPSViewOrientation');
                 $chart['bar']['sortOrder'] = $this->ReadPropertyString('IPSViewSortOrder');
-                $chart['bar']['style'] = $this->ReadDesignStyle('IPSView');
+                $chart['bar']['style'] = $this->ReadDesignStyle('IPSView', array_column($chart['items'], 'barPattern'));
             }
         } catch (Throwable $exception) {
             $this->DebugFlowException(__FUNCTION__, __LINE__, $exception);
@@ -1123,6 +1149,7 @@ class EChartsBarCategory extends IPSModuleStrict
         $this->RegisterPropertyInteger($prefix . 'BarWidthPercent', 70);
         $this->RegisterPropertyString($prefix . 'BarFillMode', 'solid');
         $this->RegisterPropertyString($prefix . 'BarSVG', '');
+        $this->RegisterPropertyString($prefix . 'BarSVGPreset', 'custom');
         $this->RegisterPropertyInteger($prefix . 'BarSVGSizePercent', 100);
         $this->RegisterPropertyFloat($prefix . 'ColorMinimum', 0.0);
         $this->RegisterPropertyFloat($prefix . 'ColorMaximum', 100.0);
@@ -1150,6 +1177,7 @@ class EChartsBarCategory extends IPSModuleStrict
             'BarWidthPercent'         => 'integer',
             'BarFillMode'             => 'string',
             'BarSVG'                  => 'string',
+            'BarSVGPreset'            => 'string',
             'BarSVGSizePercent'       => 'integer',
             'ColorMinimum'            => 'float',
             'ColorMaximum'            => 'float',
@@ -1203,7 +1231,7 @@ class EChartsBarCategory extends IPSModuleStrict
             return true;
         }
         try {
-            EChartsSvgImage::Import($this->ReadPropertyString($prefix . 'BarSVG'));
+            EChartsSvgPatterns::Import($this->ReadPropertyString($prefix . 'BarSVGPreset'), $this->ReadPropertyString($prefix . 'BarSVG'));
         } catch (InvalidArgumentException) {
             return false;
         }
@@ -1211,8 +1239,8 @@ class EChartsBarCategory extends IPSModuleStrict
         return true;
     }
 
-    /** @return array<string, bool|int|string|float> */
-    private function ReadDesignStyle(string $prefix = ''): array
+    /** @param list<string> $sourcePresets @return array<string,mixed> */
+    private function ReadDesignStyle(string $prefix = '', array $sourcePresets = []): array
     {
         $style = [
             ...$this->ReadAnimationStyle($prefix),
@@ -1232,10 +1260,12 @@ class EChartsBarCategory extends IPSModuleStrict
             ...$this->ReadBarTypography(array_keys(self::TEXT_FONTS), array_keys(self::TEXT_COLORS), $prefix)
         ];
         if ($style['barFillMode'] === 'svg') {
-            $image = EChartsSvgImage::Import($this->ReadPropertyString($prefix . 'BarSVG'));
-            $style['barPatternImage'] = $image['dataUri'];
-            $style['barPatternAspectRatio'] = $image['width'] / $image['height'];
-            $style['barSVGSizePercent'] = $this->ReadPropertyInteger($prefix . 'BarSVGSizePercent');
+            $style += EChartsSvgPatterns::BarStyle(
+                $this->ReadPropertyString($prefix . 'BarSVGPreset'),
+                $this->ReadPropertyString($prefix . 'BarSVG'),
+                $this->ReadPropertyInteger($prefix . 'BarSVGSizePercent'),
+                $sourcePresets
+            );
         }
 
         return $style;

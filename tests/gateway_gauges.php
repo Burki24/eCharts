@@ -1293,6 +1293,11 @@ if (array_slice($argv, 1) === ['--tree-json']) {
     exit(0);
 }
 
+if (array_slice($argv, 1) === ['--fill-patterns']) {
+    require __DIR__ . '/fill_patterns_integration.php';
+    exit(0);
+}
+
 if (array_slice($argv, 1) === ['--svg-presets']) {
     require __DIR__ . '/svg_presets_integration.php';
     exit(0);
@@ -6566,10 +6571,10 @@ assertGatewayGauge(
 assertGatewayGauge(
     is_array($barSourcesForm)
         && array_column($barSourcesForm['columns'], 'name') === [
-            'VariableID', 'Category', 'Series', 'UseVariablePresentation', 'Unit', 'Decimals', 'Minimum', 'Maximum', 'Color'
+            'VariableID', 'Category', 'Series', 'UseVariablePresentation', 'Unit', 'Decimals', 'Minimum', 'Maximum', 'Color', 'BarSVGPattern'
         ]
         && array_column($barSourcesForm['form'], 'name') === [
-            'VariableID', 'Category', 'Series', 'UseVariablePresentation', 'Unit', 'Decimals', 'Minimum', 'Maximum', 'Color'
+            'VariableID', 'Category', 'Series', 'UseVariablePresentation', 'Unit', 'Decimals', 'Minimum', 'Maximum', 'Color', 'BarSVGPattern'
         ]
         && str_contains($barForm, '"name":"BarMode"')
         && str_contains($barForm, '"name":"IPSViewBarMode"')
@@ -6599,9 +6604,10 @@ assertGatewayGauge(
 );
 $barCategory->UpdateBarDesignForm(false, 'svg');
 assertGatewayGauge(
-    array_slice($barCategory->GetTestFormUpdates(), -2) === [
+    array_slice($barCategory->GetTestFormUpdates(), -3) === [
         ['Field' => 'BarSVG', 'Parameter' => 'visible', 'Value' => true],
-        ['Field' => 'BarSVGSizePercent', 'Parameter' => 'visible', 'Value' => true]
+        ['Field' => 'BarSVGSizePercent', 'Parameter' => 'visible', 'Value' => true],
+        ['Field' => 'BarSVGPreset', 'Parameter' => 'visible', 'Value' => true]
     ],
     'Category Bar must reveal its SVG controls immediately.'
 );
@@ -7071,10 +7077,11 @@ assertGatewayGauge(
 );
 $barHistoryTile->UpdateBarDesignForm(false, true, 'gradient');
 assertGatewayGauge(
-    array_slice($barHistoryTile->GetTestFormUpdates(), -4) === [
+    array_slice($barHistoryTile->GetTestFormUpdates(), -5) === [
         ['Field' => 'BarGradientColor', 'Parameter' => 'visible', 'Value' => true],
         ['Field' => 'BarSVG', 'Parameter' => 'visible', 'Value' => false],
         ['Field' => 'BarSVGSizePercent', 'Parameter' => 'visible', 'Value' => false],
+        ['Field' => 'BarSVGPreset', 'Parameter' => 'visible', 'Value' => false],
         ['Field' => 'BarCornerRadius', 'Parameter' => 'visible', 'Value' => true]
     ],
     'Historical Bar must show dependent fill and corner controls immediately.'

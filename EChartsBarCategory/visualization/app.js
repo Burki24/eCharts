@@ -173,7 +173,7 @@
         var design = window.SYMC_ECHARTS_DESIGN || {};
         var bar = model.bar || {};
         var style = bar.style || {};
-        var pattern = style.barFillMode === 'svg'
+        var pattern = style.barFillMode === 'svg' && !style.barPatternPreset
             ? barPatterns.resolve(style.barPatternImage, style.barSVGSizePercent, style.barPatternAspectRatio)
             : null;
         var horizontal = bar.orientation === 'horizontal';
@@ -404,7 +404,11 @@
                             end = start + item.value;
                             accumulators[categoryIndex] = end;
                         }
-                        var fill = gradient && item.value !== null ? segmentColor(start, end) : pattern || item.color;
+                        var fill = item.color;
+                        if (item.value !== null) {
+                            if (gradient) { fill = segmentColor(start, end); }
+                            if (style.barFillMode === 'svg') { fill = barPatterns.barFill(style, item.barPattern, item.color); }
+                        }
                         var contrastColor = gradient && item.value !== null ? rampColor((start + end) / 2) : item.color;
                         var labelColor = style.valueColor || (labelIsInside && typeof design.readableTextColor === 'function'
                             ? design.readableTextColor(contrastColor, colors.text, colors.background)
@@ -456,7 +460,7 @@
             return;
         }
         var style = state.chart.bar && state.chart.bar.style || {};
-        if (style.barFillMode === 'svg') {
+        if (style.barFillMode === 'svg' && !style.barPatternPreset) {
             barPatterns.ensure(style.barPatternImage, style.barSVGSizePercent, style.barPatternAspectRatio);
         }
         errorElement.hidden = true;
@@ -484,7 +488,10 @@
 
     window.handleMessage = function (message) {
         var state = echartsDesign.parseVisualizationState(message);
-        if (state) { render(state); }
+        if (state) {
+            if (cancelStartup) { cancelStartup(); }
+            render(state);
+        }
     };
 
     if (window.ResizeObserver) {
@@ -505,6 +512,16 @@
             }
         });
     }
-    window.addEventListener('beforeunload', function () { if (chart) { chart.dispose(); } });
-    render(currentState);
+    window.addEventListener('beforeunload', function () {
+        if (cancelStartup) { cancelStartup(); }
+        if (chart) { chart.dispose(); }
+    });
+    var cancelStartup;
+    if (typeof window.SYMC_ECHARTS_STARTUP === 'function') {
+        cancelStartup = window.SYMC_ECHARTS_STARTUP(bootstrap, render, function () {
+            displayError('The Category Bar values could not be loaded.');
+        });
+    } else {
+        render(currentState);
+    }
 }());

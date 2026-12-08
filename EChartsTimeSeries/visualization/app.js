@@ -89,13 +89,25 @@
         }
     }
 
-    function areaPatternsReady(model) {
-        var series = model && Array.isArray(model.series) ? model.series : [];
-        return series.every(function (item) {
-            return !item || item.style !== 'area' || !item.design || item.design.areaFillMode !== 'svg'
-                || areaPatterns.ensure(item.design.areaPatternImage,
-                    item.design.areaSVGSizePercent, item.design.areaPatternAspectRatio);
+    function sourcePalette(colors) {
+        return Array.isArray(colors.seriesColors) && colors.seriesColors.length > 0
+            ? colors.seriesColors : [colors.accent || colors.border];
+    }
+
+    function sourceColors(series, palette) {
+        return series.map(function (item, index) {
+            return item && item.color || palette[index % palette.length];
         });
+    }
+
+    function areaPatternsReady(model, theme) {
+        var series = model && Array.isArray(model.series) ? model.series : [];
+        var colors = sourceColors(series, sourcePalette(colorsFor(theme)));
+        return series.map(function (item, index) {
+            return !item || (item.style !== 'area' && !item.stackGroup) || !item.design || item.design.areaFillMode !== 'svg'
+                || areaPatterns.ensure(item.design.areaPatternImage, item.design.areaSVGSizePercent,
+                    item.design.areaPatternAspectRatio, item.design.areaPatternPreset ? colors[index] : '');
+        }).every(Boolean);
     }
 
     function buildTimeAxisFormatter(mode) {
@@ -170,11 +182,8 @@
         });
         var firstActiveAxis = activeAxes.indexOf(true);
         var annotations = Array.isArray(model.annotations) ? model.annotations : [];
-        var seriesPalette = Array.isArray(colors.seriesColors) && colors.seriesColors.length > 0
-            ? colors.seriesColors : [colors.accent || colors.border];
-        var seriesColors = series.map(function (item, index) {
-            return item.color || seriesPalette[index % seriesPalette.length];
-        });
+        var seriesPalette = sourcePalette(colors);
+        var seriesColors = sourceColors(series, seriesPalette);
         var axisColors = axes.map(function (axis, axisIndex) {
             var seriesIndex = series.findIndex(function (item) {
                 return item.axisIndex === axisIndex && selectedSeries[item.id];
@@ -459,7 +468,8 @@
                         };
                     } else if (sourceDesign && sourceDesign.areaFillMode === 'svg') {
                         var pattern = areaPatterns.resolve(sourceDesign.areaPatternImage,
-                            sourceDesign.areaSVGSizePercent, sourceDesign.areaPatternAspectRatio);
+                            sourceDesign.areaSVGSizePercent, sourceDesign.areaPatternAspectRatio,
+                            sourceDesign.areaPatternPreset ? seriesColor : '');
                         if (pattern) { result.areaStyle.color = pattern; }
                     }
                 }
@@ -554,13 +564,13 @@
             displayError('Apache ECharts could not be initialized.');
             return;
         }
-        if (!areaPatternsReady(state.chart)) {
+        var theme = normalizeTheme(state.chart.theme || 'auto');
+        if (!areaPatternsReady(state.chart, theme)) {
             if (!chart) { chartElement.hidden = true; }
             return;
         }
         errorElement.hidden = true;
         chartElement.hidden = false;
-        var theme = normalizeTheme(state.chart.theme || 'auto');
         if (chart && currentTheme !== theme) {
             chart.dispose();
             chart = null;

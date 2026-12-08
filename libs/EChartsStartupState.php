@@ -12,11 +12,11 @@ final class EChartsStartupState
     private const COMPRESSION_THRESHOLD = 200000;
 
     /** @param array<string,mixed> $state @return array{state:?array,compressedStateGzipBase64:?string} */
-    public static function Startup(array $state): array
+    public static function Startup(array $state, bool $forceCompression = false): array
     {
         $json = json_encode($state, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP
             | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
-        if (strlen($json) <= self::COMPRESSION_THRESHOLD) {
+        if (!$forceCompression && strlen($json) <= self::COMPRESSION_THRESHOLD) {
             return ['state' => $state, 'compressedStateGzipBase64' => null];
         }
         $gzip = gzencode($json, 6);

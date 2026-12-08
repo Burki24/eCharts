@@ -282,6 +282,19 @@ Canvas-Zeichenaufrufe für Kachel und IPSView statt nur vorhandener Titeloptione
 
 ## Aktueller Stand und Zielarchitektur
 
+BarCategory, BarHistory und TimeSeries teilen sich drei SVG-Füllmotive.
+`php tests/gateway_gauges.php --fill-patterns` prüft die Einstellungen je
+Quelle, die Vorschauen, die beiden Ausgabewege und den verlustfreien
+Category-Bar-Startzustand mit 100 Quellen.
+
+Am 08.12.2026 wurden die erzeugten Kachel- und IPSView-Seiten der drei
+Module bei 500 und 260 Pixeln Breite in verschachtelten lokalen Browserframes
+geprüft. ECharts zeichnete die unterscheidbaren Muster über derselben
+Quellenfarbe. Echte Mausradaktionen scrollten die umgebende Seite bei
+BarCategory und änderten den Zoom in beide Richtungen bei BarHistory und
+TimeSeries. Die Prüfung in der Symcon-Konsole, im nativen Kachelhost und
+in der IPSView-App steht aus.
+
 Die SVG-Direktauswahl für GaugeSingle, GaugeChronograph und PictorialBar
 verwendet die vorhandenen SVG-Importer und Renderer. Der Integrationstest
 `php tests/gateway_gauges.php --svg-presets` prüft die Motivauswahl,

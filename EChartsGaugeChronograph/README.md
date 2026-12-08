@@ -98,12 +98,18 @@ IPSView-Ausgabe wird die Stringvariable **Gauge für IPSView** mit dem Ident
 `IPSViewGauge` und einer WebContent-Darstellung erzeugt. Beim Abschalten bleibt
 eine bereits angelegte Variable erhalten, bis sie im Formular ausdrücklich
 gelöscht wird.
-## Beispielhintergründe
+## Wetter-Zifferblätter auswählen
 
-Unter `examples` liegen drei zurückhaltende SVG-Zifferblattmotive für
-Temperatur, Luftfeuchtigkeit und Luftdruck. Sie besitzen einen transparenten
-Grund und sind für die Kombination mit einer eigenen Plattenfarbe oder einem
-Plattenverlauf vorgesehen.
+Unter **Zifferblatt** beim **Plattendesign** die Option **Benutzerdefiniert** wählen und
+den SVG-Hintergrund aktivieren. Im Feld **SVG-Zifferblattmotiv** lassen sich
+**Temperatur**, **Luftfeuchte** und **Luftdruck** direkt auswählen. Die Motive
+haben einen transparenten Grund. Die sichtbare Skala folgt den eingestellten
+Messwerten. Über **Eigenes SVG** lässt sich eine eigene Datei verwenden.
+
+Das Grunddesign und die individuellen Designs der Quellenzeilen bieten
+dieselbe Motivwahl für Kachel und IPSView. So kann beispielsweise das
+Hauptinstrument die Temperatur und die Nebeninstrumente Luftfeuchte und
+Luftdruck mit jeweils passendem Motiv zeigen.
 
 ## Konfigurationsreferenz und Skriptzugriff
 

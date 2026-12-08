@@ -830,6 +830,7 @@ Für eine abweichende Darstellung stehen die Designfelder mit Präfix
 | SVG-Ankerpunkt | `CustomPointerPivotMode` | String | `"svg"` | `"svg"` SVG; `"custom"` Benutzerdefiniert |
 | Eigenes Naben-SVG | `CustomAnchorSVG` | String | `""` | Siehe Modulanleitung |
 | Zifferblatt-Hintergrund als SVG | `PlateBackgroundSVG` | String | `""` | Siehe Modulanleitung |
+| SVG-Zifferblattmotiv | `PlateBackgroundPreset`, `IPSViewPlateBackgroundPreset` | String | `"custom"` | Eigene Datei (`custom`), Temperatur (`temperature`), Luftfeuchte (`humidity`) oder Luftdruck (`pressure`). Auch je Instrument in der Quellenzeile verfügbar. |
 | Bildanpassung | `PlateBackgroundFit` | String | `"cover"` | `"contain"` Einpassen; `"cover"` Ausfüllen; `"stretch"` Strecken |
 | Ankerpunkt X | `CustomPointerPivotXPercent` | Float | `50.0` | 0–100  % |
 | Ankerpunkt Y | `CustomPointerPivotYPercent` | Float | `100.0` | 0–100  % |
@@ -1076,6 +1077,7 @@ Die [gemeinsamen IPSView-Regeln](#gemeinsame-ipsview-einstellungen) und gegebene
 | Radius des radialen Verlaufs | `PlateGradientRadiusPercent` | Integer | `75` | 25–150 % |
 | SVG-Hintergrund der Platte verwenden | `PlateBackgroundEnabled` | Boolean | `false` | `true` / `false` |
 | SVG-Hintergrund der Platte | `PlateBackgroundSVG` | String | `""` | Siehe Modulanleitung |
+| SVG-Zifferblattmotiv | `PlateBackgroundPreset`, `IPSViewPlateBackgroundPreset` | String | `"custom"` | Eigene Datei (`custom`), Temperatur (`temperature`), Luftfeuchte (`humidity`) oder Luftdruck (`pressure`). Eine sichtbare Platte und aktivierter SVG-Hintergrund legen fest, wo das Motiv erscheint. |
 | SVG-Anpassung | `PlateBackgroundFit` | String | `"cover"` | `"contain"` Einpassen; `"cover"` Ausfüllen; `"stretch"` Strecken |
 | SVG-Größe | `PlateBackgroundSizePercent` | Integer | `100` | 25–200 % |
 | Horizontaler SVG-Versatz | `PlateBackgroundOffsetXPercent` | Integer | `0` | -100–100 % |
@@ -1546,7 +1548,7 @@ Die [gemeinsamen IPSView-Regeln](#gemeinsame-ipsview-einstellungen) und gegebene
 | ECharts-Theme | `EChartsTheme` | String | `"auto"` | `"auto"` Automatisch (Symcon-Design); `"dark"` Dunkel; `"vintage"` Vintage; `"macarons"` Macarons; `"infographic"` Infographic; `"shine"` Shine; `"roma"` Roma |
 | Ausrichtung | `Orientation` | String | `"horizontal"` | `"vertical"` Senkrecht; `"horizontal"` Waagerecht |
 | Kategorienreihenfolge | `SortOrder` | String | `"configured"` | `"configured"` Listenreihenfolge; `"ascending"` Werte aufsteigend; `"descending"` Werte absteigend |
-| Symbolform | `Symbol` | String | `"rect"` | `"rect"` Rechteck; `"roundRect"` Abgerundetes Rechteck; `"circle"` Kreis; `"diamond"` Raute; `"triangle"` Dreieck; `"icon"` Symcon-Icon; `"svg"` Eigene SVG-Form |
+| Symbolform | `Symbol` | String | `"rect"` | Rechteck (`rect`), abgerundetes Rechteck (`roundRect`), Kreis (`circle`), Raute (`diamond`), Dreieck (`triangle`), Symcon-Icon (`icon`), Batterie (`battery`), Wassertank (`water-tank`), Solarmodul (`solar-panel`) oder eigene SVG-Form (`svg`) |
 | Symcon-Icon | `SymbolIcon` | String | `""` | Siehe Modulanleitung |
 | Eigene SVG-Form | `CustomSymbolSVG` | String | `""` | Siehe Modulanleitung |
 | Symbole wiederholen | `SymbolRepeat` | Boolean | `true` | `true` / `false` |

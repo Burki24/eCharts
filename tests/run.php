@@ -92,6 +92,7 @@ $commands = [
     ['Test Heatmap comparison layout and runtime', 'node tests/heatmap_comparison_layout.js'],
     ['Test Heatmap comparison views and shared budgets', 'php tests/gateway_gauges.php --heatmap-comparisons'],
     ['Test named Candlestick panels and shared budgets', 'php tests/gateway_gauges.php --candlestick-panels'],
+    ['Test gauge dial and PictorialBar SVG presets', 'php tests/gateway_gauges.php --svg-presets'],
     ['Test PictorialBar source import drafts', 'php tests/gateway_gauges.php --pictorial-source-import'],
     ['Test Waterfall subtotals and independent restarts', 'php tests/gateway_gauges.php --waterfall-sections'],
     ['Test optional Sankey calculated balances', 'php tests/gateway_gauges.php --sankey-balance'],

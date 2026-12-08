@@ -13,6 +13,28 @@ require_once __DIR__ . '/../libs/EChartsSvgPath.php';
 final class PictorialBarSvg
 {
     private const ERROR = 'The custom SVG shape is invalid or unsupported. Use a path-only SVG with a viewBox.';
+    private const PRESETS = [
+        'battery'     => 'battery.svg',
+        'water-tank'  => 'water-tank.svg',
+        'solar-panel' => 'solar-panel.svg'
+    ];
+
+    public static function Supports(string $symbol): bool
+    {
+        return $symbol === 'svg' || isset(self::PRESETS[$symbol]);
+    }
+
+    /** @return array{path:string,width:float,height:float,minimumX:float,minimumY:float} */
+    public static function ImportSelection(string $symbol, string $fileData): array
+    {
+        if (isset(self::PRESETS[$symbol])) {
+            $fileData = @file_get_contents(__DIR__ . '/examples/' . self::PRESETS[$symbol]);
+            if ($fileData === false) {
+                throw new InvalidArgumentException(self::ERROR);
+            }
+        }
+        return self::Import($fileData);
+    }
 
     /** @return array{path:string,width:float,height:float,minimumX:float,minimumY:float} */
     public static function Import(string $fileData): array

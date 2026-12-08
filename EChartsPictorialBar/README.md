@@ -127,6 +127,10 @@ Darüberliegende Werte bleiben in Beschriftung und Tooltip unverändert,
 der Balken wird nur optisch begrenzt.
 
 Rechteck, abgerundetes Rechteck, Kreis, Raute, Dreieck, Symcon-Icons und eigene SVG-Formen stehen bereit.
+Unter **Anordnung und Symbole → Symbolform** kannst Du auch **Batterie**,
+**Wassertank** oder **Solarmodul** direkt auswählen. Für diese SVG-Formen gelten
+dieselben Farbmodi und Wiederholungseinstellungen wie für eigene Formen.
+Im unabhängigen IPSView-Designer kannst Du ein anderes Motiv auswählen.
 Mit „Symbole wiederholen“ wird die Balkenlänge durch mehrere gleich große
 Symbole gefüllt; ein letztes Symbol kann angeschnitten sein.
 Ein Symbol bedeutet dabei nicht eine bestimmte Anzahl von Einheiten.

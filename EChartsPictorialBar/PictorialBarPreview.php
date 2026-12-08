@@ -98,11 +98,11 @@ trait PictorialBarPreview
         $width = min(max(4, $this->BarPreviewValue($values, 'BarWidth', 'integer', $ipsView)), $cross * 0.65);
         $symbol = $this->BarPreviewValue($values, 'Symbol', 'string', $ipsView);
         $icon = null;
-        if (in_array($symbol, ['icon', 'svg'], true)) {
+        if ($symbol === 'icon' || PictorialBarSvg::Supports($symbol)) {
             try {
                 $icon = $symbol === 'icon'
                     ? $this->ReadSymconIcon($this->BarPreviewValue($values, 'SymbolIcon', 'string', $ipsView))
-                    : PictorialBarSvg::Import($this->BarPreviewValue($values, 'CustomSymbolSVG', 'string', $ipsView));
+                    : PictorialBarSvg::ImportSelection($symbol, $this->BarPreviewValue($values, 'CustomSymbolSVG', 'string', $ipsView));
             } catch (Throwable $exception) {
                 $svg .= '<text x="360" y="180" text-anchor="middle" font-size="12" fill="' . $e($palette['text']) . '">';
                 foreach (explode("\n", wordwrap($this->Translate($exception->getMessage()), 72, "\n")) as $index => $line) {

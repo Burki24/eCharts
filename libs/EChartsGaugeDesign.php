@@ -25,6 +25,11 @@ final class EChartsGaugeDesign
     public const POINTER_SHAPES = ['preset', 'needle', 'line', 'arrow', 'custom'];
     public const POINTER_PIVOT_MODES = ['svg', 'custom'];
     public const PLATE_BACKGROUND_FITS = ['contain', 'cover', 'stretch'];
+    private const PLATE_BACKGROUND_PRESETS = [
+        'temperature' => 'Temperature',
+        'humidity'    => 'Humidity',
+        'pressure'    => 'Air pressure'
+    ];
 
     /** @var array<string, int|float|string|bool> */
     private const SOURCE_DESIGN_DEFAULTS = [
@@ -158,7 +163,7 @@ SVG;
     }
 
     /** @return list<array<string, mixed>> */
-    public static function SourceDesignColumns(): array
+    public static function SourceDesignColumns(bool $platePresets = false): array
     {
         $columns = [];
         $defaults = array_merge(
@@ -166,6 +171,9 @@ SVG;
             ['IPSViewUseTileDesign' => true],
             self::SourceDesignDefaults('IPSView')
         );
+        if ($platePresets) {
+            $defaults += ['PlateBackgroundPreset' => 'custom', 'IPSViewPlateBackgroundPreset' => 'custom'];
+        }
         foreach ($defaults as $name => $default) {
             $visible = $name === 'UseIndividualDesign';
             $column = [
@@ -266,14 +274,17 @@ SVG;
     }
 
     /** @param list<array<string, mixed>> $items @return list<array<string, mixed>> */
-    public static function WithSourceEditor(array $items, string $onAdd, string $onEdit, string $onDelete): array
+    public static function WithSourceEditor(array $items, string $onAdd, string $onEdit, string $onDelete, bool $platePresets = false): array
     {
         foreach ($items as &$item) {
             if (($item['type'] ?? '') === 'List' && ($item['name'] ?? '') === 'Sources') {
                 $item['form'] = self::SourceEditorForm();
+                if ($platePresets) {
+                    $item['form'] = self::WithPlateBackgroundPresets($item['form']);
+                }
                 $item['columns'] = array_merge(
                     is_array($item['columns'] ?? null) ? $item['columns'] : [],
-                    self::SourceDesignColumns()
+                    self::SourceDesignColumns($platePresets)
                 );
                 $item['onAdd'] = $onAdd;
                 $item['onEdit'] = $onEdit;
@@ -281,12 +292,33 @@ SVG;
                 continue;
             }
             if (isset($item['items']) && is_array($item['items'])) {
-                $item['items'] = self::WithSourceEditor($item['items'], $onAdd, $onEdit, $onDelete);
+                $item['items'] = self::WithSourceEditor($item['items'], $onAdd, $onEdit, $onDelete, $platePresets);
             }
         }
         unset($item);
 
         return $items;
+    }
+
+    /** @param list<array<string,mixed>> $items @return list<array<string,mixed>> */
+    public static function WithPlateBackgroundPresets(array $items): array
+    {
+        $result = [];
+        foreach ($items as $item) {
+            $name = $item['name'] ?? '';
+            if (in_array($name, ['PlateBackgroundSVG', 'IPSViewPlateBackgroundSVG'], true)) {
+                $options = [['caption' => 'Custom SVG', 'value' => 'custom']];
+                foreach (self::PLATE_BACKGROUND_PRESETS as $id => $caption) {
+                    $options[] = ['caption' => $caption, 'value' => $id];
+                }
+                $result[] = ['type' => 'Select', 'name' => substr($name, 0, -3) . 'Preset', 'caption' => 'SVG dial motif', 'options' => $options];
+            }
+            if (isset($item['items'])) {
+                $item['items'] = self::WithPlateBackgroundPresets($item['items']);
+            }
+            $result[] = $item;
+        }
+        return $result;
     }
 
     /** @param list<array<string, mixed>> $items @return list<array<string, mixed>> */
@@ -436,7 +468,7 @@ SVG;
     }
 
     /** @param array<string, mixed> $source @return array<string, mixed> */
-    public static function StyleFromSource(array $source, string $prefix = ''): array
+    public static function StyleFromSource(array $source, string $prefix = '', bool $platePresets = false): array
     {
         $values = [];
         foreach (self::SOURCE_DESIGN_DEFAULTS as $name => $default) {
@@ -505,7 +537,8 @@ SVG;
                 (int) $values['PlateBackgroundOffsetXPercent'],
                 (int) $values['PlateBackgroundOffsetYPercent'],
                 (int) $values['PlateBackgroundOpacityPercent'],
-                (float) $values['PlateBackgroundRotation']
+                (float) $values['PlateBackgroundRotation'],
+                $platePresets ? (string) ($source[$prefix . 'PlateBackgroundPreset'] ?? 'custom') : 'custom'
             ));
         }
 
@@ -587,7 +620,8 @@ SVG;
         int $offsetXPercent = 0,
         int $offsetYPercent = 0,
         int $opacityPercent = 100,
-        float $rotation = 0.0
+        float $rotation = 0.0,
+        string $preset = 'custom'
     ): array {
         if (!in_array($fit, self::PLATE_BACKGROUND_FITS, true)) {
             throw new \InvalidArgumentException('The selected SVG plate background fitting is not supported.');
@@ -602,6 +636,15 @@ SVG;
             throw new \InvalidArgumentException('Plate SVG background rotation must be between -180 and 180 degrees.');
         }
 
+        if ($preset !== 'custom') {
+            if (!isset(self::PLATE_BACKGROUND_PRESETS[$preset])) {
+                throw new \InvalidArgumentException('Select an available SVG dial motif.');
+            }
+            $fileData = @file_get_contents(__DIR__ . '/../EChartsGaugeChronograph/examples/' . $preset . '-esoteric-dial.svg');
+            if ($fileData === false) {
+                throw new \InvalidArgumentException('Select an available SVG dial motif.');
+            }
+        }
         $background = EChartsSvgImage::Import($fileData);
 
         return [

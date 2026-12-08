@@ -282,6 +282,20 @@ Canvas-Zeichenaufrufe für Kachel und IPSView statt nur vorhandener Titeloptione
 
 ## Aktueller Stand und Zielarchitektur
 
+Die SVG-Direktauswahl für GaugeSingle, GaugeChronograph und PictorialBar
+verwendet die vorhandenen SVG-Importer und Renderer. Der Integrationstest
+`php tests/gateway_gauges.php --svg-presets` prüft die Motivauswahl,
+die Entwurfs- und Live-Ausgaben sowie die Vererbung. Der Chronograph
+erlaubt zusätzlich ein eigenes Motiv pro Instrument.
+
+Am 08.12.2026 wurden die erzeugten Kachel- und IPSView-Seiten aller drei
+Module bei 490 und 220 Pixeln Breite in verschachtelten lokalen Browserframes
+geprüft. ECharts zeichnete die Wetter-Zifferblätter und die ausgewählten
+PictorialBar-Symbole. In jeder Ausgabe lösten echte Mausradaktionen über
+dem Diagramm das Scrollen der umgebenden Seite in beide Richtungen aus.
+Die Prüfung im nativen Symcon-Kachelhost, in der Symcon-Konsole und in
+der IPSView-App steht aus.
+
 PictorialBar ergänzt gemäß [ADR 0104](adr/0104-pictorialbar-multiple-source-import.md)
 die formulargebundene Mehrfachübernahme nach Objektzweig, Name und genauer Einheit.
 Die vorhandene zentrale `VariableSearchHelper`-Suche und native/Legacy-Metadaten

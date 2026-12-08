@@ -547,16 +547,17 @@ class EChartsPictorialBar extends IPSModuleStrict
             return ['Status' => self::STATUS_SOURCE_INVALID, 'Message' => $exception->getMessage()];
         }
         foreach ($this->ReadPropertyBoolean('IPSViewUseTileDesign') ? [''] : ['', 'IPSView'] as $prefix) {
-            if ($this->ReadPropertyString($prefix . 'Symbol') === 'icon') {
+            $symbol = $this->ReadPropertyString($prefix . 'Symbol');
+            if ($symbol === 'icon') {
                 try {
                     $this->ReadSymconIcon($this->ReadPropertyString($prefix . 'SymbolIcon'));
                 } catch (Throwable $exception) {
                     return ['Status' => self::STATUS_CONFIGURATION_INVALID, 'Message' => $exception->getMessage()];
                 }
             }
-            if ($this->ReadPropertyString($prefix . 'Symbol') === 'svg') {
+            if (PictorialBarSvg::Supports($symbol)) {
                 try {
-                    PictorialBarSvg::Import($this->ReadPropertyString($prefix . 'CustomSymbolSVG'));
+                    PictorialBarSvg::ImportSelection($symbol, $this->ReadPropertyString($prefix . 'CustomSymbolSVG'));
                 } catch (InvalidArgumentException $exception) {
                     return ['Status' => self::STATUS_CONFIGURATION_INVALID, 'Message' => $exception->getMessage()];
                 }
@@ -679,7 +680,7 @@ class EChartsPictorialBar extends IPSModuleStrict
             || !in_array($this->ReadPropertyString($prefix . 'GridType'), ['solid', 'dashed', 'dotted'], true)
             || !in_array($this->ReadPropertyString($prefix . 'BorderType'), ['solid', 'dashed', 'dotted'], true)
             || !in_array($this->ReadPropertyString($prefix . 'Focus'), ['none', 'self'], true)
-            || !in_array($this->ReadPropertyString($prefix . 'Symbol'), ['rect', 'roundRect', 'circle', 'diamond', 'triangle', 'icon', 'svg'], true)) {
+            || !$this->IsSupportedSymbol($this->ReadPropertyString($prefix . 'Symbol'))) {
             return false;
         }
         foreach (['SymbolSize'        => [4, 40], 'SymbolGap' => [0, 20], 'BarWidth' => [4, 80], 'ScaleMaximum' => [0, 1000000000],
@@ -723,18 +724,26 @@ class EChartsPictorialBar extends IPSModuleStrict
             $style[lcfirst($name)] = str_ends_with($name, 'Color')
                 ? ($value < 0 ? '' : EChartsAsset::ColorToHex($value)) : $value;
         }
-        if (in_array($style['symbol'], ['icon', 'svg'], true)) {
-            $icon = $style['symbol'] === 'icon' ? $this->ReadSymconIcon($style['symbolIcon'])
-                : PictorialBarSvg::Import($this->ReadPropertyString($prefix . 'CustomSymbolSVG'));
+        $symbol = $style['symbol'];
+        if ($symbol === 'icon' || PictorialBarSvg::Supports($symbol)) {
+            $icon = $symbol === 'icon' ? $this->ReadSymconIcon($style['symbolIcon'])
+                : PictorialBarSvg::ImportSelection($symbol, $this->ReadPropertyString($prefix . 'CustomSymbolSVG'));
             $style['symbolPath'] = $icon['path'];
             $style['symbolWidth'] = $icon['width'];
             $style['symbolHeight'] = $icon['height'];
-            if ($style['symbol'] === 'svg') {
+            if ($symbol !== 'icon') {
+                $style['symbol'] = 'svg';
                 $style['symbolMinimumX'] = $icon['minimumX'];
                 $style['symbolMinimumY'] = $icon['minimumY'];
             }
         }
         return $style;
+    }
+
+    private function IsSupportedSymbol(string $symbol): bool
+    {
+        return in_array($symbol, ['rect', 'roundRect', 'circle', 'diamond', 'triangle', 'icon'], true)
+            || PictorialBarSvg::Supports($symbol);
     }
 
     private function EffectiveTheme(bool $ipsView): string

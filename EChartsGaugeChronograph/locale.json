@@ -176,6 +176,11 @@
             "IPSView Scale and colors": "IPSView-Skala und -Farben",
             "IPSView Dial plate": "IPSView-Zifferblatt",
             "Dial background SVG": "Zifferblatt-Hintergrund als SVG",
+            "SVG dial motif": "SVG-Zifferblattmotiv",
+            "Temperature": "Temperatur",
+            "Humidity": "Luftfeuchte",
+            "Air pressure": "Luftdruck",
+            "Select an available SVG dial motif.": "Bitte ein verfügbares SVG-Zifferblattmotiv auswählen.",
             "Use SVG dial background": "SVG-Zifferblatthintergrund verwenden"
         }
     }

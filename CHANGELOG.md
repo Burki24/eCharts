@@ -2,6 +2,11 @@
 
 ## Neu
 
+- EChartsGaugeSingle und EChartsGaugeChronograph bieten drei fertige
+  SVG-Zifferblattmotive für Temperatur, Luftfeuchte und Luftdruck. Im
+  Chronographen kann jedes Instrument ein eigenes Motiv erhalten.
+- EChartsPictorialBar bietet Batterie, Wassertank und Solarmodul als
+  direkt auswählbare SVG-Formen für Kachel und IPSView.
 - EChartsGaugeWind bietet für Kachel und IPSView drei Rotorformen. Neben
   dem Blatt stehen ein Dreiflügler und ein eigener SVG-Rotor zur Auswahl.
   Die Rotorfarbe lässt sich frei wählen, eigene SVGs können ihre

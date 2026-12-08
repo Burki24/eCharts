@@ -136,7 +136,14 @@ Plattenfüllung als Startfarbe und eine eigene Endfarbe; optional wird bei
 Richtungen. Beim radialen Verlauf sind horizontaler und vertikaler Mittelpunkt
 von 0 bis 100 % sowie der Radius von 25 bis 150 % einstellbar. Die
 Formularvorschau bildet dieselben Verlaufsparameter mit SVG-Verläufen nach.
-Zusätzlich kann ein eigenes SVG als Hintergrundmotiv über Vollfarbe oder
+Unter **Zifferblattplatte** eine sichtbare Plattenform wählen und
+**SVG-Hintergrund der Platte verwenden** aktivieren. Bei **SVG-Zifferblattmotiv**
+stehen **Temperatur**, **Luftfeuchte**, **Luftdruck** und **Eigenes SVG** zur
+Auswahl. Die drei Wetter-Motive haben einen transparenten Grund. Die Skala
+und ihre Beschriftung folgen weiterhin der konfigurierten Messgröße. Die
+Auswahl gibt es im Kachel- und im unabhängigen IPSView-Designer.
+
+Ein eigenes SVG kann als Hintergrundmotiv über Vollfarbe oder
 Verlauf gelegt werden. Das Motiv wird auf die gewählte Plattenform begrenzt
 und lässt sich einpassen, flächenfüllend beschneiden oder strecken. Größe,
 horizontaler und vertikaler Versatz, Deckkraft und Drehung bleiben unabhängig

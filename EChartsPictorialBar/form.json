@@ -260,6 +260,18 @@
                                     "value": "icon"
                                 },
                                 {
+                                    "caption": "Battery",
+                                    "value": "battery"
+                                },
+                                {
+                                    "caption": "Water tank",
+                                    "value": "water-tank"
+                                },
+                                {
+                                    "caption": "Solar panel",
+                                    "value": "solar-panel"
+                                },
+                                {
                                     "caption": "Custom SVG shape",
                                     "value": "svg"
                                 }

@@ -134,6 +134,7 @@ class EChartsGaugeSingle extends IPSModuleStrict
         'PlateFillMode'           => 'solid',
         'PlateGradientDirection'  => 'top-bottom',
         'PlateBackgroundSVG'      => '',
+        'PlateBackgroundPreset'   => 'custom',
         'PlateBackgroundFit'      => 'cover',
         'GaugeArcMode'            => 'preset',
         'GaugeColorMode'          => 'theme',
@@ -255,6 +256,7 @@ class EChartsGaugeSingle extends IPSModuleStrict
             $this->RegisterPropertyInteger('PlateGradientRadiusPercent', 75);
             $this->RegisterPropertyBoolean('PlateBackgroundEnabled', false);
             $this->RegisterPropertyString('PlateBackgroundSVG', '');
+            $this->RegisterPropertyString('PlateBackgroundPreset', 'custom');
             $this->RegisterPropertyString('PlateBackgroundFit', 'cover');
             $this->RegisterPropertyInteger('PlateBackgroundSizePercent', 100);
             $this->RegisterPropertyInteger('PlateBackgroundOffsetXPercent', 0);
@@ -410,6 +412,7 @@ class EChartsGaugeSingle extends IPSModuleStrict
             }
             $form = $this->LoadConfigurationForm();
             if (isset($form['elements']) && is_array($form['elements'])) {
+                $form['elements'] = EChartsGaugeDesign::WithPlateBackgroundPresets($form['elements']);
                 $form['elements'] = $this->WithAnimationFormControls($form['elements']);
                 $form['elements'] = $this->WithGaugePreviewActions(
                     $form['elements'],
@@ -420,6 +423,16 @@ class EChartsGaugeSingle extends IPSModuleStrict
                     $this->GaugePreviewFormAction()
                 );
                 $form['elements'][] = $this->BuildIPSViewDesigner($form['elements']);
+                $form['elements'] = EChartsGaugeDesign::WithPreviewActions(
+                    $form['elements'],
+                    ['PlateBackgroundPreset'],
+                    $this->GaugePreviewFormAction() . ' ' . $this->IPSViewGaugePreviewFormAction()
+                );
+                $form['elements'] = EChartsGaugeDesign::WithPreviewActions(
+                    $form['elements'],
+                    ['IPSViewPlateBackgroundPreset'],
+                    $this->IPSViewGaugePreviewFormAction()
+                );
                 $form['elements'] = $this->WithAnimationFormCallbacks($form['elements'], 'ECGS');
                 $form['elements'] = $this->WithAnimationFormVisibility($form['elements']);
             }
@@ -666,7 +679,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
         int $PlateBackgroundOffsetXPercent = 0,
         int $PlateBackgroundOffsetYPercent = 0,
         int $PlateBackgroundOpacityPercent = 100,
-        float $PlateBackgroundRotation = 0.0
+        float $PlateBackgroundRotation = 0.0,
+        string $PlateBackgroundPreset = 'custom'
     ): void {
         $debugFlowResult = null;
         $debugFlowFailed = false;
@@ -743,7 +757,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
                             $PlateBackgroundOffsetXPercent,
                             $PlateBackgroundOffsetYPercent,
                             $PlateBackgroundOpacityPercent,
-                            $PlateBackgroundRotation
+                            $PlateBackgroundRotation,
+                            $PlateBackgroundPreset
                         )
                     ]
                 ))
@@ -1052,7 +1067,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
             '$PlateBackgroundOffsetXPercent',
             '$PlateBackgroundOffsetYPercent',
             '$PlateBackgroundOpacityPercent',
-            '$PlateBackgroundRotation'
+            '$PlateBackgroundRotation',
+            '$PlateBackgroundPreset'
         ];
 
         return 'ECGS_UpdateGaugePreview(' . implode(', ', $parameters) . ');';
@@ -1090,7 +1106,7 @@ class EChartsGaugeSingle extends IPSModuleStrict
             'PlateShape', 'PlateColorMode', 'PlateFillMode', 'PlateGradientMiddleEnabled',
             'PlateGradientMiddleColor', 'PlateGradientEndColor', 'PlateGradientDirection',
             'PlateGradientCenterXPercent', 'PlateGradientCenterYPercent', 'PlateGradientRadiusPercent',
-            'PlateBackgroundEnabled', 'PlateBackgroundSVG', 'PlateBackgroundFit',
+            'PlateBackgroundEnabled', 'PlateBackgroundSVG', 'PlateBackgroundFit', 'PlateBackgroundPreset',
             'PlateBackgroundSizePercent', 'PlateBackgroundOffsetXPercent',
             'PlateBackgroundOffsetYPercent', 'PlateBackgroundOpacityPercent', 'PlateBackgroundRotation',
             'PlateTransparent', 'PlateShadow', 'PlateColor', 'PlateBorderColor',
@@ -1735,7 +1751,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
                     $this->ReadPropertyInteger('PlateBackgroundOffsetXPercent'),
                     $this->ReadPropertyInteger('PlateBackgroundOffsetYPercent'),
                     $this->ReadPropertyInteger('PlateBackgroundOpacityPercent'),
-                    $this->ReadPropertyFloat('PlateBackgroundRotation')
+                    $this->ReadPropertyFloat('PlateBackgroundRotation'),
+                    $this->ReadPropertyString('PlateBackgroundPreset')
                 );
             } catch (InvalidArgumentException $exception) {
                 return [
@@ -1935,7 +1952,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
                 $this->ReadPropertyInteger('PlateBackgroundOffsetXPercent'),
                 $this->ReadPropertyInteger('PlateBackgroundOffsetYPercent'),
                 $this->ReadPropertyInteger('PlateBackgroundOpacityPercent'),
-                $this->ReadPropertyFloat('PlateBackgroundRotation')
+                $this->ReadPropertyFloat('PlateBackgroundRotation'),
+                $this->ReadPropertyString('PlateBackgroundPreset')
             )
         );
 
@@ -2112,7 +2130,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
                 (int) ($values['PlateBackgroundOffsetXPercent'] ?? 0),
                 (int) ($values['PlateBackgroundOffsetYPercent'] ?? 0),
                 (int) ($values['PlateBackgroundOpacityPercent'] ?? 100),
-                self::FiniteFloat($values['PlateBackgroundRotation'] ?? 0.0, 0.0)
+                self::FiniteFloat($values['PlateBackgroundRotation'] ?? 0.0, 0.0),
+                (string) ($values['PlateBackgroundPreset'] ?? 'custom')
             )
         );
 
@@ -2258,7 +2277,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
         int $offsetXPercent,
         int $offsetYPercent,
         int $opacityPercent,
-        float $rotation
+        float $rotation,
+        string $preset
     ): array {
         if (!$enabled) {
             return [];
@@ -2272,7 +2292,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
                 $offsetXPercent,
                 $offsetYPercent,
                 $opacityPercent,
-                $rotation
+                $rotation,
+                $preset
             );
         } catch (InvalidArgumentException $exception) {
             $this->DebugFlowException(__FUNCTION__, __LINE__, $exception);

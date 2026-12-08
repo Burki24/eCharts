@@ -119,6 +119,7 @@ class EChartsGaugeChronograph extends IPSModuleStrict
         'CustomPointerPivotMode' => 'svg',
         'CustomAnchorSVG'        => '',
         'PlateBackgroundSVG'     => '',
+        'PlateBackgroundPreset'  => 'custom',
         'PlateBackgroundFit'     => 'cover'
     ];
     private const DESIGN_ASSET_FLOAT_DEFAULTS = [
@@ -276,6 +277,7 @@ class EChartsGaugeChronograph extends IPSModuleStrict
         try {
             $form = $this->LoadConfigurationForm();
             if (isset($form['elements']) && is_array($form['elements'])) {
+                $form['elements'] = EChartsGaugeDesign::WithPlateBackgroundPresets($form['elements']);
                 $form['elements'] = $this->WithAnimationFormControls($form['elements']);
                 $form['elements'] = EChartsGaugeDesign::WithChartTitleControls($form['elements']);
                 EChartsLabelDesign::InsertAfterRowContaining(
@@ -287,7 +289,8 @@ class EChartsGaugeChronograph extends IPSModuleStrict
                     $form['elements'],
                     $this->GaugePreviewFormAction('add'),
                     $this->GaugePreviewFormAction('edit'),
-                    $this->GaugePreviewFormAction('delete')
+                    $this->GaugePreviewFormAction('delete'),
+                    true
                 );
                 $form['elements'][] = $this->BuildIPSViewDesigner($form['elements']);
                 $form['elements'] = EChartsGaugeDesign::WithoutPresetSelectors($form['elements']);
@@ -867,7 +870,8 @@ class EChartsGaugeChronograph extends IPSModuleStrict
                     $this->ReadPropertyInteger($prefix . 'PlateBackgroundOffsetXPercent'),
                     $this->ReadPropertyInteger($prefix . 'PlateBackgroundOffsetYPercent'),
                     $this->ReadPropertyInteger($prefix . 'PlateBackgroundOpacityPercent'),
-                    $this->ReadPropertyFloat($prefix . 'PlateBackgroundRotation')
+                    $this->ReadPropertyFloat($prefix . 'PlateBackgroundRotation'),
+                    $this->ReadPropertyString($prefix . 'PlateBackgroundPreset')
                 );
             } catch (InvalidArgumentException $exception) {
                 return $exception->getMessage();
@@ -997,10 +1001,10 @@ class EChartsGaugeChronograph extends IPSModuleStrict
             $individualIPSViewStyle = [];
             if ($useIndividualDesign) {
                 try {
-                    $individualStyle = EChartsGaugeDesign::StyleFromSource($source);
+                    $individualStyle = EChartsGaugeDesign::StyleFromSource($source, platePresets: true);
                     $individualIPSViewStyle = $ipsViewUseTileDesign
                         ? $individualStyle
-                        : EChartsGaugeDesign::StyleFromSource($source, 'IPSView');
+                        : EChartsGaugeDesign::StyleFromSource($source, 'IPSView', platePresets: true);
                 } catch (InvalidArgumentException $exception) {
                     throw new UnexpectedValueException(
                         'Gauge source ' . $sourceNumber . ' contains an invalid individual design: '
@@ -1239,8 +1243,8 @@ class EChartsGaugeChronograph extends IPSModuleStrict
             if (($source['UseIndividualDesign'] ?? false) === true) {
                 try {
                     $style = $ipsView && (($source['IPSViewUseTileDesign'] ?? true) === false)
-                        ? EChartsGaugeDesign::StyleFromSource($source, 'IPSView')
-                        : EChartsGaugeDesign::StyleFromSource($source);
+                        ? EChartsGaugeDesign::StyleFromSource($source, 'IPSView', platePresets: true)
+                        : EChartsGaugeDesign::StyleFromSource($source, platePresets: true);
                 } catch (InvalidArgumentException) {
                     $style = [];
                 }
@@ -1423,7 +1427,8 @@ class EChartsGaugeChronograph extends IPSModuleStrict
             $this->ReadPropertyInteger($prefix . 'PlateBackgroundOffsetXPercent'),
             $this->ReadPropertyInteger($prefix . 'PlateBackgroundOffsetYPercent'),
             $this->ReadPropertyInteger($prefix . 'PlateBackgroundOpacityPercent'),
-            $this->ReadPropertyFloat($prefix . 'PlateBackgroundRotation')
+            $this->ReadPropertyFloat($prefix . 'PlateBackgroundRotation'),
+            $this->ReadPropertyString($prefix . 'PlateBackgroundPreset')
         ));
     }
 
@@ -1472,7 +1477,8 @@ class EChartsGaugeChronograph extends IPSModuleStrict
             (int) ($values[$prefix . 'PlateBackgroundOffsetXPercent'] ?? $this->ReadPropertyInteger($prefix . 'PlateBackgroundOffsetXPercent')),
             (int) ($values[$prefix . 'PlateBackgroundOffsetYPercent'] ?? $this->ReadPropertyInteger($prefix . 'PlateBackgroundOffsetYPercent')),
             (int) ($values[$prefix . 'PlateBackgroundOpacityPercent'] ?? $this->ReadPropertyInteger($prefix . 'PlateBackgroundOpacityPercent')),
-            (float) ($values[$prefix . 'PlateBackgroundRotation'] ?? $this->ReadPropertyFloat($prefix . 'PlateBackgroundRotation'))
+            (float) ($values[$prefix . 'PlateBackgroundRotation'] ?? $this->ReadPropertyFloat($prefix . 'PlateBackgroundRotation')),
+            (string) ($values[$prefix . 'PlateBackgroundPreset'] ?? $this->ReadPropertyString($prefix . 'PlateBackgroundPreset'))
         ));
     }
 
@@ -1492,7 +1498,8 @@ class EChartsGaugeChronograph extends IPSModuleStrict
         int $plateBackgroundOffsetXPercent,
         int $plateBackgroundOffsetYPercent,
         int $plateBackgroundOpacityPercent,
-        float $plateBackgroundRotation
+        float $plateBackgroundRotation,
+        string $plateBackgroundPreset
     ): array {
         $style = [];
         if ($pointerShape === 'custom') {
@@ -1537,7 +1544,8 @@ class EChartsGaugeChronograph extends IPSModuleStrict
                 $plateBackgroundOffsetXPercent,
                 $plateBackgroundOffsetYPercent,
                 $plateBackgroundOpacityPercent,
-                $plateBackgroundRotation
+                $plateBackgroundRotation,
+                $plateBackgroundPreset
             ));
         } catch (InvalidArgumentException $exception) {
             $this->DebugFlowException(__FUNCTION__, __LINE__, $exception);

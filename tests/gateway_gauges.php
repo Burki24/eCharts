@@ -1293,6 +1293,11 @@ if (array_slice($argv, 1) === ['--tree-json']) {
     exit(0);
 }
 
+if (array_slice($argv, 1) === ['--svg-presets']) {
+    require __DIR__ . '/svg_presets_integration.php';
+    exit(0);
+}
+
 if (array_slice($argv, 1) === ['--gauge-wind']) {
     require_once dirname(__DIR__) . '/EChartsGaugeWind/module.php';
     require __DIR__ . '/gauge_wind_integration.php';

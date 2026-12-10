@@ -64,6 +64,38 @@ trait EChartsAnimationDesign
         return $result;
     }
 
+    /** Group the completed fields after both designers have been composed. */
+    private function WithAnimationFormSections(array $elements): array
+    {
+        foreach ($elements as &$designer) {
+            $prefix = match ($designer['caption'] ?? '') {
+                'Tile designer'  => '',
+                'IPSView design' => 'IPSView',
+                default          => null
+            };
+            if ($prefix === null) {
+                continue;
+            }
+            $rowAnchors = [$prefix . 'AnimationEnabled', $prefix . 'AnimationEasing', $prefix . 'AnimationDelay'];
+            $rows = array_filter($designer['items'], static fn (array $item): bool => ($item['type'] ?? '') === 'RowLayout'
+                && array_intersect($rowAnchors, array_column($item['items'], 'name')) !== []);
+            if ($rows === []) {
+                continue;
+            }
+            $index = array_key_first($rows);
+            $designer['items'] = array_values(array_diff_key($designer['items'], $rows));
+            array_splice($designer['items'], $index, 0, [[
+                'type'     => 'ExpansionPanel',
+                'caption'  => 'Animation',
+                'expanded' => false,
+                'items'    => array_values($rows)
+            ]]);
+        }
+        unset($designer);
+
+        return $elements;
+    }
+
     /** @return list<array<string,mixed>> */
     private function AnimationControlRows(string $prefix): array
     {

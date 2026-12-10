@@ -216,7 +216,6 @@ class EChartsCandlestick extends IPSModuleStrict
             $form['elements'] = $this->WithAnimationFormCallbacks($form['elements'], 'ECCA');
             $form = $this->WithIPSViewDesignFormState($form, 'ECCA');
             $form = EChartsDesignerSections::Group($form, [
-                ['caption' => 'Animation', 'start' => 'AnimationEnabled'],
                 ['caption' => 'Layout and candles', 'start' => 'Orientation'],
                 ['caption' => 'Shadows and highlighting', 'start' => 'ShadowBlur'],
                 ['caption' => 'Axes and grid', 'start' => 'ShowGrid'],

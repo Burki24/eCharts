@@ -28,7 +28,7 @@ final class EChartsJSLivePreview
                 ),
             'progress' => self::Progress($model['settings'])
         };
-        return SVGPreviewHelper::dataUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 190" role="img"><defs><pattern id="transparent-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path fill="#ddd" d="M0 0H16V16H0Z"/><path fill="#bbb" d="M0 0H8V8H0ZM8 8H16V16H8Z"/></pattern></defs><rect x="1" y="1" width="398" height="150" fill="' . $background . '" stroke="' . $outline . '"/>'
+        return SVGPreviewHelper::dataUri('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="190" viewBox="0 0 400 190" role="img"><defs><pattern id="transparent-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path fill="#ddd" d="M0 0H16V16H0Z"/><path fill="#bbb" d="M0 0H8V8H0ZM8 8H16V16H8Z"/></pattern></defs><rect x="1" y="1" width="398" height="150" fill="' . $background . '" stroke="' . $outline . '"/>'
             . $plot . '<path d="M15 135L40 160" fill="none" stroke="#888"/><text x="45" y="174" font-family="Arial" font-size="13" fill="#777">'
             . SVGPreviewHelper::escape($caption) . '</text></svg>');
     }

@@ -219,7 +219,6 @@ class EChartsThemeRiver extends IPSModuleStrict
             $form['elements'] = $this->WithAnimationFormCallbacks($form['elements'], 'ECRV');
             $form = $this->WithIPSViewDesignFormState($form, 'ECRV');
             $form = EChartsDesignerSections::Group($form, [
-                ['caption' => 'Animation', 'start' => 'AnimationEnabled'],
                 ['caption' => 'Bands and display', 'start' => 'ShowTooltip'],
                 ['caption' => 'Shadows and highlighting', 'start' => 'ShadowBlur'],
                 ['caption' => 'Time axis', 'start' => 'ShowAxisLabels'],

@@ -209,7 +209,6 @@ class EChartsBoxplot extends IPSModuleStrict
             $form['elements'] = $this->WithAnimationFormCallbacks($form['elements'], 'ECBX');
             $form = $this->WithIPSViewDesignFormState($form, 'ECBX');
             $form = EChartsDesignerSections::Group($form, [
-                ['caption' => 'Animation', 'start' => 'AnimationEnabled'],
                 ['caption' => 'Layout and boxes', 'start' => 'Orientation'],
                 ['caption' => 'Shadows and highlighting', 'start' => 'ShadowBlur'],
                 ['caption' => 'Axes and grid', 'start' => 'ShowGrid'],

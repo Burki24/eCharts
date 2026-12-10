@@ -185,7 +185,6 @@ class EChartsFunnel extends IPSModuleStrict
             $form['elements'] = $this->WithAnimationFormCallbacks($form['elements'], 'ECFU');
             $form = $this->WithIPSViewDesignFormState($form, 'ECFU');
             $form = EChartsDesignerSections::Group($form, [
-                ['caption' => 'Animation', 'start' => 'AnimationEnabled'],
                 ['caption' => 'Geometry and order', 'start' => 'Orientation'],
                 ['caption' => 'Labels and visibility', 'start' => 'ShowLabels'],
                 ['caption' => 'Guide lines', 'start' => 'ShowLabelLines'],

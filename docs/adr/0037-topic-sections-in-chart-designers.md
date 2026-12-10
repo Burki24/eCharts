@@ -22,10 +22,11 @@ benannte, standardmäßig eingeklappte `ExpansionPanel`-Unterbereiche. Jede
 Rubrik bündelt zusammengehörige Einstellungen wie Geometrie, Beschriftung,
 Farben, Skalen oder Effekte. Die konkreten Rubriken und ihre Reihenfolge
 werden pro Diagrammfamilie festgelegt; ein globales Schema der Überschriften
-oder der zugehörigen Properties gibt es nicht. Kleine, übergreifende
-Einstiegseinstellungen wie Animation, Vorlage und Theme dürfen oberhalb der
-Rubriken direkt sichtbar bleiben. Die Live-Vorschau bleibt am Ende des
-jeweiligen Designers unmittelbar erreichbar.
+oder der zugehörigen Properties gibt es nicht. Die vorhandenen
+Animationseinstellungen stehen gemeinsam in der standardmäßig eingeklappten
+Rubrik **Animation**. Vorlage und Theme dürfen oberhalb der Rubriken direkt
+sichtbar bleiben. Die Live-Vorschau bleibt am Ende des jeweiligen Designers
+unmittelbar erreichbar.
 
 Der unabhängige IPSView-Designer verwendet dieselben fachlichen Rubriken und
 dieselbe Reihenfolge wie der Kacheldesigner. IPSView-Ausgabe, Hintergrund und

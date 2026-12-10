@@ -1231,6 +1231,10 @@ if (array_slice($argv, 1) === ['--design-copy-form']) {
     require __DIR__ . '/design_copy_form.php';
     exit(0);
 }
+if (array_slice($argv, 1) === ['--designer-color-guides']) {
+    require __DIR__ . '/designer_color_guides.php';
+    exit(0);
+}
 require __DIR__ . '/gateway_transport.php';
 if (array_slice($argv, 1) === ['--jslive-targets']) {
     require __DIR__ . '/jslive_targets.php';
@@ -8697,7 +8701,7 @@ foreach ([
                 static fn (array $item): bool => ($item['type'] ?? null) === 'ExpansionPanel'
             ));
             assertGatewayGauge(
-                array_column($sectionPanels, 'caption') === [...$expectedDesignerSections[$moduleClass], 'Schematic color key']
+                array_column($sectionPanels, 'caption') === ['Animation', ...$expectedDesignerSections[$moduleClass], 'Schematic color key']
                     && count(array_filter(
                         $sectionPanels,
                         static fn (array $item): bool => ($item['expanded'] ?? null) !== false
@@ -9086,10 +9090,11 @@ foreach ([
         $formData['elements'],
         static fn (array $element): bool => ($element['caption'] ?? null) === 'Tile designer'
     ));
-    $firstTileRow = $tilePanel['items'][0]['items'] ?? [];
+    $firstTileTopic = $tilePanel['items'][0] ?? [];
     assertGatewayGauge(
-        in_array('AnimationEnabled', array_column($firstTileRow, 'name'), true),
-        $formModuleClass . ' must start the Tile designer with animation controls.'
+        ($firstTileTopic['caption'] ?? null) === 'Animation'
+            && findGaugeFormElement($firstTileTopic['items'] ?? [], 'AnimationEnabled') !== null,
+        $formModuleClass . ' must start the Tile designer with the animation topic.'
     );
 
     $ipsViewPanel = current(array_filter(

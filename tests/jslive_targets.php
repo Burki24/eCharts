@@ -324,8 +324,17 @@ foreach (glob(__DIR__ . '/fixtures/jslive-packages/*.json') as $file) {
         $selector = findGaugeFormElement($items, $prefix . 'JSLiveBackgroundColor');
         $key = findGaugeFormElement($items, $prefix . 'JSLiveColorKey');
         $svg = base64_decode(substr($key['image'], strlen('data:image/svg+xml;base64,')), true);
+        $animation = array_column($items, null, 'caption')['Animation'] ?? [];
+        $toggle = findGaugeFormElement($animation['items'] ?? [], $prefix . 'JSLiveAnimationEnabled');
         jsliveTargetAssert(
-            str_contains($svg, '>' . $selector['caption'] . '</text>')
+            ($animation['type'] ?? null) === 'ExpansionPanel' && ($animation['expanded'] ?? null) === false
+            && ($toggle['enabled'] ?? true) === ($prefix === '' || !$properties['IPSViewUseTileDesign'])
+            && str_contains($toggle['onChange'] ?? '', '_UpdateJSLiveImportColorKey('),
+            'The imported ' . $name . ' must group its ' . $panel . ' animation control and preserve the draft callback and inheritance.'
+        );
+        jsliveTargetAssert(
+            !isset($key['width']) && str_contains($svg, 'width="400" height="190"')
+            && str_contains($svg, '>' . $selector['caption'] . '</text>')
             && in_array($selector['caption'] . ' sets the background behind the imported chart.', array_column($items, 'caption'), true),
             'The imported ' . $name . ' must label its ' . $panel . ' color key with the editable field name.'
         );

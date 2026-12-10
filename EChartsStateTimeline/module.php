@@ -208,7 +208,6 @@ class EChartsStateTimeline extends IPSModuleStrict
             $form['elements'] = $this->WithAnimationFormCallbacks($form['elements'], 'ECST');
             $form = $this->WithIPSViewDesignFormState($form, 'ECST');
             $form = EChartsDesignerSections::Group($form, [
-                ['caption' => 'Animation', 'start' => 'AnimationEnabled'],
                 ['caption' => 'Intervals and display', 'start' => 'EnableZoom'],
                 ['caption' => 'Highlighting', 'start' => 'EmphasisEnabled'],
                 ['caption' => 'Axes and grid', 'start' => 'ShowTimeLabels'],

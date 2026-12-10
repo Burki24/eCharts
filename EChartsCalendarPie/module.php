@@ -186,7 +186,6 @@ class EChartsCalendarPie extends IPSModuleStrict
             $form['elements'] = $this->WithAnimationFormCallbacks($form['elements'], 'ECCP');
             $form = $this->WithIPSViewDesignFormState($form, 'ECCP');
             $form = EChartsDesignerSections::Group($form, [
-                ['caption' => 'Animation', 'start' => 'AnimationEnabled'],
                 ['caption' => 'Calendar and circles', 'start' => 'ShowTooltip'],
                 ['caption' => 'Typography and colors', 'start' => 'TitleFontSizePercent']
             ]);

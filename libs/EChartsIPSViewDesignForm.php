@@ -195,6 +195,7 @@ trait EChartsIPSViewDesignForm
     private function EncodeChartDesignerForm(string $moduleDirectory, array $form): string
     {
         self::WireDesignCopy($form['elements']);
+        $form['elements'] = $this->WithAnimationFormSections($form['elements']);
         $title = $this->TranslateHelperTextFromDirectory(__DIR__, 'DesignerColorGuide', 'title', 'Schematic color key');
         $help = $this->TranslateHelperTextFromDirectory(
             __DIR__,

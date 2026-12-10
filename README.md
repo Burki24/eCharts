@@ -131,8 +131,9 @@ Mit **Übernehmen** speicherst Du die Einstellungen. Quellen bleiben
 gemeinsam. Ein eigener IPSView-Zeitraum und die Anpassung an den Hintergrund
 des IPSView-Widgets lassen sich separat einstellen.
 
-Die **schematische Farbzuordnung** in jedem Designer zeigt, welchen Teil des
-Diagramms ein Farbfeld verändert. Die **Vorschau** zeigt die gewählten Farben.
+Die kompakte **schematische Farbzuordnung** in jedem Designer zeigt, welchen
+Teil des Diagramms ein Farbfeld verändert. Die **Vorschau** zeigt die gewählten
+Farben. Die Animationseinstellungen findest Du in der Rubrik **Animation**.
 Für einen durchgehend schwarzen Diagrammhintergrund im regulären Designer
 neben der Theme-Auswahl **Diagrammhintergrund** auf Schwarz (`#000000`)
 stellen. Bei aktivem **Kacheldesign verwenden** übernimmt IPSView die Farbe.

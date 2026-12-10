@@ -301,22 +301,34 @@ trait EChartsJSLiveTarget
         }
         foreach (['' => 'Tile designer', 'IPSView' => 'IPSView designer'] as $prefix => $caption) {
             $items = [];
+            $inherited = $prefix !== '' && $this->ReadPropertyBoolean('IPSViewUseTileDesign');
             if ($prefix !== '') {
                 $items[] = ['type' => 'CheckBox', 'name' => 'IPSViewUseTileDesign', 'caption' => $this->JSLiveText('Use tile design for IPSView')];
             }
             $items[] = ['type' => 'SelectColor', 'allowTransparent' => true, 'name' => $prefix . 'JSLiveBackgroundColor', 'caption' => $this->JSLiveText('Chart background')];
             $items[] = ['type' => 'NumberSpinner', 'name' => $prefix . 'JSLiveFontSizePercent', 'caption' => $this->JSLiveText('Font size'), 'minimum' => 50, 'maximum' => 200, 'suffix' => '%'];
-            foreach (['ShowTitle' => 'Show chart title', 'ShowLegend' => 'Show legend', 'ShowTooltip' => 'Show tooltip', 'AnimationEnabled' => 'Animation'] as $key => $label) {
+            foreach (['ShowTitle' => 'Show chart title', 'ShowLegend' => 'Show legend', 'ShowTooltip' => 'Show tooltip'] as $key => $label) {
                 $items[] = ['type' => 'CheckBox', 'name' => $prefix . 'JSLive' . $key, 'caption' => $this->JSLiveText($label)];
             }
+            $items[] = [
+                'type'     => 'ExpansionPanel',
+                'caption'  => $this->JSLiveText('Animation'),
+                'expanded' => false,
+                'items'    => [[
+                    'type'    => 'CheckBox',
+                    'name'    => $prefix . 'JSLiveAnimationEnabled',
+                    'caption' => $this->JSLiveText('Animate chart'),
+                    'enabled' => !$inherited
+                ]]
+            ];
             $items[] = ['type' => 'Label', 'caption' => $this->JSLiveText('Schematic color key; compare the real chart in the native HTML download. Source colors and fonts remain in the frozen import model.')];
-            $items[] = ['type' => 'Image', 'name' => $prefix . 'JSLiveColorKey', 'width' => '100%', 'center' => true,
+            $items[] = ['type' => 'Image', 'name' => $prefix . 'JSLiveColorKey',
                 'image'        => EChartsJSLivePreview::ColorKey($model, $this->JSLiveDraftDesign(
                     $this->JSLiveDraftValues(),
-                    $prefix === 'IPSView' && $this->ReadPropertyBoolean('IPSViewUseTileDesign') ? '' : $prefix
+                    $inherited ? '' : $prefix
                 ), $this->JSLiveText('Chart background'))];
             $items[] = ['type' => 'Label', 'caption' => sprintf($this->JSLiveText('%s sets the background behind the imported chart.'), $this->JSLiveText('Chart background'))];
-            if ($prefix === 'IPSView' && $this->ReadPropertyBoolean('IPSViewUseTileDesign')) {
+            if ($inherited) {
                 foreach ($items as &$item) {
                     if (str_starts_with($item['name'] ?? '', 'IPSViewJSLive')) {
                         $item['enabled'] = false;

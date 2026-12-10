@@ -38,9 +38,23 @@ declare(strict_types=1);
         $motifs[$motif] = true;
         $locale = json_decode(file_get_contents($dir . '/locale.json'), true, 512, JSON_THROW_ON_ERROR)['translations']['de'];
         $labels = designerGermanCaptions();
-        foreach (['Tile designer', 'IPSView design'] as $caption) {
+        foreach (['' => 'Tile designer', 'IPSView' => 'IPSView design'] as $prefix => $caption) {
             $items = array_column($form['elements'], 'items', 'caption')[$caption];
             $topics = array_column($items, null, 'caption');
+            $animation = $topics['Animation'] ?? [];
+            $animationFields = array_map(
+                static fn (string $name): string => $prefix . 'Animation' . $name,
+                ['Enabled', 'Duration', 'DurationUpdate', 'Easing', 'EasingUpdate', 'Delay', 'DelayUpdate']
+            );
+            assertGatewayGauge(
+                ($animation['type'] ?? null) === 'ExpansionPanel' && ($animation['expanded'] ?? null) === false
+                && designerControlNames($animation['items']) === $animationFields
+                && array_intersect($animationFields, designerControlNames(array_values(array_filter(
+                    $items,
+                    static fn (array $item): bool => $item !== $animation
+                )))) === [],
+                "$class must place all animation controls together in a collapsed $caption topic."
+            );
             $guide = $topics['Schematic color key'];
             $base = array_values(array_filter($items, static fn (array $item): bool => $item !== $guide));
             // Exercise the same final form adapter with its real module and shared German captions.
@@ -69,7 +83,13 @@ declare(strict_types=1);
                     );
                     $path = new DOMXPath($xml);
                     $path->registerNamespace('s', 'http://www.w3.org/2000/svg');
-                    foreach ($path->query('/s:svg/s:g/s:use') as $paint) {
+                    $minis = $path->query('/s:svg/s:g/s:use');
+                    assertGatewayGauge(
+                        !isset($item['width']) && $xml->documentElement->getAttribute('width') === '380'
+                        && $xml->documentElement->getAttribute('height') === (string) ($minis->length * 76),
+                        "$class must display its schematic at its compact intrinsic size."
+                    );
+                    foreach ($minis as $paint) {
                         $style = $paint->getAttribute('style');
                         preg_match('/^--([\w-]+):#c34800/', $style, $match);
                         $role = $match[1] ?? '';
@@ -102,5 +122,5 @@ declare(strict_types=1);
             }
         }
     }
-    echo "All native designers provide self-contained, localized color maps and text legends.\n";
+    echo "All native designers group animation controls and provide compact, localized color maps and text legends.\n";
 })();

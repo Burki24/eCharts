@@ -186,7 +186,6 @@ class EChartsGaugeWind extends IPSModuleStrict
             $form['elements'] = $this->WithAnimationFormCallbacks($form['elements'], 'ECWI');
             $form = $this->WithIPSViewDesignFormState($form, 'ECWI');
             $form = EChartsDesignerSections::Group($form, [
-                ['caption' => 'Animation', 'start' => 'AnimationEnabled'],
                 ['caption' => 'Compass', 'start' => 'RotateCompass'],
                 ['caption' => 'Colors', 'start' => 'DialColor']
             ]);

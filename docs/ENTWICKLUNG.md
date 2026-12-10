@@ -926,6 +926,15 @@ IPSView-Hintergrundanpassung bestimmt das Widget die sichtbare Hintergrundfläch
 JSLive-Importe verwenden ihre vorhandenen Hintergrundfelder.
 Die schematischen Farbzuordnungen beziehen ihre Feldnamen aus dem
 fertigen Formular und verwenden ein SVG-Motiv je Diagrammfamilie.
+Ihre SVGs haben eine Eigenbreite von 380 Pixeln, die Farbkarte des
+JSLive-Importdesigners 400 Pixel. Die `Image`-Felder wählen ihre Breite
+anhand der Grafik. Die reguläre Live-Vorschau behält ihre relative Breite.
+Die Animationsrubrik wird nach dem Aufbau der beiden regulären Designer um
+die vorhandenen Eingaben gelegt. Formularprüfungen decken die Gruppierung,
+die Abmessungen, Feldnamen und Textlegenden ab. Ein lokaler Browsertest
+rendert die reguläre und die importierte Farbkarte jeweils bei großer und
+kleiner Breite und prüft das Scrollen in beide Richtungen. Die Prüfung der
+tatsächlichen Darstellung in schmaler und breiter Symcon-Konsole steht aus.
 Weitere klassische Multi-Instrumentenpanel-Vorlagen fehlen noch. Das
 Time-Series-Modul
 nutzt den Gateway-Vertrag `archive.read` für rohe oder aggregierte Werte und

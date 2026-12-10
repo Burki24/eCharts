@@ -205,7 +205,6 @@ class EChartsParallel extends IPSModuleStrict
             $form['elements'] = $this->WithAnimationFormCallbacks($form['elements'], 'ECPA');
             $form = $this->WithIPSViewDesignFormState($form, 'ECPA');
             $form = EChartsDesignerSections::Group($form, [
-                ['caption' => 'Animation', 'start' => 'AnimationEnabled'],
                 ['caption' => 'Lines and display', 'start' => 'ShowTooltip'],
                 ['caption' => 'Axes', 'start' => 'ShowAxisLabels'],
                 ['caption' => 'Typography and colors', 'start' => 'TitleFontSizePercent']

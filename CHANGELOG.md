@@ -1,5 +1,11 @@
 # Unveröffentlicht
 
+## Verbessert
+
+- Die Kachel- und IPSView-Designer bündeln die Animationseinstellungen in
+  der einklappbaren Rubrik **Animation**. Die schematischen Farbzuordnungen
+  werden kompakt angezeigt. Das gilt auch für die JSLive-Importdesigner.
+
 ## Neu
 
 - EChartsBarCategory, EChartsBarHistory und EChartsTimeSeries bieten

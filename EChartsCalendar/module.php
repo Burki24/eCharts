@@ -212,7 +212,6 @@ class EChartsCalendar extends IPSModuleStrict
             $form['elements'] = $this->WithAnimationFormCallbacks($form['elements'], 'ECCL');
             $form = $this->WithIPSViewDesignFormState($form, 'ECCL');
             $form = EChartsDesignerSections::Group($form, [
-                ['caption' => 'Animation', 'start' => 'AnimationEnabled'],
                 ['caption' => 'Calendar layout', 'start' => 'Orientation'],
                 ['caption' => 'Month separators', 'start' => 'ShowMonthSeparators'],
                 ['caption' => 'Color scale and cells', 'start' => 'LowColor'],

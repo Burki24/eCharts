@@ -234,7 +234,6 @@ class EChartsPictorialBar extends IPSModuleStrict
             $form['elements'] = $this->WithAnimationFormCallbacks($form['elements'], 'ECPB');
             $form = $this->WithIPSViewDesignFormState($form, 'ECPB');
             $form = EChartsDesignerSections::Group($form, [
-                ['caption' => 'Animation', 'start' => 'AnimationEnabled'],
                 ['caption' => 'Layout and symbols', 'start' => 'Orientation'],
                 ['caption' => 'Axes and values', 'start' => 'ShowGrid'],
                 ['caption' => 'Typography and colors', 'start' => 'TitleFontSizePercent'],

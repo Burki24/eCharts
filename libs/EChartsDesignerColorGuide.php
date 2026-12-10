@@ -11,6 +11,9 @@ require_once __DIR__ . '/helper/SVGPreviewHelper.php';
 /** Read-only color keys for the actual editable fields in each chart designer. */
 final class EChartsDesignerColorGuide
 {
+    private const SHEET_WIDTH = 380;
+    private const ROW_HEIGHT = 76;
+
     public static function WithGuides(array $form, string $directory, callable $translate, string $title, string $help): array
     {
         $motif = (string) file_get_contents($directory . '/ColorGuide.svg');
@@ -27,7 +30,7 @@ final class EChartsDesignerColorGuide
                 'items'    => [['type' => 'Label', 'caption' => $help]]
             ];
             foreach (array_chunk($fields, 5, true) as $chunk) {
-                $guide['items'][] = ['type' => 'Image', 'width' => '100%', 'center' => true,
+                $guide['items'][] = ['type' => 'Image',
                     'image'                 => SVGPreviewHelper::dataUri(self::Sheet($motif, $chunk))];
             }
             foreach ($fields as $label) {
@@ -73,7 +76,8 @@ final class EChartsDesignerColorGuide
 
     private static function Sheet(string $motif, array $fields): string
     {
-        $height = count($fields) * 76;
+        $width = self::SHEET_WIDTH;
+        $height = count($fields) * self::ROW_HEIGHT;
         // A referenced gradient uses the styles of its own definition, outside the SVG <use> instance.
         // Select a local paint server with the actual highlighted stop for each affected miniature.
         $gradients = '';
@@ -91,8 +95,9 @@ final class EChartsDesignerColorGuide
                 $paints[$name] = ($paints[$name] ?? '') . ';--paint-' . $id . ':url(#' . $variant . ')';
             }
         }
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 380 ' . $height . '" role="img">'
-            . '<defs>' . $gradients . '<g id="motif">' . $motif . '</g></defs><rect width="380" height="' . $height . '" fill="#fff"/>';
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' . $width . '" height="' . $height
+            . '" viewBox="0 0 ' . $width . ' ' . $height . '" role="img">'
+            . '<defs>' . $gradients . '<g id="motif">' . $motif . '</g></defs><rect width="' . $width . '" height="' . $height . '" fill="#fff"/>';
         $y = 0;
         foreach ($fields as $name => $label) {
             // Each miniature highlights exactly one role; the other paints use the neutral motif defaults.
@@ -106,7 +111,7 @@ final class EChartsDesignerColorGuide
                     . SVGPreviewHelper::escape($line) . '</text>';
                 $lineY += 16;
             }
-            $y += 76;
+            $y += self::ROW_HEIGHT;
         }
 
         return $svg . '</svg>';

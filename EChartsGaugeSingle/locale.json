@@ -1,6 +1,8 @@
 {
     "translations": {
         "de": {
+            "Donations": "Spenden / Schenkung",
+            "You can support the author with a voluntary contribution via PayPal.": "Wenn du den Autor unterstützen möchtest, kannst du freiwillig per PayPal spenden.",
             "Chart background": "Diagrammhintergrund",
             "Select a valid chart background color.": "Bitte eine gültige Farbe für den Diagrammhintergrund wählen.",
             "One shared EChartsGateway is sufficient for all ECharts chart instances. When adding further charts, select the existing gateway instead of creating another one.": "Ein gemeinsames EChartsGateway genügt für alle ECharts-Diagramminstanzen. Bei weiteren Diagrammen das vorhandene Gateway auswählen, anstatt ein neues anzulegen.",

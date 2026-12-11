@@ -122,3 +122,7 @@ als JSON. Verwende die ID der Wind-Gauge-Instanz.
 
 Es gelten die [Projektlizenz](../LICENSE) und die
 [Lizenzhinweise zu Fremdkomponenten](../THIRD_PARTY_NOTICES.md).
+
+## Spenden
+
+In der Instanzkonfiguration öffnet das PayPal-Logo unter **Spenden / Schenkung** die PayPal.Me-Seite des Autors.

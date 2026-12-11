@@ -317,6 +317,13 @@ foreach (glob(__DIR__ . '/fixtures/jslive-packages/*.json') as $file) {
         jsliveTargetAssert(str_starts_with($html, '<!doctype html>') && strlen($html) <= 1048576, 'Native module output invalid.');
     }
     $form = json_decode($device->GetConfigurationForm(), true, 64, JSON_THROW_ON_ERROR);
+    $donation = $form['actions'][array_key_last($form['actions'])];
+    jsliveTargetAssert(
+        ($donation['name'] ?? '') === 'PayPalDonation'
+        && ($donation['items'][2]['link'] ?? null) === true
+        && ($donation['items'][2]['onClick'] ?? '') === "echo 'https://www.paypal.com/paypalme/BurkhardKneiseler';",
+        'The imported chart configuration must retain the PayPal donation link.'
+    );
     $properties = $device->GetTestProperties();
     $flat = flattenDesignerSections($form['elements']);
     foreach (['' => 'Tile designer', 'IPSView' => 'IPSView designer'] as $prefix => $panel) {

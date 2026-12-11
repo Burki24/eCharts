@@ -299,3 +299,7 @@ Diagramm und die Journalphase auswerten, bevor eine Wiederholung erfolgt.
 Die eigenen Beiträge stehen unter der
 [PolyForm Noncommercial License 1.0.0](../LICENSE).
 Für Fremdkomponenten gelten deren [Originallizenzen](../THIRD_PARTY_NOTICES.md).
+
+## Spenden
+
+In der Instanzkonfiguration öffnet das PayPal-Logo unter **Spenden / Schenkung** die PayPal.Me-Seite des Autors.

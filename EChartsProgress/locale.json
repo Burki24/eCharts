@@ -1,6 +1,8 @@
 {
     "translations": {
         "de": {
+            "Donations": "Spenden / Schenkung",
+            "You can support the author with a voluntary contribution via PayPal.": "Wenn du den Autor unterstützen möchtest, kannst du freiwillig per PayPal spenden.",
             "Configure this chart through the confirmed JSLive import in EChartsGateway.": "Dieses Diagramm wird über die bestätigte JSLive-Übernahme im EChartsGateway eingerichtet.",
             "Active": "Aktiv",
             "Configure a valid imported model.": "Ein gültiges Importmodell einrichten.",

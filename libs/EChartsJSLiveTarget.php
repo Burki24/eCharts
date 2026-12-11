@@ -273,6 +273,7 @@ trait EChartsJSLiveTarget
     protected function JSLiveConfigurationForm(): string
     {
         $form = $this->LoadConfigurationForm();
+        $donationSection = array_column($form['actions'], null, 'name')['PayPalDonation'];
         $form['status'] = [['code' => 102, 'icon' => 'active', 'caption' => $this->JSLiveText('Imported JSLive chart')],
             ['code' => 298, 'icon' => 'error', 'caption' => $this->JSLiveText('Imported model unavailable. Check sources, archive rules and budgets.')]];
         try {
@@ -280,7 +281,7 @@ trait EChartsJSLiveTarget
         }
         catch (Throwable) {
             $form['elements'] = [['type' => 'Label', 'caption' => $this->JSLiveText('Imported model unavailable. Check sources, archive rules and budgets.')]];
-            $form['actions'] = [];
+            $form['actions'] = [$donationSection];
             return $this->EncodeConfigurationForm($form);
         }
         $form['elements'] = [['type' => 'Label', 'caption' => $this->JSLiveText('Imported JSLive chart. Original sources, archive rules and appearance are retained in a frozen native model.')],
@@ -379,6 +380,7 @@ trait EChartsJSLiveTarget
                 'download'               => $ipsView ? 'echarts-import-ipsview.html' : 'echarts-import-tile.html',
                 'onClick'                => $draft . 'echo ' . $prefix . '_PreviewJSLiveImportDesign($id, json_encode($draft), ' . ($ipsView ? 'true' : 'false') . ');'];
         }
+        $form['actions'][] = $donationSection;
         return $this->EncodeConfigurationForm($form);
     }
 

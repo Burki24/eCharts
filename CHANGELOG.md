@@ -8,6 +8,7 @@
 
 ## Neu
 
+- Unter **Spenden / Schenkung** öffnet das PayPal-Logo in jeder Instanzkonfiguration die PayPal.Me-Seite des Autors.
 - EChartsBarCategory, EChartsBarHistory und EChartsTimeSeries bieten
   diagonale Schraffur, Punkte und senkrechte Streifen als SVG-Muster.
   Die Motive behalten die Quellenfarbe und lassen sich je Quelle wählen.

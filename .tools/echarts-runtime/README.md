@@ -138,9 +138,14 @@ Die Build-Abhängigkeiten sind in `package-lock.json` festgeschrieben. Der Build
 benötigt Node.js 18 oder neuer und wird aus diesem Verzeichnis erzeugt:
 
 ```text
-npm ci
+npm ci --ignore-scripts --no-audit --no-fund
+npm run audit:dependencies
 npm run build
 ```
+
+Das Audit prüft ECharts, die Build-Werkzeuge und deren Abhängigkeiten.
+Die CI führt es vor den Modultests und vor der automatischen Versionierung
+aus. Befunde ab `moderate` und technische Prüffehler stoppen den Lauf.
 
 Die Runtime-Dateien liegen unter `../../libs/echarts/6.1.0/` und heißen
 `echarts.<Familie>.min.js`. Der vollständige Build erzeugt folgende Familien:

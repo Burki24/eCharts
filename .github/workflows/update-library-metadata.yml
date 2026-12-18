@@ -43,7 +43,11 @@ jobs:
 
       - name: Install pinned ECharts test dependency
         working-directory: .tools/echarts-runtime
-        run: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Audit ECharts runtime and build dependencies
+        working-directory: .tools/echarts-runtime
+        run: npm run audit:dependencies
 
       - name: Run shared module tests
         uses: Burki24/Symcon_ModuleCI/php-tests@v1.0.0

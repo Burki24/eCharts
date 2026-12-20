@@ -605,7 +605,7 @@ if (is_file($styleWorkflowPath)) {
         '  style:',
         'name: style',
         'uses: actions/checkout@v6',
-        'uses: Burki24/Symcon_ModuleCI/style@v1.0.0'
+        'uses: Burki24/Symcon_ModuleCI/style@v1.2.0'
     ] as $requiredWorkflowContent) {
         if (!str_contains($styleWorkflow, $requiredWorkflowContent)) {
             $errors[] = 'Style workflow is missing required content: ' . $requiredWorkflowContent;

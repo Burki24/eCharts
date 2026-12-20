@@ -2194,7 +2194,7 @@ Der GitHub-Workflow `.github/workflows/tests.yml` verwendet zusätzlich
 PHP 8.5 alle PHP-Dateien auf Syntax, validiert die JSON-Dateien und startet
 anschließend denselben lokalen Testeinstieg. Der Workflow
 `.github/workflows/style.yml` verwendet
-`Burki24/Symcon_ModuleCI/style@v1.0.0` für die offiziellen Symcon-Prüfungen mit
+`Burki24/Symcon_ModuleCI/style@v1.2.0` für die offiziellen Symcon-Prüfungen mit
 StylePHP und PHP CS Fixer.
 
 ## Enthaltene Prüfungen

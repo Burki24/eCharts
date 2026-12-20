@@ -1,4 +1,5 @@
 // Local browser fixture only; no Symcon connection or installation data.
+import { browserScripts } from './browser_assets.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,7 +55,7 @@ function page(query) {
         VIEWPORT_CONTENT: 'width=device-width, initial-scale=1', DOCUMENT_TITLE: 'Category Bar browser fixture',
         VISUALIZATION_THEME: ':root{--symc-background:#303236;--symc-text:#f4f5f7;--symc-text-muted:#969aa2;--symc-border:#777b83;--symc-surface:#25272b}',
         MODULE_STYLE: read('EChartsBarCategory/visualization/style.css'), IPSVIEW_STYLE: '',
-        ECHARTS_SCRIPT: read('libs/echarts/6.1.0/echarts.bar-category.min.js'), ECHARTS_THEME_SCRIPT: '',
+        ...browserScripts(read, 'bar-category'), ECHARTS_THEME_SCRIPT: '',
         ECHARTS_DESIGN_SCRIPT: read('libs/echarts-design.js') + '\n' + read('libs/echarts-category-navigation.js'), ECHARTS_PATTERN_SCRIPT: read('libs/echarts-pattern.js'),
         BOOTSTRAP_JSON: JSON.stringify(bootstrap), MODULE_SCRIPT: read('EChartsBarCategory/visualization/app.min.js'),
         IPSVIEW_TRANSPORT_SCRIPT: ''};

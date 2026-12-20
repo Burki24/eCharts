@@ -1,4 +1,5 @@
 // Local browser fixture only; no connection to Symcon and no real variable data.
+import { browserScripts } from './browser_assets.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,7 +77,7 @@ function page(mode, metric, period) {
         adaptToBackground: false, calendarStatePath: '/hook/eCharts/state/5000/' + 'a'.repeat(32) + '/metric/' + metric + '/period/' + period + '/mode/' + mode }, translations };
     const replacements = { HTML_LANGUAGE: 'de', HTML_CLASSES: '', ROOT_FONT_SIZE: '16px', VIEWPORT_CONTENT: 'width=device-width, initial-scale=1',
         DOCUMENT_TITLE: 'Calendar browser fixture', VISUALIZATION_THEME: variables, MODULE_STYLE: read('EChartsCalendar/visualization/style.css'),
-        IPSVIEW_STYLE: '', ECHARTS_SCRIPT: read('libs/echarts/6.1.0/echarts.calendar.min.js'), ECHARTS_THEME_SCRIPT: '',
+        IPSVIEW_STYLE: '', ...browserScripts(read, 'calendar'), ECHARTS_THEME_SCRIPT: '',
         ECHARTS_DESIGN_SCRIPT: read('libs/echarts-design.js'), BOOTSTRAP_JSON: JSON.stringify(bootstrap),
         MODULE_SCRIPT: read('EChartsCalendar/visualization/app.js'), IPSVIEW_TRANSPORT_SCRIPT: '' };
     let html = read('EChartsCalendar/visualization/index.html').replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => replacements[key] ?? '');

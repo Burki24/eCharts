@@ -1,4 +1,5 @@
 // Synthetic local fixture only. No Symcon connection or private installation data.
+import { browserScripts } from './browser_assets.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +31,7 @@ function page(query) {
         VIEWPORT_CONTENT: 'width=device-width, initial-scale=1', DOCUMENT_TITLE: 'Gauge Multi synthetic fixture',
         VISUALIZATION_THEME: ':root{--symc-background:#303236;--symc-text:#f4f5f7;--symc-muted:#aeb1b8;--symc-border:#777b83;--symc-surface:#44474d}',
         MODULE_STYLE: read('EChartsGaugeMulti/visualization/style.css') + '\n' + read('libs/echarts-source-controls.css'),
-        IPSVIEW_STYLE: '', ECHARTS_SCRIPT: read('libs/echarts/6.1.0/echarts.gauge.min.js'), ECHARTS_THEME_SCRIPT: '',
+        IPSVIEW_STYLE: '', ...browserScripts(read, 'gauge'), ECHARTS_THEME_SCRIPT: '',
         ECHARTS_DESIGN_SCRIPT: ['echarts-design.js', 'echarts-series-selection.js', 'echarts-category-navigation.js',
             'echarts-source-controls.js'].map(file => read('libs/' + file)).join('\n'),
         BOOTSTRAP_JSON: JSON.stringify(bootstrap), MODULE_SCRIPT: read('EChartsGaugeMulti/visualization/app.js'),

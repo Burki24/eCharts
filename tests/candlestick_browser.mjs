@@ -1,4 +1,5 @@
 // Local browser fixture only; no connection to Symcon and no real variable data.
+import { browserScripts } from './browser_assets.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -72,9 +73,9 @@ function page(mode, extended = false, light = false, interval = 'hour', panels =
     }
     const replacements = { HTML_LANGUAGE: 'de', HTML_CLASSES: '', ROOT_FONT_SIZE: '16px', VIEWPORT_CONTENT: 'width=device-width, initial-scale=1',
         DOCUMENT_TITLE: 'Candlestick browser fixture', VISUALIZATION_THEME: light ? ':root{--symc-background:#ffffff;--symc-text:#222222;--symc-text-muted:#666666;--symc-border:#cccccc;--symc-surface:#eeeeee}' : variables, MODULE_STYLE: read('EChartsCandlestick/visualization/style.css'),
-        IPSVIEW_STYLE: '', ECHARTS_SCRIPT: read('libs/echarts/6.1.0/echarts.candlestick.min.js'), ECHARTS_THEME_SCRIPT: '',
+        IPSVIEW_STYLE: '', ...browserScripts(read, 'candlestick'), ECHARTS_THEME_SCRIPT: '',
         ECHARTS_DESIGN_SCRIPT: read('libs/echarts-design.js')+'\n'+read('libs/echarts-startup.js'), ECHARTS_ZOOM_SCRIPT: read('libs/echarts-zoom.js'),
-        INTERACTION_SCRIPT: '<script>'+read('libs/helper/visualization/interaction.js')+'</script>', BOOTSTRAP_JSON: JSON.stringify(bootstrap),
+        BOOTSTRAP_JSON: JSON.stringify(bootstrap),
         MODULE_SCRIPT: read('EChartsCandlestick/visualization/app.js'), IPSVIEW_TRANSPORT_SCRIPT: '' };
     let html = read('EChartsCandlestick/visualization/index.html').replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => replacements[key] ?? '');
     html = html.replace('</body>', `<output id="zoom-proof" style="position:fixed;bottom:0;left:5px;font:9px monospace;color:#ddd;pointer-events:none"></output>

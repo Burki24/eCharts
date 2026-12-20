@@ -1,4 +1,5 @@
 // Synthetic local Canvas fixture. No Symcon connection or installation data.
+import { browserScripts } from './browser_assets.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,7 +48,7 @@ function page(query) {
             + ';--symc-text-muted:' + palette.muted + ';--symc-muted:' + palette.muted + ';--symc-border:'
             + palette.border + ';--symc-surface:' + (light ? '#eeeeee' : '#44474d') + '}',
         MODULE_STYLE: read('EChartsFunnel/visualization/style.css') + '\n' + read('libs/echarts-source-controls.css'),
-        IPSVIEW_STYLE: '', ECHARTS_SCRIPT: read('libs/echarts/6.1.0/echarts.funnel.min.js'), ECHARTS_THEME_SCRIPT: '',
+        IPSVIEW_STYLE: '', ...browserScripts(read, 'funnel'), ECHARTS_THEME_SCRIPT: '',
         ECHARTS_DESIGN_SCRIPT: ['echarts-design.js', 'echarts-series-selection.js', 'echarts-category-navigation.js',
             'echarts-source-controls.js'].map(file => read('libs/' + file)).join('\n'),
         BOOTSTRAP_JSON: JSON.stringify(bootstrap), MODULE_SCRIPT: read('EChartsFunnel/visualization/app.js'),

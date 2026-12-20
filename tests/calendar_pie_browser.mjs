@@ -1,4 +1,5 @@
 // Local synthetic fixture. No live Symcon installation, personal variables or archive data.
+import { browserScripts } from './browser_assets.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -77,7 +78,7 @@ function page(url) {
         : ':root{--symc-background:#303236;--symc-text:#f4f5f7;--symc-text-muted:#969aa2;--symc-border:#555860;--symc-surface:#25272b}';
     const values = {HTML_LANGUAGE: 'de', HTML_CLASSES: '', ROOT_FONT_SIZE: '16px', VIEWPORT_CONTENT: 'width=device-width, initial-scale=1',
         DOCUMENT_TITLE: 'CalendarPie · lokale Browserprüfung', VISUALIZATION_THEME: variables, MODULE_STYLE: read('EChartsCalendarPie/visualization/style.css'),
-        IPSVIEW_STYLE: '', ECHARTS_SCRIPT: read('libs/echarts/6.1.0/echarts.calendar-pie.min.js'), ECHARTS_THEME_SCRIPT: '',
+        IPSVIEW_STYLE: '', ...browserScripts(read, 'calendar-pie'), ECHARTS_THEME_SCRIPT: '',
         ECHARTS_DESIGN_SCRIPT: read('libs/echarts-design.js'), BOOTSTRAP_JSON: JSON.stringify(bootstrap),
         MODULE_SCRIPT: read('EChartsCalendarPie/visualization/app.js'), IPSVIEW_TRANSPORT_SCRIPT: ''};
     let html = read('EChartsCalendarPie/visualization/index.html').replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => values[key] ?? '');

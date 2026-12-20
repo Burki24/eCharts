@@ -76,6 +76,7 @@ $tests = [
 ];
 
 $commands = [
+    ['Verify renderer and interaction scripts in synthetic browser pages', 'node tests/browser_fixture_assets.mjs'],
     ['Test two gateway starts with a large legacy import journal', 'php tests/gateway_gauges.php --gateway-journal-start'],
     ['Test copying unsaved Tile designs in the generated forms', 'php tests/gateway_gauges.php --design-copy-form'],
     ['Test Tree JSON sources, public API and native form callbacks', 'php tests/gateway_gauges.php --tree-json'],

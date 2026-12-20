@@ -1,4 +1,5 @@
 // Local synthetic hierarchy fixture; no connection to Symcon or installation data.
+import { browserScripts } from './browser_assets.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,7 +38,7 @@ function page(mode, family, normalized, font) {
         VIEWPORT_CONTENT: 'width=device-width, initial-scale=1', DOCUMENT_TITLE: 'Hierarchy browser fixture',
         VISUALIZATION_THEME: ':root{--symc-background:#303236;--symc-text:#f4f5f7;--symc-text-muted:#969aa2;--symc-surface:#25272b}',
         MODULE_STYLE: read(module + '/visualization/style.css'), IPSVIEW_STYLE: '',
-        ECHARTS_SCRIPT: read('libs/echarts/6.1.0/echarts.' + family + '.min.js'), ECHARTS_THEME_SCRIPT: '',
+        ...browserScripts(read, family), ECHARTS_THEME_SCRIPT: '',
         ECHARTS_DESIGN_SCRIPT: read('libs/echarts-design.js') + '\n' + read('libs/echarts-hierarchy-values.js'), BOOTSTRAP_JSON: JSON.stringify(bootstrap),
         MODULE_SCRIPT: read(module + '/visualization/app.js'), IPSVIEW_TRANSPORT_SCRIPT: '' };
     let html = read(module + '/visualization/index.html').replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => replacements[key] ?? '');

@@ -1,4 +1,5 @@
 // Local Canvas fixture with synthetic data only; never connects to Symcon.
+import { browserScripts } from './browser_assets.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,7 +39,7 @@ function page(mode, count, fontSize, fixed, metrics) {
     const replacements = { HTML_LANGUAGE: 'de', HTML_CLASSES: '', ROOT_FONT_SIZE: '16px',
         VIEWPORT_CONTENT: 'width=device-width, initial-scale=1', DOCUMENT_TITLE: 'Parallel synthetic fixture',
         VISUALIZATION_THEME: variables, MODULE_STYLE: read('EChartsParallel/visualization/style.css'), IPSVIEW_STYLE: '',
-        ECHARTS_SCRIPT: read('libs/echarts/6.1.0/echarts.parallel.min.js'), ECHARTS_THEME_SCRIPT: '',
+        ...browserScripts(read, 'parallel'), ECHARTS_THEME_SCRIPT: '',
         ECHARTS_DESIGN_SCRIPT: read('libs/echarts-design.js') + '\n' + read('libs/echarts-category-navigation.js'),
         BOOTSTRAP_JSON: JSON.stringify(bootstrap), MODULE_SCRIPT: read('EChartsParallel/visualization/app.js'), IPSVIEW_TRANSPORT_SCRIPT: '' };
     let html = read('EChartsParallel/visualization/index.html').replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => replacements[key] || '');

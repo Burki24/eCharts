@@ -1,4 +1,5 @@
 // Local synthetic HTTP/WebSocket fixture. No Symcon access or installation data.
+import { browserScripts } from './browser_assets.mjs';
 import http from 'node:http';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
@@ -42,8 +43,10 @@ function page(url) {
         DOCUMENT_TITLE: 'Synthetischer IPSView-Transporttest',
         VISUALIZATION_THEME: ':root{--symc-background:#303236;--symc-text:#f4f5f7;--symc-text-muted:#969aa2;--symc-border:#777b83}',
         MODULE_STYLE: read('EChartsTimeSeries/visualization/style.css') + '\n.echarts-timeseries-root{height:calc(100% - 32px)}',
-        IPSVIEW_STYLE: '', ECHARTS_SCRIPT: read('libs/echarts/6.1.0/echarts.cartesian.min.js'), ECHARTS_THEME_SCRIPT: '',
-        ECHARTS_DESIGN_SCRIPT: read('libs/echarts-design.js'), ECHARTS_ZOOM_SCRIPT: read('libs/echarts-zoom.js'),
+        IPSVIEW_STYLE: '', ...browserScripts(read, 'cartesian'), ECHARTS_THEME_SCRIPT: '',
+        ECHARTS_DESIGN_SCRIPT: read('libs/echarts-design.js') + '\n' + read('libs/echarts-startup.js')
+            + '\n' + read('libs/echarts-series-selection.js') + '\n' + read('libs/echarts-archive-stack.js'),
+        ECHARTS_ZOOM_SCRIPT: read('libs/echarts-zoom.js'),
         ECHARTS_PATTERN_SCRIPT: read('libs/echarts-pattern.js'), BOOTSTRAP_JSON: JSON.stringify(bootstrap),
         MODULE_SCRIPT: read('EChartsTimeSeries/visualization/app.js'), IPSVIEW_TRANSPORT_SCRIPT: read('libs/echarts/ipsview-transport.js')};
     let html = read('EChartsTimeSeries/visualization/index.html').replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => replacements[key] ?? '');

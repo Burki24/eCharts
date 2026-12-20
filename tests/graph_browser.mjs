@@ -1,4 +1,5 @@
 // Local, synthetic Graph stress fixture. No Symcon connection or installation data.
+import { browserScripts } from './browser_assets.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -72,7 +73,7 @@ function page(mode, layout, zigbee, directed = false, count = 300, weighted = fa
         VIEWPORT_CONTENT: 'width=device-width, initial-scale=1', DOCUMENT_TITLE: 'Graph browser fixture',
         VISUALIZATION_THEME: ':root{--symc-background:#303236;--symc-text:#f4f5f7;--symc-text-muted:#969aa2}',
         MODULE_STYLE: read(module + '/visualization/style.css'), IPSVIEW_STYLE: '',
-        ECHARTS_SCRIPT: read('libs/echarts/6.1.0/echarts.graph.min.js'), ECHARTS_THEME_SCRIPT: '',
+        ...browserScripts(read, 'graph'), ECHARTS_THEME_SCRIPT: '',
         ECHARTS_DESIGN_SCRIPT: read('libs/echarts-design.js') + '\n' + read('libs/echarts-startup.js')
             + '\n' + read('libs/echarts-graph.js'),
         BOOTSTRAP_JSON: JSON.stringify(bootstrap), MODULE_SCRIPT: read(module + '/visualization/app.js'),

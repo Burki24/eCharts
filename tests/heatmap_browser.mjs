@@ -1,4 +1,5 @@
 // Local Canvas fixture with synthetic data only; never connects to Symcon.
+import { browserScripts } from './browser_assets.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,7 +55,7 @@ function page(mode, metric, range, panels) {
     const replacements = { HTML_LANGUAGE: 'de', HTML_CLASSES: '', ROOT_FONT_SIZE: '16px',
         VIEWPORT_CONTENT: 'width=device-width, initial-scale=1', DOCUMENT_TITLE: 'Heatmap synthetic fixture',
         VISUALIZATION_THEME: variables, MODULE_STYLE: read('EChartsHeatmap/visualization/style.css'), IPSVIEW_STYLE: '',
-        ECHARTS_SCRIPT: read('libs/echarts/6.1.0/echarts.heatmap.min.js'), ECHARTS_THEME_SCRIPT: '',
+        ...browserScripts(read, 'heatmap'), ECHARTS_THEME_SCRIPT: '',
         ECHARTS_DESIGN_SCRIPT: read('libs/echarts-design.js'), BOOTSTRAP_JSON: JSON.stringify(bootstrap),
         MODULE_SCRIPT: read('EChartsHeatmap/visualization/app.js'), IPSVIEW_TRANSPORT_SCRIPT: '' };
     let html = read('EChartsHeatmap/visualization/index.html').replace(/\{\{([A-Z_]+)\}\}/g,

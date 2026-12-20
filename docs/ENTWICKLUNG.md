@@ -1,5 +1,24 @@
 # Entwicklung von eCharts
 
+## Lokale Browser-Testseiten
+
+Die synthetischen Testseiten setzen mit `browserScripts` aus
+[`tests/browser_assets.mjs`](../tests/browser_assets.mjs) den lokalen Renderer
+und den ausgelieferten Interaktions-Helper als vollständige Script-Elemente ein.
+Für weitere Seiten mit dieser Einbindung die Fälle in
+[`tests/browser_fixture_assets.mjs`](../tests/browser_fixture_assets.mjs) ergänzen.
+`node tests/browser_fixture_assets.mjs` prüft das erzeugte HTML ohne offene Ports
+und läuft auch über `php tests/run.php`.
+
+Zur Laufzeitprüfung je Seite nur einen Testserver starten, da sich einige Ports
+überschneiden. Beispielsweise liefert `node tests/scatter_browser.mjs` unter
+`http://127.0.0.1:8804/` Kachel und IPSView mit synthetischen Daten.
+In beiden Frames Runtime, Chart-Instanz, Canvas, Datenreihen und Fehlerstatus
+prüfen. Mausrad und Scrollgrenzen am sichtbaren Diagramm testen. Bei
+`ipsview_transport_browser.mjs` zusätzlich den Live-Punktestand im eingebetteten
+Dokument prüfen. Keine automatischen Bildaufnahmen. Die simulierten Seiten
+decken die Einbettung in den nativen Hosts nur teilweise ab.
+
 ## JSON-Datenquelle für EChartsTree
 
 [ADR 0113](adr/0113-tree-json-data-source.md) und der kanonische

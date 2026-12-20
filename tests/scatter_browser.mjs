@@ -1,4 +1,5 @@
 // Local Canvas fixture with synthetic values only; never accesses Symcon.
+import { browserScripts } from './browser_assets.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +31,7 @@ function page(mode, count, font) {
         VIEWPORT_CONTENT: 'width=device-width, initial-scale=1', DOCUMENT_TITLE: 'Scatter synthetic fixture',
         VISUALIZATION_THEME: ':root{--symc-background:#303236;--symc-text:#f4f5f7;--symc-text-muted:#b9bdc5;--symc-border:#555860;--symc-accent:#55cbb5}body{font-family:Arial,sans-serif}',
         MODULE_STYLE: read('EChartsScatter/visualization/style.css'), IPSVIEW_STYLE: '',
-        ECHARTS_SCRIPT: read('libs/echarts/6.1.0/echarts.scatter.min.js'), ECHARTS_THEME_SCRIPT: '',
+        ...browserScripts(read, 'scatter'), ECHARTS_THEME_SCRIPT: '',
         ECHARTS_DESIGN_SCRIPT: read('libs/echarts-design.js') + '\n' + read('libs/echarts-series-selection.js'),
         ECHARTS_ZOOM_SCRIPT: read('libs/echarts-zoom.js'), BOOTSTRAP_JSON: JSON.stringify(bootstrap),
         MODULE_SCRIPT: read('EChartsScatter/visualization/app.js'), IPSVIEW_TRANSPORT_SCRIPT: '' };

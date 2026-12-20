@@ -7,6 +7,10 @@ Prinzipien und die für die konkrete Aufgabe relevanten Standards gelten auch
 für eCharts. Projektspezifische Ziele und der vorhandene Stand stehen in
 `README.md`, `docs/ENTWICKLUNG.md` und den README-Dateien der Module.
 
+Befolge für jeden Commit die zentrale Übergabe in GitHub Desktop gemäß
+`../SymconDevelopment/standards/GIT_WORKFLOW.md#commit-entwurf-in-github-desktop`.
+Nach erfolgreicher Prüfung von `Summary` und `Description` genügt eine kurze Bestätigung.
+
 ## Produktumfang und Abgrenzung
 
 - eCharts ist die eigenständige Neuentwicklung für Diagramme auf Basis
@@ -536,5 +540,3 @@ für eCharts. Projektspezifische Ziele und der vorhandene Stand stehen in
   die betroffenen Verweise, Bilddateien, Dokumentstruktur, UTF-8/LF und
   `git diff --check` gezielt geprüft. Änderungen an Code, Verträgen oder
   Laufzeitkonfigurationen fallen nicht unter diese Ausnahme.
-- Bei commitbereiten Änderungen werden Commit-Betreff und Commit-Erläuterung
-  immer auf Englisch und in zwei getrennten kopierbaren Textblöcken geliefert.

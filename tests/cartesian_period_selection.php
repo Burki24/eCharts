@@ -117,8 +117,10 @@ function verifyCartesianPeriodSelection(IPSModuleStrict $module, int $now, array
     foreach (['unknown--hour', 'today--raw', 'today--realtime', 'today--', 'today--day--hour', 'configured'] as $bad) {
         assertGatewayGauge($state('tile', $bad) === [], 'Unsupported aggregation key accepted: ' . $bad);
     }
-    assertGatewayGauge($state('ipsview', 'today--hour') === [] && count($requests) === $queries,
-        'Disabled and invalid overrides must not read the archive.');
+    assertGatewayGauge(
+        $state('ipsview', 'today--hour') === [] && count($requests) === $queries,
+        'Disabled and invalid overrides must not read the archive.'
+    );
     $module->SetTestProperty('EnablePeriodSelection', false);
     assertGatewayGauge(
         $state('tile', 'today--hour') === [] && $state('tile', 'today') === []
@@ -133,13 +135,17 @@ function verifyCartesianPeriodSelection(IPSModuleStrict $module, int $now, array
         'An independently enabled IPSView picker must support its own window and manual override.'
     );
     if ($module instanceof EChartsTimeSeries) {
-        assertGatewayGauge($module->GetTestTimerInterval('ArchiveRefresh') > 0,
-            'Mapped raw defaults must schedule completed aggregate updates.');
+        assertGatewayGauge(
+            $module->GetTestTimerInterval('ArchiveRefresh') > 0,
+            'Mapped raw defaults must schedule completed aggregate updates.'
+        );
         $before = $module->GetTestVisualizationUpdates();
         $id = json_decode($current['Sources'], true, 512, JSON_THROW_ON_ERROR)[0]['VariableID'];
         $module->MessageSink($now, $id, VM_UPDATE, []);
-        assertGatewayGauge($before === $module->GetTestVisualizationUpdates(),
-            'Mapped aggregate views must not receive raw points.');
+        assertGatewayGauge(
+            $before === $module->GetTestVisualizationUpdates(),
+            'Mapped aggregate views must not receive raw points.'
+        );
     }
     $module->SetTestProperty('AggregationYesterday', 'invalid');
     assertGatewayGauge(($state('tile', '')['status'] ?? '') === 'error', 'Invalid mappings must be rejected.');

@@ -3,7 +3,10 @@
 
     const control = document.getElementById('echarts-period-picker');
     if (!control || typeof window.handleMessage !== 'function') { return; }
-    const select = control.querySelector('select');
+    const aggregation = control.querySelector('#echarts-aggregation-picker');
+    const first = control.querySelector('select');
+    const select = first === aggregation ? null : first;
+    const defaults = aggregation ? JSON.parse(aggregation.dataset.defaults) : {};
     const status = control.querySelector('[role=status]');
     const german = document.documentElement.lang.startsWith('de');
     const deliver = window.handleMessage;
@@ -12,6 +15,16 @@
     let pending = null;
     let timer = null;
     let stopped = false;
+
+    function syncControls(key) {
+        const [range, mode = ''] = key.split('--');
+        const period = range === 'configured' ? '' : range;
+        if (select) { select.value = period; }
+        if (aggregation) {
+            aggregation.value = mode;
+            aggregation.options[0].textContent = aggregation.dataset.prefix + ' (' + defaults[period] + ')';
+        }
+    }
 
     function withPeriod(address) {
         const url = new URL(address, window.SymconHTTPOrigin.resolve(window));
@@ -50,8 +63,8 @@
             if (!state || typeof state.status !== 'string' || (state.viewPeriod || '') !== key) {
                 throw new Error('Unexpected period response');
             }
-            if (key && state.status !== 'ready') {
-                select.value = active;
+            if ((key || aggregation) && state.status !== 'ready') {
+                syncControls(active);
                 const message = typeof state.error === 'string' ? state.error : '';
                 const translations = (window.SYMC_VISUALIZATION || {}).translations || {};
                 status.textContent = translations[message] || message
@@ -59,13 +72,13 @@
                 return;
             }
             active = key;
-            select.value = key;
+            syncControls(key);
             status.textContent = '';
             deliver(state);
         } catch (error) {
             if (pending !== request || stopped) { return; }
-            select.value = active;
-            status.textContent = german ? 'Zeitraum konnte nicht geladen werden.' : 'Could not load the period.';
+            syncControls(active);
+            status.textContent = german ? 'Auswahl konnte nicht geladen werden.' : 'Could not load selection.';
         } finally {
             if (pending === request) {
                 pending = null;
@@ -73,7 +86,18 @@
             }
         }
     }
-    select.addEventListener('change', function () { load(select.value); });
+    if (select) {
+        select.addEventListener('change', function () {
+            syncControls(select.value);
+            load(select.value);
+        });
+    }
+    if (aggregation) {
+        aggregation.addEventListener('change', function () {
+            const period = select ? select.value : '';
+            load(aggregation.value ? (period || 'configured') + '--' + aggregation.value : period);
+        });
+    }
     window.handleMessage = function (message) {
         if (!active) { deliver(message); return; }
         // Canonical pushes (including raw append events) always belong to the configured window.
@@ -87,7 +111,7 @@
     window.addEventListener('pagehide', function () {
         stopped = true;
         clearTimer();
-        if (pending) { pending.abort(); }
+        if (pending) { pending.abort(); pending = null; syncControls(active); status.textContent = ''; }
     });
     window.addEventListener('pageshow', function () {
         if (stopped) { stopped = false; schedule(0); }

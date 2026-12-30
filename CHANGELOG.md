@@ -12,6 +12,10 @@
 
 ## Neu
 
+- In EChartsBarHistory und EChartsTimeSeries lässt sich die Verdichtung je
+  Zeitraum festlegen, etwa Tageswerte im Monat und Stundenwerte für gestern.
+  Eine optionale Auswahl in Kachel und IPSView ändert die Verdichtung nur
+  für die geöffnete Ansicht und den gewählten Zeitraum.
 - Unter **Spenden / Schenkung** öffnet das PayPal-Logo in jeder Instanzkonfiguration die PayPal.Me-Seite des Autors.
 - EChartsBarCategory, EChartsBarHistory und EChartsTimeSeries bieten
   diagonale Schraffur, Punkte und senkrechte Streifen als SVG-Muster.

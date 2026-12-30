@@ -44,6 +44,7 @@ require_once __DIR__ . '/../libs/EChartsAsset.php';
 require_once __DIR__ . '/../libs/EChartsAnimationDesign.php';
 require_once __DIR__ . '/../libs/EChartsArchiveQuery.php';
 require_once __DIR__ . '/../libs/EChartsCartesianPeriodSelection.php';
+require_once __DIR__ . '/../libs/EChartsPeriodAggregation.php';
 require_once __DIR__ . '/../libs/EChartsArchiveStack.php';
 require_once __DIR__ . '/../libs/EChartsDataProtocol.php';
 require_once __DIR__ . '/../libs/EChartsDesignerSections.php';
@@ -73,6 +74,7 @@ class EChartsTimeSeries extends IPSModuleStrict
     use EChartsIPSViewDesignForm;
     use EChartsIPSViewTransport;
     use \eCharts\EChartsCartesianPeriodSelection;
+    use \eCharts\EChartsPeriodAggregation;
     use EChartsTransientRefresh;
     use ResponsiveVisualizationHelper;
     use VisualizationAssetHelper;
@@ -109,6 +111,7 @@ class EChartsTimeSeries extends IPSModuleStrict
     private const DESIGN_FORM_FIELDS = [
         'Title', 'Sources', 'Annotations', 'Range', 'CustomRangeValue', 'CustomRangeUnit',
         'DataMode', 'EnablePeriodSelection', 'IPSViewEnablePeriodSelection',
+        'EnableAggregationPicker', 'IPSViewEnableAggregationPicker',
         'TimeAxisLabelFormat', 'EChartsTheme', 'LegendPosition', 'EnableZoom', 'ZoomSliderSize',
         'AnimationEnabled', 'AnimationDuration', 'AnimationDurationUpdate',
         'AnimationEasing', 'AnimationEasingUpdate', 'AnimationDelay', 'AnimationDelayUpdate',
@@ -136,6 +139,7 @@ class EChartsTimeSeries extends IPSModuleStrict
         'LegendPosition'          => 'string',
         'EnableZoom'              => 'boolean',
         'EnablePeriodSelection'   => 'boolean',
+        'EnableAggregationPicker' => 'boolean',
         'ZoomSliderSize'          => 'integer',
         'AnimationEnabled'        => 'boolean',
         'AnimationDuration'       => 'integer',
@@ -197,6 +201,8 @@ class EChartsTimeSeries extends IPSModuleStrict
             $this->RegisterPropertyString('LegendPosition', 'top');
             $this->RegisterPropertyBoolean('EnableZoom', true);
             $this->RegisterPropertyBoolean('EnablePeriodSelection', false);
+            $this->RegisterPropertyBoolean('EnableAggregationPicker', false);
+            $this->RegisterPeriodAggregation();
             $this->RegisterPropertyInteger('ZoomSliderSize', 0);
             $this->RegisterAnimationProperties('', false, 350, 500);
             $this->RegisterPropertyInteger('LineWidthPercent', 100);
@@ -244,7 +250,8 @@ class EChartsTimeSeries extends IPSModuleStrict
                     'TitleFontSizePercent', 'LegendFontSizePercent', 'AxisFontSizePercent', 'ValueFontSizePercent'                          => 100,
                     'TitleColor', 'LegendColor', 'AxisColor', 'GridColor', 'VerticalGridColor', 'ValueColor'                                => -1,
                     'AreaOpacityPercent'                                                                                                    => 22,
-                    'EnablePeriodSelection', 'SmoothLines', 'ShowSymbols', 'AnimationEnabled', 'ShowVerticalGrid'                           => false,
+                    'EnableAggregationPicker', 'EnablePeriodSelection',
+                    'SmoothLines', 'ShowSymbols', 'AnimationEnabled', 'ShowVerticalGrid'                                                    => false,
                     'AnimationDuration'                                                                                                     => 350,
                     'AnimationDurationUpdate'                                                                                               => 500,
                     'AnimationEasing', 'AnimationEasingUpdate'                                                                              => 'cubicInOut',
@@ -356,6 +363,7 @@ class EChartsTimeSeries extends IPSModuleStrict
                     $form['elements'],
                     $this->IPSViewTimeSettingsFormItems()
                 );
+                EChartsLabelDesign::InsertAfterRowContaining($form['elements'], 'PointBudget', [$this->PeriodAggregationPanel()]);
                 $form['elements'][] = $this->BuildIPSViewDesigner($form['elements']);
                 $form['elements'] = $this->AttachTimeSeriesPreviewActions($form['elements']);
                 $form['elements'] = $this->WithAnimationFormCallbacks($form['elements'], 'ECTS');
@@ -374,7 +382,7 @@ class EChartsTimeSeries extends IPSModuleStrict
                     timeAxisLabelFormat: $this->ReadPropertyString('TimeAxisLabelFormat'),
                     sourceCountCaption: $this->Translate('Preview shows %d of %d sources'),
                     patternNoticeCaption: $this->Translate('Large SVG patterns are simplified in the preview.'),
-                    periodLabel: $this->CartesianPeriodPreviewLabel([], false)
+                    periodLabel: $this->ArchivePreviewLabel([], false)
                 )
             );
             $form = SVGPreviewHelper::withImage(
@@ -393,7 +401,7 @@ class EChartsTimeSeries extends IPSModuleStrict
                     $this->EffectiveTimeAxisLabelFormat(true),
                     $this->Translate('Preview shows %d of %d sources'),
                     $this->Translate('Large SVG patterns are simplified in the preview.'),
-                    periodLabel: $this->CartesianPeriodPreviewLabel([], true)
+                    periodLabel: $this->ArchivePreviewLabel([], true)
                 )
             );
 
@@ -469,7 +477,7 @@ class EChartsTimeSeries extends IPSModuleStrict
                         ?? $this->ReadPropertyString('TimeAxisLabelFormat')),
                     sourceCountCaption: $this->Translate('Preview shows %d of %d sources'),
                     patternNoticeCaption: $this->Translate('Large SVG patterns are simplified in the preview.'),
-                    periodLabel: $this->CartesianPeriodPreviewLabel($values, false)
+                    periodLabel: $this->ArchivePreviewLabel($values, false)
                 )
             ));
 
@@ -500,7 +508,7 @@ class EChartsTimeSeries extends IPSModuleStrict
                             ?? $this->ReadPropertyString('IPSViewTimeAxisLabelFormat')),
                     $this->Translate('Preview shows %d of %d sources'),
                     $this->Translate('Large SVG patterns are simplified in the preview.'),
-                    periodLabel: $this->CartesianPeriodPreviewLabel($values, true)
+                    periodLabel: $this->ArchivePreviewLabel($values, true)
                 )
             ));
         } catch (\Throwable $debugFlowException) {
@@ -714,8 +722,8 @@ class EChartsTimeSeries extends IPSModuleStrict
             return $debugFlowResult = $this->HandleEChartsIPSViewRequest(
                 $JSONString,
                 self::DATA_ID_FROM_PARENT,
-                fn (array $payload): array => $this->CartesianTransportState($payload),
-                $this->CartesianPeriodChoices(false) !== [],
+                fn (array $payload): array => $this->AggregationTransportState($payload),
+                $this->CartesianPeriodChoices(false) !== [] || $this->AggregationSelectionEnabled(false),
                 true
             );
         } catch (\Throwable $debugFlowException) {
@@ -747,7 +755,10 @@ class EChartsTimeSeries extends IPSModuleStrict
             if ($Message !== VM_UPDATE || !in_array($SenderID, $this->ConfiguredVariableIDs(), true)) {
                 return;
             }
-            if (!in_array($this->ReadPropertyString('DataMode'), ['raw', 'realtime'], true)) {
+            $tileLive = in_array($this->PeriodDataMode($this->EffectiveRange(false)), ['raw', 'realtime'], true);
+            $ipsLive = $this->IsIPSViewHTMLPageEnabled()
+                && in_array($this->PeriodDataMode($this->EffectiveRange(true)), ['raw', 'realtime'], true);
+            if (!$tileLive && !$ipsLive) {
                 return;
             }
 
@@ -766,12 +777,16 @@ class EChartsTimeSeries extends IPSModuleStrict
                 'timestamp'   => $timestamp,
                 'value'       => (float) $value
             ];
-            $this->DebugFlowEvent(__FUNCTION__, __LINE__, 'SENDEN', 'Diagrammzustand an die native Kachel übergeben; Darstellung im Browser ist noch nicht bestätigt.');
-            $this->UpdateVisualizationValue(json_encode(
-                $appendMessage,
-                JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION
-            ));
-            $this->PushEChartsIPSViewMessage($appendMessage);
+            if ($tileLive) {
+                $this->DebugFlowEvent(__FUNCTION__, __LINE__, 'SENDEN', 'Diagrammzustand an die native Kachel übergeben; Darstellung im Browser ist noch nicht bestätigt.');
+                $this->UpdateVisualizationValue(json_encode(
+                    $appendMessage,
+                    JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION
+                ));
+            }
+            if ($ipsLive) {
+                $this->PushEChartsIPSViewMessage($appendMessage);
+            }
         } catch (\Throwable $debugFlowException) {
             $debugFlowFailed = true;
             $this->DebugFlowException(__FUNCTION__, __LINE__, $debugFlowException);
@@ -819,7 +834,7 @@ class EChartsTimeSeries extends IPSModuleStrict
         return time();
     }
 
-    private function GetTimeSeriesDataForOutput(bool $ipsView, string $period = ''): string
+    private function GetTimeSeriesDataForOutput(bool $ipsView, string $period = '', ?string $mode = null): string
     {
         $error = $this->GetConfigurationError();
         if ($error !== null) {
@@ -833,9 +848,10 @@ class EChartsTimeSeries extends IPSModuleStrict
 
         $sources = $this->GetValidatedSources();
         $range = $period !== '' ? $period : $this->EffectiveRange($ipsView);
+        $mode ??= $this->PeriodDataMode($range);
         $labels = EChartsSourceIdentity::LabelsForSources($sources);
         $annotations = $this->GetValidatedAnnotations($sources);
-        $query = $this->ResolveArchiveQuery(count($sources), $ipsView, $range);
+        $query = $this->ResolveArchiveQuery(count($sources), $ipsView, $range, $mode);
         $axisModel = $this->BuildAxisModel($sources);
         $axes = $axisModel['Axes'];
         $axisIndexes = $axisModel['SeriesIndexes'];
@@ -888,7 +904,7 @@ class EChartsTimeSeries extends IPSModuleStrict
                 'endTimestamp'        => $query['EndTimestamp'],
                 'calendarAligned'     => $query['CalendarAligned'],
                 'acceptLiveUpdates'   => $query['AcceptLiveUpdates'],
-                'dataMode'            => $this->ReadPropertyString('DataMode'),
+                'dataMode'            => $mode,
                 'aggregationLevel'    => $query['AggregationLevel'],
                 ...($stackGaps !== [] ? ['stackGapTimestamps' => $stackGaps] : []),
                 'pointBudget'         => $this->ReadPropertyInteger('PointBudget'),
@@ -959,7 +975,7 @@ class EChartsTimeSeries extends IPSModuleStrict
                 '{{IPSVIEW_TRANSPORT_SCRIPT}}' => $ipsView ? $this->EChartsIPSViewTransportJavaScript() : ''
             ]
         ];
-        $html = $this->WithEChartsPeriodSelection($this->RenderChartPage($ipsView, $configuration), $ipsView, $this->CartesianPeriodChoices($ipsView));
+        $html = $this->WithArchiveControls($this->RenderChartPage($ipsView, $configuration), $ipsView);
         if (strlen($html) > 1048576) {
             $this->WriteAttributeString('LastError', self::MODEL_TOO_LARGE_MESSAGE);
             $this->DebugEChartsSetStatus(self::STATUS_CONFIGURATION_INVALID);
@@ -1022,7 +1038,8 @@ class EChartsTimeSeries extends IPSModuleStrict
             ];
         }
 
-        if (!$this->IsValidTimeSettings()
+        if (!$this->ValidPeriodAggregation()
+            || !$this->IsValidTimeSettings()
             || !in_array(
                 $this->ReadPropertyString('DataMode'),
                 ['realtime', 'raw', 'auto', ...array_keys(self::AGGREGATION_LEVELS)],
@@ -1326,13 +1343,14 @@ class EChartsTimeSeries extends IPSModuleStrict
     }
 
     /** @return array{DurationSeconds:int,StartTimestamp:int,EndTimestamp:int,Mode:string,AggregationLevel:int|null,Limit:int,CalendarAligned:bool,AcceptLiveUpdates:bool,Empty:bool} */
-    private function ResolveArchiveQuery(int $sourceCount, bool $ipsView = false, ?string $range = null): array
+    private function ResolveArchiveQuery(int $sourceCount, bool $ipsView = false, ?string $range = null, ?string $mode = null): array
     {
+        $range ??= $this->EffectiveRange($ipsView);
         return EChartsArchiveQuery::Resolve(
-            $range ?? $this->EffectiveRange($ipsView),
+            $range,
             $this->EffectiveCustomRangeValue($ipsView),
             $this->EffectiveCustomRangeUnit($ipsView),
-            $this->ReadPropertyString('DataMode'),
+            $mode ?? $this->PeriodDataMode($range),
             $this->ReadPropertyInteger('PointBudget'),
             $sourceCount,
             $this->CurrentTimestamp(),
@@ -1493,7 +1511,7 @@ class EChartsTimeSeries extends IPSModuleStrict
     }
 
     /** @return array<string,mixed> */
-    private function BuildVisualizationState(bool $ipsView = false, string $period = ''): array
+    private function BuildVisualizationState(bool $ipsView = false, string $period = '', ?string $mode = null): array
     {
         if ($this->HasJSLiveImport()) {
             return $this->BuildJSLiveImportState($ipsView);
@@ -1518,7 +1536,7 @@ class EChartsTimeSeries extends IPSModuleStrict
             ];
         }
         try {
-            $chart = json_decode($this->GetTimeSeriesDataForOutput($ipsView, $period), true, 512, JSON_THROW_ON_ERROR);
+            $chart = json_decode($this->GetTimeSeriesDataForOutput($ipsView, $period, $mode), true, 512, JSON_THROW_ON_ERROR);
             if ($ipsView) {
                 $chart['theme'] = $this->EffectiveIPSViewTheme();
                 $chart['chart']['enableZoom'] = $this->EffectiveIPSViewEnableZoom();
@@ -1633,7 +1651,7 @@ class EChartsTimeSeries extends IPSModuleStrict
             return;
         }
         $nextBoundaries = $calendarBoundaries;
-        if (!in_array($mode, ['raw', 'realtime'], true)) {
+        if ($mode !== 'realtime') {
             $nextBoundaries = [
                 ...$nextBoundaries,
                 ...array_map(

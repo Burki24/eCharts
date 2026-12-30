@@ -161,7 +161,7 @@ trait EChartsIPSViewTransport
                     || !in_array($output, ['tile', 'ipsview'], true)
                     || !is_int($offset) || $offset < 0 || $offset > EChartsDataProtocol::MAX_STATE_WINDOW_OFFSET
                     || !EChartsDataProtocol::IsValidPeriodKey($period)
-                    || ($period !== '' && (!$allowPeriod || !$this->EChartsPeriodSelectionEnabled($output === 'ipsview')))
+                    || ($period !== '' && (!$allowPeriod || !$this->AllowsPeriodKey($period, $output === 'ipsview')))
                     || ($output === 'tile'
                         ? !$allowTile : !$this->IsIPSViewHTMLPageEnabled())
                 ) {
@@ -189,6 +189,17 @@ trait EChartsIPSViewTransport
         } finally {
             $this->DebugFlowEnd(__FUNCTION__, __LINE__, $debugFlowResult, $debugFlowFailed, false);
         }
+    }
+
+    private function AllowsPeriodKey(string $period, bool $ipsView): bool
+    {
+        if ($this->EChartsPeriodSelectionEnabled($ipsView)) {
+            return true;
+        }
+
+        // A resolution-only picker may query the configured window, never a different one.
+        return str_starts_with($period, 'configured--') && method_exists($this, 'AggregationSelectionEnabled')
+            && $this->AggregationSelectionEnabled($ipsView);
     }
 
     private function EChartsIPSViewChannel(): string

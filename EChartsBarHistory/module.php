@@ -44,6 +44,7 @@ require_once __DIR__ . '/../libs/helper/VisualizationAssetHelper.php';
 require_once __DIR__ . '/../libs/helper/VisualizationThemeHelper.php';
 require_once __DIR__ . '/../libs/EChartsArchiveQuery.php';
 require_once __DIR__ . '/../libs/EChartsCartesianPeriodSelection.php';
+require_once __DIR__ . '/../libs/EChartsPeriodAggregation.php';
 require_once __DIR__ . '/../libs/EChartsArchiveStack.php';
 require_once __DIR__ . '/../libs/EChartsAsset.php';
 require_once __DIR__ . '/../libs/EChartsBarPreview.php';
@@ -80,6 +81,7 @@ class EChartsBarHistory extends IPSModuleStrict
     use EChartsIPSViewDesignForm;
     use EChartsIPSViewTransport;
     use \eCharts\EChartsCartesianPeriodSelection;
+    use \eCharts\EChartsPeriodAggregation;
     use ResponsiveVisualizationHelper;
     use VisualizationAssetHelper;
     use VisualizationThemeHelper;
@@ -109,6 +111,7 @@ class EChartsBarHistory extends IPSModuleStrict
         'ShowGrid'                => 'boolean',
         'EnableZoom'              => 'boolean',
         'EnablePeriodSelection'   => 'boolean',
+        'EnableAggregationPicker' => 'boolean',
         'ZoomSliderSize'          => 'integer',
         'RoundedBars'             => 'boolean',
         'BarWidthPercent'         => 'integer',
@@ -166,6 +169,8 @@ class EChartsBarHistory extends IPSModuleStrict
             $this->RegisterPropertyBoolean('ShowGrid', true);
             $this->RegisterPropertyBoolean('EnableZoom', true);
             $this->RegisterPropertyBoolean('EnablePeriodSelection', false);
+            $this->RegisterPropertyBoolean('EnableAggregationPicker', false);
+            $this->RegisterPeriodAggregation();
             $this->RegisterPropertyInteger('ZoomSliderSize', 0);
             $this->RegisterPropertyBoolean('RoundedBars', false);
             $this->RegisterPropertyInteger('BarWidthPercent', 70);
@@ -210,7 +215,8 @@ class EChartsBarHistory extends IPSModuleStrict
                     'BarSVG'                                                               => '',
                     'BarSVGPreset'                                                         => 'custom',
                     'BarSVGSizePercent'                                                    => 100,
-                    'EnablePeriodSelection', 'ShowValues', 'RoundedBars'                   => false,
+                    'EnableAggregationPicker', 'EnablePeriodSelection',
+                    'ShowValues', 'RoundedBars'                                            => false,
                     'ValueLabelPosition'                                                   => 'auto',
                     'ValueLabelDistance'                                                   => 5,
                     'ShowGrid', 'EnableZoom', 'AnimationEnabled'                           => true,
@@ -335,6 +341,7 @@ class EChartsBarHistory extends IPSModuleStrict
                     $form['elements'],
                     $this->BuildIPSViewTimeSettings($form['elements'])
                 );
+                EChartsLabelDesign::InsertAfterRowContaining($form['elements'], 'PointBudget', [$this->PeriodAggregationPanel()]);
                 $form['elements'][] = $this->BuildIPSViewDesigner($form['elements']);
                 $form['elements'] = $this->WithAnimationFormVisibility($form['elements']);
                 $form['elements'] = $this->WithAnimationFormCallbacks($form['elements'], 'ECBH');
@@ -347,7 +354,7 @@ class EChartsBarHistory extends IPSModuleStrict
                 ['caption' => 'Typography and colors', 'start' => 'TitleFontSizePercent']
             ]);
             $fields = array_merge(
-                ['Title', 'Sources', 'Range', 'CustomRangeValue', 'CustomRangeUnit', 'TimeAxisLabelFormat',
+                ['Title', 'Sources', 'Range', 'DataMode', 'CustomRangeValue', 'CustomRangeUnit', 'TimeAxisLabelFormat',
                     'IPSViewUseTileDesign', 'IPSViewUseTileTimeSettings', 'IPSViewRange',
                     'IPSViewCustomRangeValue', 'IPSViewCustomRangeUnit', 'IPSViewTimeAxisLabelFormat',
                     'IPSViewAdaptToBackground', 'IPSViewBackgroundColor', 'IPSViewBackgroundOpacityPercent'],
@@ -523,8 +530,8 @@ class EChartsBarHistory extends IPSModuleStrict
             return $debugFlowResult = $this->HandleEChartsIPSViewRequest(
                 $JSONString,
                 self::DATA_ID_FROM_PARENT,
-                fn (array $payload): array => $this->CartesianTransportState($payload),
-                $this->CartesianPeriodChoices(false) !== [],
+                fn (array $payload): array => $this->AggregationTransportState($payload),
+                $this->CartesianPeriodChoices(false) !== [] || $this->AggregationSelectionEnabled(false),
                 true
             );
         } catch (\Throwable $debugFlowException) {
@@ -870,7 +877,7 @@ class EChartsBarHistory extends IPSModuleStrict
                 . EChartsBarPreview::E($palette['accent']) . '" fill-opacity="0.4"/>';
         }
 
-        $periodLabel = $this->CartesianPeriodPreviewLabel($values, $ipsView);
+        $periodLabel = $this->ArchivePreviewLabel($values, $ipsView);
         return EChartsPreviewSourceCount::Append(
             EChartsPeriodPreview::Apply($svg . '</svg>', $periodLabel !== '', $periodLabel, $palette),
             count($items),
@@ -887,7 +894,7 @@ class EChartsBarHistory extends IPSModuleStrict
         return time();
     }
 
-    private function GetBarHistoryDataForOutput(bool $ipsView, string $period = ''): string
+    private function GetBarHistoryDataForOutput(bool $ipsView, string $period = '', ?string $mode = null): string
     {
         $error = $this->GetConfigurationError();
         if ($error !== null) {
@@ -902,13 +909,14 @@ class EChartsBarHistory extends IPSModuleStrict
 
         $sources = $this->GetValidatedSources();
         $range = $period !== '' ? $period : $this->EffectiveRange($ipsView);
+        $mode ??= $this->PeriodDataMode($range);
         $axisModel = EChartsUnitAxes::Build($sources);
         $labels = EChartsSourceIdentity::LabelsForSources($sources);
         $query = EChartsArchiveQuery::Resolve(
             $range,
             $this->EffectiveCustomRangeValue($ipsView),
             $this->EffectiveCustomRangeUnit($ipsView),
-            $this->ReadPropertyString('DataMode'),
+            $mode,
             $this->ReadPropertyInteger('PointBudget'),
             count($sources),
             $this->CurrentTimestamp(),
@@ -958,7 +966,7 @@ class EChartsBarHistory extends IPSModuleStrict
                 'key'                 => $range,
                 'startTimestamp'      => $query['StartTimestamp'],
                 'endTimestamp'        => $query['EndTimestamp'],
-                'dataMode'            => $this->ReadPropertyString('DataMode'),
+                'dataMode'            => $mode,
                 'aggregationLevel'    => $query['AggregationLevel'],
                 'pointBudget'         => $this->ReadPropertyInteger('PointBudget'),
                 'pointLimitPerSeries' => $query['Limit']
@@ -1025,7 +1033,7 @@ class EChartsBarHistory extends IPSModuleStrict
                 '{{IPSVIEW_TRANSPORT_SCRIPT}}' => $ipsView ? $this->EChartsIPSViewTransportJavaScript() : ''
             ]
         ];
-        $html = $this->WithEChartsPeriodSelection($this->RenderChartPage($ipsView, $configuration), $ipsView, $this->CartesianPeriodChoices($ipsView));
+        $html = $this->WithArchiveControls($this->RenderChartPage($ipsView, $configuration), $ipsView);
         if (strlen($html) > 1048576) {
             $this->WriteAttributeString('LastError', self::MODEL_TOO_LARGE_MESSAGE);
             $this->DebugEChartsSetStatus(self::STATUS_CONFIGURATION_INVALID);
@@ -1079,7 +1087,8 @@ class EChartsBarHistory extends IPSModuleStrict
             return ['Status' => self::STATUS_SOURCE_INVALID, 'Message' => $exception->getMessage()];
         }
         $mode = $this->ReadPropertyString('DataMode');
-        if (!$this->IsValidTimeSettings('')
+        if (!$this->ValidPeriodAggregation()
+            || !$this->IsValidTimeSettings('')
             || !in_array($mode, ['raw', 'auto', ...array_keys(EChartsArchiveQuery::AGGREGATION_LEVELS)], true)
             || $this->ReadPropertyInteger('PointBudget') < 200
             || $this->ReadPropertyInteger('PointBudget') > self::MAXIMUM_POINT_BUDGET
@@ -1299,7 +1308,7 @@ class EChartsBarHistory extends IPSModuleStrict
     }
 
     /** @return array<string,mixed> */
-    private function BuildVisualizationState(bool $ipsView = false, string $period = ''): array
+    private function BuildVisualizationState(bool $ipsView = false, string $period = '', ?string $mode = null): array
     {
         if ($this->HasJSLiveImport()) {
             return $this->BuildJSLiveImportState($ipsView);
@@ -1326,7 +1335,7 @@ class EChartsBarHistory extends IPSModuleStrict
             ];
         }
         try {
-            $chart = json_decode($this->GetBarHistoryDataForOutput($ipsView, $period), true, 512, JSON_THROW_ON_ERROR);
+            $chart = json_decode($this->GetBarHistoryDataForOutput($ipsView, $period, $mode), true, 512, JSON_THROW_ON_ERROR);
         } catch (Throwable $exception) {
             $this->DebugFlowException(__FUNCTION__, __LINE__, $exception);
             return [

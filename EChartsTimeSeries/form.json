@@ -602,6 +602,11 @@
                         },
                         {
                             "type": "CheckBox",
+                            "name": "EnableAggregationPicker",
+                            "caption": "Show aggregation selection"
+                        },
+                        {
+                            "type": "CheckBox",
                             "name": "EnableZoom",
                             "caption": "Enable zoom"
                         },

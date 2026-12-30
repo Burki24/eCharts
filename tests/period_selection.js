@@ -7,13 +7,20 @@ const origin = fs.readFileSync('libs/helper/visualization/http-origin.js', 'utf8
 const controller = fs.readFileSync('libs/echarts-period-selection.js', 'utf8');
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
-function openView(output) {
+function openView(output, withModes = false, periodVisible = true) {
     const received = [], requests = [], timers = new Map(), listeners = {};
     let nextTimer = 1;
     const select = {value: '', addEventListener(type, fn) { listeners[type] = fn; }};
+    const aggregation = withModes ? {
+        dataset: {prefix: 'Vorgabe', defaults: JSON.stringify({'': '1 Tag', yesterday: '1 Stunde'})},
+        options: [{textContent: ''}], value: '', addEventListener(type, fn) { listeners.mode = fn; }
+    } : null;
     const status = {textContent: ''};
     const control = {dataset: {output, path: '/hook/eCharts/state/1234/' + 'a'.repeat(32)},
-        querySelector(selector) { return selector === 'select' ? select : status; }};
+        querySelector(selector) {
+            if (selector === '#echarts-aggregation-picker') { return aggregation; }
+            return selector === 'select' ? (periodVisible ? select : aggregation) : status;
+        }};
     const document = {hidden: false, baseURI: 'http://symcon.test:3777/', documentElement: {lang: 'de'},
         getElementById() { return control; }, addEventListener(type, fn) { listeners[type] = fn; }};
     const window = {document, location: {href: 'data:text/html,fixture'}, handleMessage: state => received.push(state),
@@ -25,7 +32,8 @@ function openView(output) {
         return new Promise(resolve => requests.push({url: new URL(url), options, resolve}));
     }
     vm.runInNewContext(origin + '\n' + controller, {window, document, URL, AbortController, fetch});
-    return {window, document, select, status, received, requests, timers, listeners,
+    return {window, document, select, aggregation, status, received, requests, timers, listeners,
+        mode(key) { aggregation.value = key; listeners.mode(); },
         choose(key) { select.value = key; listeners.change(); },
         reply(index, period, error = '') {
             requests[index].resolve({ok: true, async json() { return {status: error ? 'error' : 'ready', error, viewPeriod: period}; }});
@@ -34,6 +42,35 @@ function openView(output) {
 }
 
 (async () => {
+    const combined = openView('tile', true);
+    combined.mode('hour');
+    assert.equal(combined.requests[0].url.searchParams.get('period'), 'configured--hour');
+    await combined.reply(0, 'configured--hour');
+    combined.choose('yesterday');
+    assert.equal(combined.aggregation.value, '');
+    assert.equal(combined.aggregation.options[0].textContent, 'Vorgabe (1 Stunde)');
+    combined.mode('minute');
+    assert.ok(combined.requests[1].options.signal.aborted);
+    await combined.reply(2, 'yesterday--minute');
+    await combined.reply(1, 'yesterday');
+    assert.equal(combined.aggregation.value, 'minute');
+    combined.choose('');
+    await combined.reply(3, '', 'Fehler');
+    assert.equal(combined.select.value, 'yesterday');
+    assert.equal(combined.aggregation.value, 'minute');
+    combined.mode('');
+    assert.equal(combined.requests[4].url.searchParams.get('period'), 'yesterday');
+    await combined.reply(4, 'yesterday');
+    assert.equal(combined.aggregation.value, '');
+    const standalone = openView('ipsview', true, false);
+    standalone.mode('day');
+    await standalone.reply(0, 'configured--day');
+    standalone.window.handleMessage({messageType: 'append'});
+    assert.equal(standalone.received.length, 1);
+    standalone.mode('');
+    assert.equal(standalone.requests[1].url.searchParams.has('period'), false);
+    await standalone.reply(1, '');
+    assert.equal(standalone.timers.size, 0);
     const tile = openView('tile'), ips = openView('ipsview');
     tile.choose('7d');
     tile.choose('today');

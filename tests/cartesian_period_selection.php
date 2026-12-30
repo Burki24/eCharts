@@ -74,10 +74,81 @@ function verifyCartesianPeriodSelection(IPSModuleStrict $module, int $now, array
     } finally {
         IPSModuleStrict::$ParentResponder = $responder;
     }
+    $module->SetTestProperty('EnablePeriodAggregation', true);
+    $module->SetTestProperty('AggregationThisMonth', 'day');
+    $module->SetTestProperty('AggregationYesterday', 'hour');
+    $module->SetTestProperty('AggregationToday', 'five-minutes');
+    $module->SetTestProperty('Aggregation24h', 'hour');
+    $module->SetTestProperty('EnableAggregationPicker', true);
+    $module->ApplyChanges();
+    $current = $module->GetTestProperties();
+    $fields = json_decode($module->GetConfigurationForm(), true, 512, JSON_THROW_ON_ERROR)['elements'];
+    assertGatewayGauge(
+        findGaugeFormElement($fields, 'AggregationThisMonth')['type'] === 'Select'
+        && findGaugeFormElement($fields, 'IPSViewEnableAggregationPicker')['type'] === 'CheckBox'
+        && str_contains($module->GetVisualizationTile(), 'id="echarts-aggregation-picker"')
+        && !str_contains($module->GetIPSViewHTML(), 'id="echarts-aggregation-picker"'),
+        'Both designers must expose independent aggregation controls.'
+    );
+    $modes = [
+        'current-month'               => 'day',
+        'yesterday'                   => 'hour',
+        ''                            => 'hour',
+        '7d'                          => 'raw',
+        'configured--fifteen-minutes' => 'fifteen-minutes',
+        'current-month--auto'         => 'auto',
+        'yesterday--minute'           => 'minute'
+    ];
+    foreach ($modes as $key => $mode) {
+        $range = $state('tile', $key)['chart']['range'];
+        assertGatewayGauge(
+            $range['dataMode'] === $mode && $range['key'] === ($key === '' || str_starts_with($key, 'configured--')
+                ? '24h' : explode('--', $key)[0]) && $range['pointBudget'] === 200,
+            'Incorrect period or aggregation for ' . $key
+        );
+    }
+    assertGatewayGauge(
+        $state('ipsview', '')['chart']['range']['aggregationLevel'] === 5
+        && $state('tile', 'current-month')['chart']['range']['aggregationLevel'] === 1
+        && end($requests)['Payload']['AggregationLevel'] === 1 && $module->GetTestProperties() === $current,
+        'The configured output ranges and selected ranges must use their own defaults without writing properties.'
+    );
+    $queries = count($requests);
+    foreach (['unknown--hour', 'today--raw', 'today--realtime', 'today--', 'today--day--hour', 'configured'] as $bad) {
+        assertGatewayGauge($state('tile', $bad) === [], 'Unsupported aggregation key accepted: ' . $bad);
+    }
+    assertGatewayGauge($state('ipsview', 'today--hour') === [] && count($requests) === $queries,
+        'Disabled and invalid overrides must not read the archive.');
+    $module->SetTestProperty('EnablePeriodSelection', false);
+    assertGatewayGauge(
+        $state('tile', 'today--hour') === [] && $state('tile', 'today') === []
+        && $state('tile', 'configured--day')['chart']['range']['aggregationLevel'] === 1,
+        'Aggregation alone must never allow changing the configured time range.'
+    );
+    $module->SetTestProperty('EnablePeriodSelection', true);
+    $module->SetTestProperty('IPSViewEnableAggregationPicker', true);
+    assertGatewayGauge(
+        $state('ipsview', 'configured--hour')['chart']['range']['key'] === 'today'
+        && $state('ipsview', 'yesterday--fifteen-minutes')['chart']['range']['aggregationLevel'] === 8,
+        'An independently enabled IPSView picker must support its own window and manual override.'
+    );
+    if ($module instanceof EChartsTimeSeries) {
+        assertGatewayGauge($module->GetTestTimerInterval('ArchiveRefresh') > 0,
+            'Mapped raw defaults must schedule completed aggregate updates.');
+        $before = $module->GetTestVisualizationUpdates();
+        $id = json_decode($current['Sources'], true, 512, JSON_THROW_ON_ERROR)[0]['VariableID'];
+        $module->MessageSink($now, $id, VM_UPDATE, []);
+        assertGatewayGauge($before === $module->GetTestVisualizationUpdates(),
+            'Mapped aggregate views must not receive raw points.');
+    }
+    $module->SetTestProperty('AggregationYesterday', 'invalid');
+    assertGatewayGauge(($state('tile', '')['status'] ?? '') === 'error', 'Invalid mappings must be rejected.');
+    $module->SetTestProperty('EnablePeriodAggregation', false);
+    assertGatewayGauge($state('tile', '')['chart']['range']['dataMode'] === 'raw', 'Disabling mapping restores DataMode.');
     if ($module instanceof EChartsTimeSeries) {
         $module->SetTestProperty('DataMode', 'realtime');
         assertGatewayGauge(!str_contains($module->GetVisualizationTile(), 'id="echarts-period-picker"')
-            && $state('tile', '6h') === [], 'Archive-free realtime charts must not offer or accept historical views.');
+            && $state('tile', '6h') === [] && $state('tile', 'configured--day') === [], 'Archive-free realtime charts must not offer or accept historical views.');
     }
     $requests = $beforeRequests;
 }

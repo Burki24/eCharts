@@ -155,6 +155,26 @@ Aktiviere im Kacheldesigner **Zeitraumauswahl anzeigen**. Unter dem Diagramm ers
 
 Beim Wechsel lädt das Diagramm die Archivwerte für den gewählten Zeitraum mit der eingestellten Verdichtung und dem vorhandenen Punktbudget. Die Zoomleiste dient weiterhin zum Vergrößern eines Ausschnitts. Die Auswahl gilt nur für die geöffnete Ansicht. Beim erneuten Öffnen gilt wieder der konfigurierte Zeitraum. Für IPSView kannst Du **Kacheldesign verwenden** deaktivieren und die Auswahl getrennt einblenden.
 
+### Verdichtung je Zeitraum und direkt im Diagramm
+
+Für einen Gaszähler kannst Du im laufenden Monat Tageswerte und für gestern
+Stundenwerte anzeigen. Wähle **Dieser Monat** als Startzeitraum. Öffne
+**Zeitraumabhängige Verdichtung** und aktiviere **Individuelle Verdichtung je
+Zeitraum aktivieren**. Wähle für **Dieser Monat** den Eintrag **1 Tag** und
+für **Gestern** den Eintrag **1 Stunde**. Alle anderen Zeiträume verwenden
+mit **Standard (Datenmodus)** weiterhin den eingestellten Datenmodus.
+
+Im Kacheldesigner kannst Du **Zeitraumauswahl anzeigen** und
+**Verdichtungsauswahl anzeigen** unabhängig einschalten. Das gilt auch
+für ein eigenes IPSView-Design. Nach dem Übernehmen lädt **Gestern** die
+abgeschlossenen Stunden aus dem Archiv. Wähle für mehr Details zum Beispiel
+**15 Minuten**. **Vorgabe** stellt die Einstellung für diesen Zeitraum
+wieder her. Ein Zeitraumwechsel oder erneutes Öffnen hebt die manuelle Wahl auf.
+
+Beide Funktionen sind anfangs ausgeschaltet. Die Auswahl bietet automatische
+Verdichtung, 1, 5 oder 15 Minuten, 1 Stunde und 1 Tag. Das Punktbudget gilt
+weiterhin. Bei **Heute** und **1 Tag** ist noch kein Tagesintervall abgeschlossen.
+
 ## Vorschau und Verfügbarkeit
 
 Die SVG-Vorschauen folgen auch ungespeicherten Änderungen an Titel, Quellen,

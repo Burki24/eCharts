@@ -274,6 +274,26 @@ Beim Wechsel lädt das Diagramm die Archivwerte für den gewählten Zeitraum mit
 
 Im Datenmodus **Echtzeit** sammelt das Diagramm nur neue Werte ab dem Öffnen. Die Archiv-Zeitraumauswahl erscheint deshalb ausschließlich in den Archivmodi.
 
+### Verdichtung je Zeitraum und direkt im Diagramm
+
+Für einen Gaszähler kannst Du im laufenden Monat Tageswerte und für gestern
+Stundenwerte anzeigen. Wähle **Dieser Monat** als Startzeitraum. Öffne
+**Zeitraumabhängige Verdichtung** und aktiviere **Individuelle Verdichtung je
+Zeitraum aktivieren**. Wähle für **Dieser Monat** den Eintrag **1 Tag** und
+für **Gestern** den Eintrag **1 Stunde**. Alle anderen Zeiträume verwenden
+mit **Standard (Datenmodus)** weiterhin den eingestellten Datenmodus.
+
+Im Kacheldesigner kannst Du **Zeitraumauswahl anzeigen** und
+**Verdichtungsauswahl anzeigen** unabhängig einschalten. Das gilt auch
+für ein eigenes IPSView-Design. Nach dem Übernehmen lädt **Gestern** die
+abgeschlossenen Stunden aus dem Archiv. Wähle für mehr Details zum Beispiel
+**15 Minuten**. **Vorgabe** stellt die Einstellung für diesen Zeitraum
+wieder her. Ein Zeitraumwechsel oder erneutes Öffnen hebt die manuelle Wahl auf.
+
+Beide Funktionen sind anfangs ausgeschaltet. Die Auswahl bietet automatische
+Verdichtung, 1, 5 oder 15 Minuten, 1 Stunde und 1 Tag. Das Punktbudget gilt
+weiterhin. Bei **Heute** und **1 Tag** ist noch kein Tagesintervall abgeschlossen.
+
 ## Viele Reihen und Reihenauswahl
 
 **Anfangs sichtbar** ist ohne abweichende Einstellung aktiviert. Die Legende

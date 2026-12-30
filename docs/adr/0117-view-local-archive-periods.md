@@ -25,3 +25,20 @@ lädt bei geöffnetem, sichtbarem Dokument periodisch ihr eigenes Zeitfenster.
 Reguläre Push-Nachrichten gehören weiterhin zum konfigurierten Fenster.
 Bestehende Aufrufer und Ausgaben ohne aktivierte Auswahl verwenden den
 bisherigen Transportvertrag.
+
+## Erweiterung für BarHistory und TimeSeries
+
+Beide Module lösen zuerst den Zeitraum der jeweiligen Ausgabe auf. Bei aktivierter
+Zuordnung ersetzt dessen Vorgabe den Datenmodus. Eine manuelle Auswahl hat
+Vorrang und endet beim Zeitraumwechsel. Der Reduzierer je Quelle, die
+Zählerbehandlung und das Punktbudget bleiben unverändert. TimeSeries plant
+den Aktualisierungstimer anhand der effektiven Stufen beider Startansichten.
+
+Der vorhandene Parameter `period` transportiert bei manueller Verdichtung
+`<Zeitraum>--<Stufe>`. `configured--hour` verwendet etwa den eingestellten
+Zeitraum mit Stundenwerten. Nur diese beiden Module akzeptieren solche
+Schlüssel. Sie prüfen beide Auswahlrechte je Ausgabe sowie die erlaubten
+Stufen. Ohne Zeitraumwahl ist nur das konfigurierte Fenster zugänglich.
+Der vollständige Schlüssel dient als Antwortkennung für konkurrierende
+Anfragen. Der normale Zustand ohne Überschreibung behält seinen bisherigen
+Schlüssel. Die Ansicht übermittelt keine freien Zeitstempel oder Punktlimits.

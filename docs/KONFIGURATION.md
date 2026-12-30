@@ -37,6 +37,19 @@ Modulanleitung und gelten zusätzlich zu den Bedienbereichen des Formulars.
   StateTimeline, Calendar und Heatmap bieten passende Archivzeiträume direkt im
   Diagramm an. Die Auswahl gilt nur im geöffneten Dokument. Ein eigenes
   IPSView-Design hat eine unabhängige Einstellung.
+- **Zeitraumabhängige Verdichtung** in BarHistory und TimeSeries gilt für beide
+  Ausgaben. `EnablePeriodAggregation` (Boolean, Standard `false`) aktiviert
+  die Zuordnung für den jeweiligen Startzeitraum und die Zeitraumwahl.
+  Die String-Properties `Aggregation1h`, `Aggregation6h`, `Aggregation24h`,
+  `Aggregation7d`, `Aggregation30d`, `AggregationToday`, `AggregationYesterday`,
+  `AggregationThisWeek`, `AggregationThisMonth`, `AggregationThisYear` und
+  `AggregationCustom` unterstützen `""` (Standard, übernimmt `DataMode`), `auto`,
+  `minute`, `five-minutes`, `fifteen-minutes`, `hour` und `day`.
+- **Verdichtungsauswahl anzeigen** in BarHistory und TimeSeries
+  (`EnableAggregationPicker`, `IPSViewEnableAggregationPicker`, jeweils Boolean,
+  Standard `false`) ist unabhängig von der Zeitraumwahl. Die manuelle Auswahl
+  gilt bis zum Zeitraumwechsel, zur Wahl von **Vorgabe** oder zum Schließen
+  des Dokuments. Die Echtzeitansicht von TimeSeries bleibt ohne Archivabfrage.
 - **Abhängigkeiten:** Eine passende Modusauswahl aktiviert die zugehörigen
   Detailfelder, etwa manuelle Skalen, Gradienten, SVG oder feste Zeiträume.
   Nicht jeder einzeln gültige Feldwert ergibt eine gültige Gesamtkonfiguration.

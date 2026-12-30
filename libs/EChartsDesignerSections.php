@@ -180,7 +180,7 @@ final class EChartsDesignerSections
             $target = match (true) {
                 in_array($name, ['EChartsTheme', 'ChartBackgroundColor', 'ChartTitleColor', 'TitleColor'], true) => 'style',
                 preg_match('/(?:FontFamily|FontSize(?:Percent)?|Bold|Italic)$/D', $name) === 1                   => 'typography',
-                in_array($name, ['ShowValues', 'ShowLabels', 'ShowTooltip', 'ShowGrid', 'EnablePeriodSelection',
+                in_array($name, ['ShowValues', 'ShowLabels', 'ShowTooltip', 'ShowGrid', 'EnablePeriodSelection', 'EnableAggregationPicker',
                     'EnableZoom', 'ZoomSliderSize', 'LegendPosition', 'TitlePosition'], true) => 'layout',
                 default                                                                       => $default
             };

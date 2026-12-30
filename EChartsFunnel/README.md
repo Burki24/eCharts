@@ -11,6 +11,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartsfunnel).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Einrichtung
 
 1. Instanz **EChartsFunnel** anlegen und das vorhandene EChartsGateway wählen.
@@ -100,7 +102,7 @@ acht anfangs ausgewählte, passend sortierte Stufen und nennt den Ausschnitt
 sowie die vollständigen Quellenzahlen. Auch dort bestimmt das vollständige
 Modell die Breitenskala. Ungespeicherte Änderungen bleiben Vorschauzustand.
 
-Unter **IPSView-Design** kann die optionale HTML-Ausgabe aktiviert werden.
+Unter **IPSView-Designer → Ausgabe und Verbindung** kann die optionale HTML-Ausgabe aktiviert werden.
 Standardmäßig folgt sie dem Kacheldesign. **Kacheldesign übernehmen** erlaubt
 anschließend eine unabhängige Gestaltung. Titel und Quellen bleiben gemeinsam.
 Die String-Variable mit Ident `IPSViewFunnel` enthält schreibgeschützten

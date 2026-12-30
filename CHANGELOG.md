@@ -2,6 +2,10 @@
 
 ## Verbessert
 
+- Gespeicherte Einstellungen bleiben erhalten. Die Designer ordnen Farben,
+  Schrift und Anzeigeoptionen in allen 30 Diagrammtypen und den sechs
+  JSLive-Importpfaden einheitlich an. **Ausgabe und Verbindung** enthält
+  die IPSView-Ausgabe. **Farbzuordnung** erklärt die jeweiligen Farbfelder.
 - Die Kachel- und IPSView-Designer bündeln die Animationseinstellungen in
   der einklappbaren Rubrik **Animation**. Die schematischen Farbzuordnungen
   werden kompakt angezeigt. Das gilt auch für die JSLive-Importdesigner.

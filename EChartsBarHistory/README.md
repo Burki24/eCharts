@@ -10,6 +10,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartsbarhistory).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Einrichtung und Datenquellen
 
 Die [Library installieren](../README.md#installation-und-erstes-diagramm), eine
@@ -96,7 +98,7 @@ komprimiert und benötigen im Browser `DecompressionStream`.
 
 ## Gestaltung und IPSView
 
-Im **Kacheldesigner** unter **Achsen und Anzeige** wählen Sie die **Ausrichtung**.
+Im **Kachel-Designer** unter **Achsen und Anzeige** wählen Sie die **Ausrichtung**.
 **Vertikal** ist der Standard. Bei **Horizontal** stehen die ältesten Intervalle
 oben und die neuesten unten. Die Balken verlaufen waagerecht, der Zeitzoom liegt
 rechts und folgt der Zeitachse. Die Vorschau zeigt die gewählte Ausrichtung.

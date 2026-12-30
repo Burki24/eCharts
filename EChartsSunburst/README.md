@@ -11,6 +11,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartssunburst).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Einrichtung und Quellen
 
 Wählen Sie das vorhandene `EChartsGateway` als Parent. Tragen Sie 1 bis 100

@@ -1,5 +1,30 @@
 # Entwicklung von eCharts
 
+## Gemeinsame Designer für Diagramme und JSLive-Importe
+
+Die Ausgabepanels folgen ADR 0036 und ADR 0037. Die Modulformulare und
+die fachlichen Rubriken bleiben die Quelle der Felder. Nach der Vorbereitung
+von Vererbung, Kopieraktion und Vorschau ordnet `EChartsDesignerSections`
+vorhandene Feldobjekte den gemeinsamen Bereichen zu. Gemischte Zeilen können
+aufgeteilt werden. Editierbare Listen bleiben samt Spalten und Aktionen beim
+Diagrammtyp. Die Farbkarte verwendet die endgültige Reihenfolge. Die
+Vorschau bleibt am Ende des Designers.
+
+`VisualizationThemeConfigurationHelper::VisualizationDesignerPanel()` liefert
+den gemeinsamen Rahmen. eCharts registriert dadurch keine zusätzlichen
+Symcon-Farbwerte. Theme, Widget-Hintergrund, Zeichenfläche und Datenfarben
+behalten ihre bisherigen Regeln. Der Import verwendet nur die Einstellungen
+aus `EChartsJSLiveTarget`. Die Kopieraktion der regulären Ansichten und ihre
+sieben Animationsfelder werden für diese Modelle nicht erzeugt.
+
+Das Abonnement von `VisualizationThemeConfigurationHelper` benötigt die
+reguläre Verteilung mit der Übersetzung und den Abhängigkeiten aus
+`Symcon_ModuleHelper` (geprüft mit 3.30.16). Nach einer Verteilung
+`python tests/helper_integrity.py` und `php tests/quality.php` prüfen.
+Für Änderungen an den Formularen sind insbesondere die Fälle
+`--designer-color-guides`, `--design-copy-form` und `--jslive-targets`
+in `tests/gateway_gauges.php` relevant.
+
 ## Lokale Browser-Testseiten
 
 Die synthetischen Testseiten setzen mit `browserScripts` aus

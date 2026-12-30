@@ -12,6 +12,7 @@ require_once __DIR__ . '/EChartsJSLiveTargetSnapshot.php';
 require_once __DIR__ . '/EChartsJSLiveOwnership.php';
 require_once __DIR__ . '/EChartsJSLiveLocale.php';
 require_once __DIR__ . '/EChartsJSLivePreview.php';
+require_once __DIR__ . '/EChartsDesignerSections.php';
 
 /** Opt-in import lifecycle. The empty default leaves every existing configuration/output path unchanged. */
 trait EChartsJSLiveTarget
@@ -300,21 +301,26 @@ trait EChartsJSLiveTarget
             }
             $form['elements'][] = ['type' => 'ExpansionPanel', 'caption' => $this->JSLiveText('Archive period'), 'expanded' => false, 'items' => $items];
         }
-        foreach (['' => 'Tile designer', 'IPSView' => 'IPSView designer'] as $prefix => $caption) {
-            $items = [];
-            $inherited = $prefix !== '' && $this->ReadPropertyBoolean('IPSViewUseTileDesign');
-            if ($prefix !== '') {
-                $items[] = ['type' => 'CheckBox', 'name' => 'IPSViewUseTileDesign', 'caption' => $this->JSLiveText('Use tile design for IPSView')];
+        $designer = new EChartsDesignerSections();
+        $draftValues = $this->JSLiveDraftValues();
+        foreach (['', 'IPSView'] as $prefix) {
+            $ipsView = $prefix !== '';
+            $inherited = $ipsView && $this->ReadPropertyBoolean('IPSViewUseTileDesign');
+            $style = [];
+            if ($ipsView) {
+                $style[] = ['type' => 'CheckBox', 'name' => 'IPSViewUseTileDesign', 'caption' => $this->JSLiveText('Use tile design for IPSView')];
             }
-            $items[] = ['type' => 'SelectColor', 'allowTransparent' => true, 'name' => $prefix . 'JSLiveBackgroundColor', 'caption' => $this->JSLiveText('Chart background')];
-            $items[] = ['type' => 'NumberSpinner', 'name' => $prefix . 'JSLiveFontSizePercent', 'caption' => $this->JSLiveText('Font size'), 'minimum' => 50, 'maximum' => 200, 'suffix' => '%'];
+            $style[] = ['type' => 'SelectColor', 'allowTransparent' => true, 'name' => $prefix . 'JSLiveBackgroundColor',
+                'caption'      => $this->JSLiveText('Chart background'), 'enabled' => !$inherited];
+            $typography = [['type' => 'NumberSpinner', 'name' => $prefix . 'JSLiveFontSizePercent', 'caption' => $this->JSLiveText('Font size'),
+                'minimum'          => 50, 'maximum' => 200, 'suffix' => '%', 'enabled' => !$inherited]];
+            $layout = [];
             foreach (['ShowTitle' => 'Show chart title', 'ShowLegend' => 'Show legend', 'ShowTooltip' => 'Show tooltip'] as $key => $label) {
-                $items[] = ['type' => 'CheckBox', 'name' => $prefix . 'JSLive' . $key, 'caption' => $this->JSLiveText($label)];
+                $layout[] = ['type' => 'CheckBox', 'name' => $prefix . 'JSLive' . $key, 'caption' => $this->JSLiveText($label), 'enabled' => !$inherited];
             }
-            $items[] = [
+            $animation = [
                 'type'     => 'ExpansionPanel',
                 'caption'  => $this->JSLiveText('Animation'),
-                'expanded' => false,
                 'items'    => [[
                     'type'    => 'CheckBox',
                     'name'    => $prefix . 'JSLiveAnimationEnabled',
@@ -322,24 +328,26 @@ trait EChartsJSLiveTarget
                     'enabled' => !$inherited
                 ]]
             ];
-            $items[] = ['type' => 'Label', 'caption' => $this->JSLiveText('Schematic color key; compare the real chart in the native HTML download. Source colors and fonts remain in the frozen import model.')];
-            $items[] = ['type' => 'Image', 'name' => $prefix . 'JSLiveColorKey',
-                'image'        => EChartsJSLivePreview::ColorKey($model, $this->JSLiveDraftDesign(
-                    $this->JSLiveDraftValues(),
-                    $inherited ? '' : $prefix
-                ), $this->JSLiveText('Chart background'))];
-            $items[] = ['type' => 'Label', 'caption' => sprintf($this->JSLiveText('%s sets the background behind the imported chart.'), $this->JSLiveText('Chart background'))];
-            if ($inherited) {
-                foreach ($items as &$item) {
-                    if (str_starts_with($item['name'] ?? '', 'IPSViewJSLive')) {
-                        $item['enabled'] = false;
-                    }
-                }
-                unset($item);
-            }
-            $form['elements'][] = ['type' => 'ExpansionPanel', 'caption' => $this->JSLiveText($caption), 'expanded' => false, 'items' => $items];
+            $background = $this->JSLiveText('Chart background');
+            $guide = [
+                ['type' => 'Label', 'caption' => $this->JSLiveText('Schematic color key; compare the real chart in the native HTML download. Source colors and fonts remain in the frozen import model.')],
+                ['type' => 'Image', 'name' => $prefix . 'JSLiveColorKey', 'image' => EChartsJSLivePreview::ColorKey(
+                    $model,
+                    $this->JSLiveDraftDesign($draftValues, $inherited ? '' : $prefix),
+                    $background
+                )],
+                ['type' => 'Label', 'caption' => sprintf($this->JSLiveText('%s sets the background behind the imported chart.'), $background)]
+            ];
+            $form['elements'][] = $designer->Panel(
+                $ipsView,
+                $ipsView ? $this->IPSViewHTMLPageFormItems() : [],
+                $style,
+                $typography,
+                $layout,
+                [$animation],
+                $guide
+            );
         }
-        $form['elements'] = array_merge($form['elements'], $this->IPSViewHTMLPageFormItems());
         $rows = [];
         foreach ($model['sources'] as $source) {
             $rows[] = ['VariableID' => $source['variableID'], 'Label' => $source['label']];

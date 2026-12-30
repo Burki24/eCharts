@@ -38,9 +38,54 @@ declare(strict_types=1);
         $motifs[$motif] = true;
         $locale = json_decode(file_get_contents($dir . '/locale.json'), true, 512, JSON_THROW_ON_ERROR)['translations']['de'];
         $labels = designerGermanCaptions();
-        foreach (['' => 'Tile designer', 'IPSView' => 'IPSView design'] as $prefix => $caption) {
+        foreach (['' => 'Tile designer', 'IPSView' => 'IPSView designer'] as $prefix => $caption) {
             $items = array_column($form['elements'], 'items', 'caption')[$caption];
             $topics = array_column($items, null, 'caption');
+            $baseName = $prefix === '' ? 'TileDesigner' : 'IPSViewDesigner';
+            $byName = array_column($items, null, 'name');
+            $style = $byName[$baseName . ($prefix === '' ? 'Colors' : 'Style')]['items'] ?? [];
+            $headings = [];
+            foreach ($items as $item) {
+                if ($item['type'] === 'ExpansionPanel') {
+                    assertGatewayGauge(
+                        ($item['expanded'] ?? null) === false && !isset($headings[$item['caption']])
+                        && array_diff(array_column(flattenDesignerSections($item['items']), 'type'), ['Label']) !== [],
+                        "$class must have distinct, collapsed, non-empty topics in $caption."
+                    );
+                    $headings[$item['caption']] = true;
+                }
+            }
+            $common = $prefix === '' ? ['TileDesignerColors'] : ['IPSViewDesignerOutput', 'IPSViewDesignerStyle'];
+            if ($class !== EChartsGaugeWind::class) {
+                $common[] = $baseName . 'Typography';
+            }
+            if (!str_starts_with($class, 'EChartsGauge') || ($prefix !== '' && $class === EChartsGaugeSingle::class)) {
+                $common[] = $baseName . 'Layout';
+            }
+            $common[] = $baseName . 'Guide';
+            assertGatewayGauge(
+                array_values(array_filter(array_column($items, 'name'), static fn (string $name): bool => str_starts_with($name, $baseName))) === $common
+                && findGaugeFormElement($style, $prefix . 'EChartsTheme') !== null
+                && findGaugeFormElement($style, $prefix . 'ChartBackgroundColor') !== null
+                && findGaugeFormElement($style, $prefix . 'TitleColor') !== null
+                && array_slice(array_keys($headings), -2) === ['Animation', 'Color guide']
+                && $items[array_key_last($items)]['type'] === 'Image',
+                "$class must keep the common $caption controls, guide and final live preview in order."
+            );
+            if ($prefix !== '') {
+                $output = $byName['IPSViewDesignerOutput']['items'];
+                foreach (['EnableIPSView', 'IPSViewAdaptToBackground', 'IPSViewBackgroundColor', 'IPSViewBackgroundOpacityPercent'] as $name) {
+                    assertGatewayGauge(
+                        findGaugeFormElement($output, $name) !== null && findGaugeFormElement($style, $name) === null,
+                        "$class must keep $name separate from the drawing background."
+                    );
+                }
+                assertGatewayGauge(
+                    findGaugeFormElement($style, 'IPSViewUseTileDesign') !== null
+                    && findGaugeFormElement($style, 'CopyTileDesignToIPSViewButton') !== null,
+                    "$class must group inheritance and copy with the chart style."
+                );
+            }
             $animation = $topics['Animation'] ?? [];
             $animationFields = array_map(
                 static fn (string $name): string => $prefix . 'Animation' . $name,
@@ -55,18 +100,11 @@ declare(strict_types=1);
                 )))) === [],
                 "$class must place all animation controls together in a collapsed $caption topic."
             );
-            $guide = $topics['Schematic color key'];
+            $guide = $topics['Color guide'];
             $base = array_values(array_filter($items, static fn (array $item): bool => $item !== $guide));
             // Exercise the same final form adapter with its real module and shared German captions.
             $translate = static fn (string $text): string => $locale[$text] ?? $labels[$text] ?? $text;
-            $de = \eCharts\EChartsDesignerColorGuide::WithGuides(
-                ['elements' => [['caption' => $caption, 'items' => $base]]],
-                $dir,
-                $translate,
-                $labels['Schematic color key'],
-                'Deutsch'
-            );
-            $deGuide = array_column($de['elements'][0]['items'], null, 'caption')[$labels['Schematic color key']];
+            $deGuide = ['items' => \eCharts\EChartsDesignerColorGuide::Items($base, $dir, $translate, 'Deutsch')];
             foreach ([[$guide, []], [$deGuide, $locale + $labels]] as [$localized, $catalog]) {
                 $fields = $expected($base, $catalog);
                 $seen = [];

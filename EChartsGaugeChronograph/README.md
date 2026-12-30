@@ -10,6 +10,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartsgaugechronograph).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Beschriftungsoptionen
 
 Skalenbeschriftungen lassen sich um -100 bis +100 px relativ zur Vorlage verschieben. Titel und Werte können separat horizontal und vertikal um -100 bis +100 % versetzt werden; null bewahrt die bisherige Vorlagengeometrie.
@@ -26,10 +28,10 @@ in Kachel und IPSView sichtbar. Bei wiederholtem Fehler erscheint ein Hinweis;
 das Modul versucht nach 60 Sekunden erneut zu laden. Ohne zuvor geladene Daten
 oder bei ungültiger Konfiguration erscheint weiterhin eine Fehlermeldung.
 
-Kachel- und unabhängiger IPSView-Designer ordnen Diagrammtitel, Feinabstimmung,
-Zeiger und Nabe, Skala und Farben sowie Zifferblatt in einklappbaren Bereichen.
-In **Diagrammtitel** lassen sich Größe (50–150 %) und Farbe des äußeren Titels
-einstellen. **Automatisch (Theme)** erhält die bisherige Titelfarbe. Die
+Unter **Schrift** lässt sich die Größe des äußeren Diagrammtitels einstellen
+(50–150 %). Seine Farbe steht im Kachel-Designer unter **Farben**, im
+IPSView-Designer unter **Stil, Farben und Schrift**.
+**Automatisch (Theme)** erhält die bisherige Titelfarbe. Die
 Beschriftungen der einzelnen Instrumente werden weiterhin separat gestaltet.
 Bei **Kacheldesign verwenden** übernimmt IPSView auch diese Titelwerte.
 
@@ -82,10 +84,10 @@ den gemeinsamen Gateway-WebSocket, ohne das WebContent-Dokument neu zu laden.
 Der Hintergrund kann transparent an IPSView angepasst und mit einer Theme-
 oder Benutzerfarbe in frei wählbarer Deckkraft getönt werden.
 
-Für ein eigenes IPSView-Grunddesign im Abschnitt **IPSView-Design** zuerst
+Für ein eigenes IPSView-Grunddesign unter **Stil, Farben und Schrift** zuerst
 **Kacheldesign verwenden** ausschalten. Solange die Option aktiv ist, sind die
 eigenen Designfelder und der Knopf **Kacheldesign nach IPSView kopieren und
-unabhängig bearbeiten** direkt im Abschnitt **IPSView-Design** deaktiviert.
+unabhängig bearbeiten** unter **Stil, Farben und Schrift** deaktiviert.
 Nach dem Ausschalten kopiert der Knopf die aktuellen Kachelfelder in den
 IPSView-Designer. Die Vorschau zeigt auch ungespeicherte Änderungen sofort. Danach lassen sich Grunddesign
 und individuelle Quellen-Designs für IPSView separat bearbeiten.

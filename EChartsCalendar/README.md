@@ -12,6 +12,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartscalendar).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Einrichtung und Darstellung
 
 Wählen Sie eine Integer- oder Float-Variable mit aktivierter Aufzeichnung im

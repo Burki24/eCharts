@@ -33,7 +33,7 @@ oder **Eigener Rotor (SVG)**. Für ein eigenes Motiv lade eine SVG-Datei bis
 12 KiB mit gültiger `viewBox` hoch. Lege die Nabe in die Mitte der `viewBox`,
 damit sich das Motiv mittig dreht. Unterstützt sind einfache SVG-Formen,
 Pfade und lokale Farbverläufe.
-Unter **Farben → Rotorfarbe** kannst Du jedes Motiv einfärben. **Automatisch**
+Unter **Kompassfarben → Rotorfarbe** kannst Du jedes Motiv einfärben. **Automatisch**
 verwendet bei den mitgelieferten Formen Mintgrün und beim eigenen SVG seine
 Originalfarben. Transparente Bereiche lassen weiterhin den Hintergrund
 durchscheinen.
@@ -41,7 +41,7 @@ durchscheinen.
 Unter **Kompass → Zeigerform** kannst Du die **Facettierte Nadel** mit heller
 und dunkler Fläche sowie einem leichten Schatten wählen. Diese Form hat zwei
 Enden. Für zwei Enden bei der **Flachen Nadel** aktiviere **Zweifarbige Nadel**.
-Unter **Farben** stellst Du **Farbe der Zeigerspitze** und **Farbe des Gegenendes**
+Unter **Kompassfarben** stellst Du **Farbe der Zeigerspitze** und **Farbe des Gegenendes**
 getrennt ein. Die Automatik verwendet für die facettierte Form eine orangerote
 Spitze, ein hellgraues Gegenende und eine dunkle Nabe.
 Unter **Farbübergang der Nadel** wählst Du eine scharfe Farbtrennung an der
@@ -100,6 +100,10 @@ kannst Du die Beschriftung im Zeichenprogramm in Pfade umwandeln.
 Externe Ressourcen, Skripte und eingebettete Bilder werden beim Import abgewiesen.
 
 ## Kachel und IPSView
+
+Unter **Farben** im [Kachel-Designer](../README.md#kachel-und-ipsview-gestalten)
+stehen Theme, Diagrammhintergrund und Titelfarbe. **Kompassfarben** enthält die
+Farben für Windrose, Skala, Zeiger und Rotor.
 
 IPSView übernimmt standardmäßig die Ausrichtung der Kachel. Für eine eigene
 Ausrichtung schalte im IPSView-Designer **Kacheldesign verwenden** aus und

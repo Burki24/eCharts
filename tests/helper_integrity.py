@@ -35,6 +35,7 @@ def main() -> None:
         "VariableSearchHelper",
         "VariablePresentationNormalizationHelper",
         "VisualizationAssetHelper",
+        "VisualizationThemeConfigurationHelper",
         "VisualizationThemeHelper",
     }
     if not isinstance(subscriptions, dict) or set(subscriptions) != expected:

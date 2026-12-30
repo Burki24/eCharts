@@ -11,6 +11,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartsparallel).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Einrichtung und Quellen
 
 Wählen Sie zwei bis 16 verschiedene Integer- oder Float-Variablen, die im
@@ -174,7 +176,7 @@ Archivänderungen aus.
 
 ## Zeitraum im Diagramm wechseln
 
-Aktiviere im **Kacheldesigner** die Option **Zeitraumauswahl anzeigen**. In der
+Aktiviere im **Kachel-Designer** die Option **Zeitraumauswahl anzeigen**. In der
 geöffneten Ansicht kannst du dann zwischen den letzten 24 Stunden, 7 Tagen und
 30 Tagen wechseln. Mit der Standardauswahl kehrst du zum konfigurierten
 Zeitraum zurück, auch bei einem festen historischen Von-/Bis-Zeitraum.

@@ -12,6 +12,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartsgaugesingle).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Vorübergehende Ladefehler
 
 Kann ein Wert kurzzeitig nicht geladen werden, bleibt die letzte gültige Grafik
@@ -362,9 +364,10 @@ Platzierung werden in IPSView festgelegt; das Diagramm passt sich an die
 verfügbare Fläche an. Dazu wird die WebContent-Variable in IPSView als HTML-
 Element eingebunden.
 
-Im Abschnitt **IPSView-Design** ist zunächst **Kacheldesign verwenden** aktiv.
+Im **IPSView-Designer** ist unter **Stil, Farben und Schrift** zunächst
+**Kacheldesign verwenden** aktiv.
 Damit folgt das Widget jeder späteren Änderung am Kacheldesigner; die
-eigenen Designfelder und der Kopierknopf im Abschnitt **IPSView-Design** sind
+eigenen Designfelder und der Kopierknopf sind
 dann deaktiviert. Für eine andere Optik zuerst
 **Kacheldesign verwenden** ausschalten. Danach ist **Kacheldesign nach IPSView
 kopieren und unabhängig bearbeiten** sofort nutzbar. Die IPSView-Vorschau zeigt

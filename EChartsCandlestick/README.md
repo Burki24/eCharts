@@ -10,6 +10,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartscandlestick).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Einrichtung
 
 1. Instanz anlegen und das vorhandene EChartsGateway auswählen.
@@ -191,7 +193,7 @@ unterhalb des Kachelnamens und Vergrößerungsbuttons.
 
 ## Zeitraum im Diagramm wechseln
 
-Aktiviere im **Kacheldesigner** die Option **Zeitraumauswahl anzeigen**. In der
+Aktiviere im **Kachel-Designer** die Option **Zeitraumauswahl anzeigen**. In der
 geöffneten Ansicht kannst du dann zwischen den letzten 24 Stunden, 7 Tagen und
 30 Tagen wechseln. Die Auswahl bietet nur Zeiträume an, die für das Kerzenintervall
 mindestens eine abgeschlossene Kerze und höchstens 720 Kerzen enthalten. Mit der Standardauswahl kehrst du zum konfigurierten

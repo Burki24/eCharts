@@ -31,6 +31,16 @@ windows. For wind direction, **EChartsGaugeWind** offers 37 compass rose presets
 and accepts a custom SVG. A fixed pointer can show the direction as the rose turns.
 The [full module list](README.md#enthaltene-module) links to each module's German guide.
 
+Open **Tile designer → Colors** to set the theme, drawing background and title
+color. In **IPSView designer**, use **Output and connection** for WebContent
+and the widget background. **Style, colors and typography** controls inheritance
+and the chart style. **Typography** and **Layout and content** appear when the
+chart supports them. Chart-specific settings and **Animation** precede the
+**Color guide** and live preview.
+
+Imported JSLive charts use the same sections for their editable settings.
+The download actions show each draft with its original source colors and fonts.
+
 The tile and IPSView designers use the same sources. IPSView initially inherits
 the tile design. To edit it separately, copy the tile design into the IPSView
 designer. The preview includes unsaved tile settings. Click **Apply** to save.

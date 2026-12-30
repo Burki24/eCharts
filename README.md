@@ -118,8 +118,19 @@ Quellwerte, Darstellungen oder vorhandenen Archivdaten.
 
 ### Kachel und IPSView gestalten
 
-Die Designer ordnen Einstellungen in einklappbaren Themenbereichen an. Ein
-konfigurierter Diagrammtitel steht in der Kachel unter dem Symcon-Kachelnamen
+Im **Kachel-Designer** stehen Theme, Diagrammhintergrund und Titelfarbe unter
+**Farben**. Im **IPSView-Designer** aktivieren Sie die WebContent-Ausgabe
+unter **Ausgabe und Verbindung**. Dort wählen Sie auch die Hintergrundanpassung
+und Deckkraft des Widgets. Das Theme und die Farbe der Zeichenfläche finden
+Sie unter **Stil, Farben und Schrift**.
+
+**Schrift** bündelt die verfügbaren Schriftgrößen und Schriftschnitte.
+**Darstellung und Inhalt** enthält je nach Diagramm etwa die Anzeige von
+Werten, Raster und Zoom. Danach folgen die Einstellungen des Diagrammtyps,
+etwa **Balkenfüllung und Muster** oder **Skala und Wertebereiche**.
+Nur Bereiche mit passenden Einstellungen werden angezeigt.
+
+Ein konfigurierter Diagrammtitel steht in der Kachel unter dem Symcon-Kachelnamen
 und dem Vergrößerungsbutton. IPSView zeigt keinen zusätzlichen Kachelkopf.
 Die Theme-Auswahl und die geometrische Vorlage sind getrennte Einstellungen.
 
@@ -131,7 +142,7 @@ Mit **Übernehmen** speicherst Du die Einstellungen. Quellen bleiben
 gemeinsam. Ein eigener IPSView-Zeitraum und die Anpassung an den Hintergrund
 des IPSView-Widgets lassen sich separat einstellen.
 
-Die kompakte **schematische Farbzuordnung** in jedem Designer zeigt, welchen
+Die **Farbzuordnung** am Ende jedes Designers zeigt schematisch, welchen
 Teil des Diagramms ein Farbfeld verändert. Die **Vorschau** zeigt die gewählten
 Farben. Die Animationseinstellungen findest Du in der Rubrik **Animation**.
 Für einen durchgehend schwarzen Diagrammhintergrund im regulären Designer
@@ -140,6 +151,12 @@ stellen. Bei aktivem **Kacheldesign verwenden** übernimmt IPSView die Farbe.
 **An IPSView-Hintergrund anpassen** dafür ausschalten. Wer das Widget
 durchscheinen lassen möchte, kann die Anpassung einschalten und seine Tönung
 und Deckkraft wählen. **Automatisch (Theme)** setzt die Diagrammfarbe zurück.
+
+Bei einem **JSLive-Import** enthalten beide Designer die einstellbare
+Hintergrundfarbe, die Schriftgröße und Schalter für Titel, Legende, Tooltip
+und Animation. Die Farbzuordnung folgt dem Entwurf. Die native HTML-Vorschau
+lässt sich für beide Ausgaben herunterladen. Quellenfarben und Schriften
+des Imports bleiben erhalten.
 
 Animationen berücksichtigen die Systemeinstellung für reduzierte Bewegung.
 Reguläre Designer bieten getrennte Zeiten, Bewegungskurven und Verzögerungen

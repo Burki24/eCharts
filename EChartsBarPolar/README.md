@@ -8,6 +8,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartsbarpolar).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Beschriftungsoptionen
 
 Zusätzlich zu Mitte, innen am Anfang/Ende und außerhalb stehen die ECharts-Positionen Anfang und Ende zur Verfügung. Der Abstand kann von 0 bis 100 px gesetzt werden; -1 bewahrt die bisherige automatische Berechnung.
@@ -115,7 +117,7 @@ Einheit und Nachkommastellen können aus der Variablendarstellung übernommen od
 
 ## Darstellung
 
-Im **Kacheldesigner** und im unabhängigen **IPSView-Design** stehen zur Verfügung:
+Im **Kachel-Designer** und im unabhängigen **IPSView-Designer** stehen zur Verfügung:
 
 - **Radiale Balken**: Kategorien liegen um den Kreis; Werte erstrecken sich vom inneren zum äußeren Radius.
 - **Konzentrische Bögen**: Kategorien liegen auf getrennten Kreisbahnen; Werte bestimmen die Bogenlänge.
@@ -127,7 +129,7 @@ Im **Kacheldesigner** und im unabhängigen **IPSView-Design** stehen zur Verfüg
 
 Standardmäßig wird die Werteskala automatisch bestimmt. Bei Auswahl und Seiten bleibt der Maßstab anhand aller Quellen festgelegt; kleine bestehende Listen ohne Auswahl behalten die automatische ECharts-Skala. Negative Werte werden nicht in positive Werte umgerechnet. Bei langen Namen können Beschriftungen in kleinen Kacheln weiterhin überlappen; Kachelgröße und Anzeigeoptionen lassen sich passend wählen.
 Der **Winkelumfang** bestimmt, welchen Teil des Kreises die Balken nutzen: 360° ergibt den bisherigen Vollkreis, 180° einen Halbkreis. Werte von 30° bis 360° sind möglich. **Startwinkel** legt den Anfang fest (0° rechts, 90° oben), **Im Uhrzeigersinn** die Laufrichtung. Balken, Hintergrundspuren und Raster nutzen auch bei konzentrischen Bögen denselben Ausschnitt und bleiben nach Größenänderungen darin. Kachel und unabhängiger IPSView-Designer können unterschiedliche Winkelumfänge verwenden; bei **Kacheldesign verwenden** übernimmt IPSView den Kachelwert.
-Im **Kacheldesigner** und im unabhängigen **IPSView-Designer** kann die Werteskala alternativ als fester Bereich mit Minimum und Maximum eingestellt werden. Das ist besonders für vergleichbare Anzeigen mit dauerhaft gleicher Skala sinnvoll. Werte außerhalb dieses Bereichs werden im Diagramm abgeschnitten; die Quelldaten bleiben unverändert. Optionale **Hintergrundspuren** zeigen hinter jedem Balken den verfügbaren Skalenbereich. Ihre Farbe kann dem Theme folgen oder frei gewählt werden; die Deckkraft ist einstellbar. Ohne Änderung der Einstellungen bleiben automatische Skala und ausgeblendete Spuren erhalten. Mit **Kacheldesign verwenden** übernimmt IPSView Skala und Spuren der Kachel; nach dem Deaktivieren sind sie unabhängig einstellbar oder können mit der Kopierschaltfläche übernommen werden.
+Im **Kachel-Designer** und im unabhängigen **IPSView-Designer** kann die Werteskala alternativ als fester Bereich mit Minimum und Maximum eingestellt werden. Das ist besonders für vergleichbare Anzeigen mit dauerhaft gleicher Skala sinnvoll. Werte außerhalb dieses Bereichs werden im Diagramm abgeschnitten; die Quelldaten bleiben unverändert. Optionale **Hintergrundspuren** zeigen hinter jedem Balken den verfügbaren Skalenbereich. Ihre Farbe kann dem Theme folgen oder frei gewählt werden; die Deckkraft ist einstellbar. Ohne Änderung der Einstellungen bleiben automatische Skala und ausgeblendete Spuren erhalten. Mit **Kacheldesign verwenden** übernimmt IPSView Skala und Spuren der Kachel; nach dem Deaktivieren sind sie unabhängig einstellbar oder können mit der Kopierschaltfläche übernommen werden.
 Bei einer festen Skala beginnen Balken und Kreisbögen am eingestellten Minimum; die Beschriftungen zeigen weiterhin die tatsächlichen Quellwerte.
 Bei **Balkenfüllung** ist **Vollfarbe** voreingestellt. **Farbverlauf** verwendet die Farbe der jeweiligen Quelle und eine wählbare Endfarbe; **Automatisch (Theme)** führt zur Hintergrundfarbe des Themes. Der Übergang verläuft linear innerhalb der gezeichneten Form, nicht entlang des Polarwerts. Er ist ein Farbeffekt, kein zusätzlicher Wert oder eine zweite Datenreihe. Werte innerhalb eines Verlaufs erhalten einen Kontrastumriss. Kachel und unabhängiges IPSView-Design können unterschiedliche Füllungen und Endfarben verwenden; **Kacheldesign verwenden** übernimmt auch diese Einstellungen.
 Die **Balkendeckkraft** lässt sich für Vollfarbe und Farbverlauf von 0 bis 100 % einstellen; 100 % entspricht der bisherigen Darstellung. Sie wirkt nur auf die farbigen Balken, nicht auf Hintergrundspuren oder Beschriftungen. Bei geringer Deckkraft erhalten Werte innerhalb der Balken einen Kontrastumriss. Kachel und unabhängiges IPSView-Design können unterschiedliche Werte verwenden; **Kacheldesign verwenden** übernimmt die Kacheleinstellung.

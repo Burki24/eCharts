@@ -11,6 +11,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartstimeseries).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Beschriftungsoptionen
 
 Punktwerte können bei Bedarf eingeblendet werden. Position, Abstand, Schriftgröße und Farbe sind unabhängig vom Achsen- und Legendentext einstellbar. Standardmäßig bleiben Punktwerte ausgeblendet; bei dichten Reihen können viele Labels überlappen.
@@ -217,7 +219,7 @@ Kachel einen Hinweis auf das wirksame Punktbudget.
    als Grenzen eintragen. Ohne eigene Farbe übernimmt die Markierung die
    Reihenfarbe. Beim Entfernen einer Quelle auch ihre Markierungen löschen
    oder einer passenden verbleibenden Reihe zuordnen.
-7. Optional im Abschnitt **IPSView-Design** die WebContent-Ausgabe aktivieren.
+7. Optional im Abschnitt **IPSView-Designer → Ausgabe und Verbindung** die WebContent-Ausgabe aktivieren.
    Standardmäßig übernimmt sie Kacheldesign und Zeiteinstellungen. Wird
    **Zeiteinstellungen der Kachel verwenden** deaktiviert, erhält IPSView
    einen eigenen Zeitraum und ein eigenes Format der Zeitachsenbeschriftung.
@@ -225,7 +227,7 @@ Kachel einen Hinweis auf das wirksame Punktbudget.
    außerhalb der beiden Designer. Für eine abweichende Gestaltung zuerst
    **Kacheldesign verwenden** ausschalten. Solange es aktiv ist, sind die
    eigenen Designfelder und der Knopf **Kacheldesign nach IPSView kopieren und
-   unabhängig bearbeiten** direkt im Abschnitt **IPSView-Design** deaktiviert.
+   unabhängig bearbeiten** unter **Stil, Farben und Schrift** deaktiviert.
    Nach dem Ausschalten kopiert der Knopf die aktuellen Kachelfelder in den IPSView-Designer.
    Die Vorschau zeigt auch ungespeicherte Änderungen sofort. Mit **Übernehmen** speicherst Du das Design.
    **An IPSView-Hintergrund anpassen** lässt den tatsächlichen
@@ -252,7 +254,7 @@ Für einen anderen Abstand in IPSView deaktiviere **Kacheldesign verwenden**
 und stelle den Wert im **unabhängigen IPSView-Designer** ein. Beide
 Vorschauen zeigen den Abstand zwischen den sichtbaren Wertachsen.
 
-Für eine größere Zeitleiste auf dem Handy öffne den **Kacheldesigner**.
+Für eine größere Zeitleiste auf dem Handy öffne den **Kachel-Designer**.
 Neben **Zoom aktivieren** stellst Du die **Reglerdicke (0 = automatisch)** ein.
 Probiere beispielsweise **32 px** aus. Möglich sind 1 bis 64 px. Bei **0** wählt
 das Diagramm die bisherige Höhe automatisch. Bei sehr wenig Platz begrenzt es

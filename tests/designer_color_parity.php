@@ -40,7 +40,7 @@ declare(strict_types=1);
         unset($json);
         $panels = array_column($form['elements'], 'items', 'caption');
         $tile = $colorFields($panels['Tile designer']);
-        $ipsView = $colorFields($panels['IPSView design']);
+        $ipsView = $colorFields($panels['IPSView designer']);
         unset($ipsView['IPSViewBackgroundColor']); // Widget tint belongs to its embedding.
         foreach ($tile as $name => $field) {
             $peer = 'IPSView' . $name;

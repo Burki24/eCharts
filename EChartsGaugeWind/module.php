@@ -187,7 +187,7 @@ class EChartsGaugeWind extends IPSModuleStrict
             $form = $this->WithIPSViewDesignFormState($form, 'ECWI');
             $form = EChartsDesignerSections::Group($form, [
                 ['caption' => 'Compass', 'start' => 'RotateCompass'],
-                ['caption' => 'Colors', 'start' => 'DialColor']
+                ['caption' => 'Compass colors', 'start' => 'DialColor']
             ]);
             $fields = ['DirectionVariableID', 'SpeedVariableID', 'Title', 'SpeedUnit', 'SpeedDecimals',
                 'IPSViewUseTileDesign', 'IPSViewAdaptToBackground', 'IPSViewBackgroundColor',

@@ -11,6 +11,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartsradarhistory).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Einrichtung
 
 1. Im gemeinsamen [EChartsGateway](../EChartsGateway/README.md) das JSLive-
@@ -43,6 +45,10 @@ Die native Formatierung wird aus dem Export übernommen und benötigt keine
 Legacy-Profile.
 
 ## Kachel, IPSView und Vorschau
+
+**Ausgabe und Verbindung** im IPSView-Designer enthält die WebContent-Ausgabe.
+Die Schriftgröße steht unter **Schrift**. Unter **Darstellung und Inhalt**
+lassen sich Titel, Legende und Tooltip ein- oder ausblenden.
 
 Die native Kachel berücksichtigt den Platz für Kachelnamen und Vergrößerung.
 Für IPSView die Ausgabe aktivieren und die Stringvariable **Diagramm für

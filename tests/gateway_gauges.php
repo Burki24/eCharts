@@ -3067,19 +3067,19 @@ $encodedConfigurationForm = json_encode($configurationForm, JSON_THROW_ON_ERROR)
 $designerExpansionStates = [];
 foreach ($configurationForm['elements'] as $element) {
     $caption = $element['caption'] ?? null;
-    if (in_array($caption, ['Tile designer', 'IPSView design'], true)) {
+    if (in_array($caption, ['Tile designer', 'IPSView designer'], true)) {
         $designerExpansionStates[$caption] = $element['expanded'] ?? null;
     }
 }
 assertGatewayGauge(
     $designerExpansionStates === [
-        'Tile designer'  => false,
-        'IPSView design' => false
+        'Tile designer'    => false,
+        'IPSView designer' => false
     ],
     'Tile and IPSView designers must both start collapsed.'
 );
 assertGatewayGauge(
-    str_contains($encodedConfigurationForm, '"caption":"IPSView design"')
+    str_contains($encodedConfigurationForm, '"caption":"IPSView designer"')
         && str_contains($encodedConfigurationForm, '"name":"EnableIPSView"')
         && str_contains($encodedConfigurationForm, '"name":"IPSViewUseTileDesign"')
         && str_contains($encodedConfigurationForm, '"name":"IPSViewAdaptToBackground"')
@@ -4233,7 +4233,7 @@ assertGatewayGauge(
     'Gauge Multi must refresh both previews when shared design fields or its preset change.'
 );
 assertGatewayGauge(
-    str_contains($multiFormJson, '"caption":"Tile designer","expanded":false')
+    (array_column($multiForm['elements'], null, 'caption')['Tile designer']['expanded'] ?? null) === false
         && str_contains($multiFormJson, '"name":"GaugePreset"')
         && str_contains($multiFormJson, '"name":"EChartsTheme"')
         && str_contains($multiFormJson, '"name":"PointerShape"')
@@ -4250,7 +4250,7 @@ assertGatewayGauge(
     'Gauge Multi form must expose a collapsed designer with an SVG preview.'
 );
 assertGatewayGauge(
-    str_contains($multiFormJson, '"caption":"IPSView design","expanded":false')
+    (array_column($multiForm['elements'], null, 'caption')['IPSView designer']['expanded'] ?? null) === false
         && str_contains($multiFormJson, '"name":"EnableIPSView"')
         && str_contains($multiFormJson, '"name":"IPSViewUseTileDesign"')
         && str_contains($multiFormJson, '"name":"IPSViewAdaptToBackground"')
@@ -5509,7 +5509,8 @@ assertGatewayGauge(
         && str_contains($timeSeriesForm, 'IPSViewTimeSeriesPreview')
         && str_contains($timeSeriesForm, 'IPSViewTitleFontSizePercent')
         && str_contains($timeSeriesForm, 'IPSViewLegendColor')
-        && str_contains($timeSeriesForm, 'Typography and colors')
+        && str_contains($timeSeriesForm, 'TileDesignerTypography')
+        && str_contains($timeSeriesForm, 'Chart colors')
         && str_contains($timeSeriesForm, 'data:image/svg+xml;base64,'),
     'Time Series form must provide axis positioning, diagnostics and separate live Tile/IPSView previews.'
 );
@@ -7056,7 +7057,7 @@ assertGatewayGauge(
 $barHistoryForm = json_decode($barHistoryTile->GetConfigurationForm(), true, 512, JSON_THROW_ON_ERROR);
 $barHistoryIPSViewPanels = array_values(array_filter(
     $barHistoryForm['elements'],
-    static fn (array $element): bool => ($element['caption'] ?? '') === 'IPSView design'
+    static fn (array $element): bool => ($element['caption'] ?? '') === 'IPSView designer'
 ));
 $barHistoryTilePanels = array_values(array_filter(
     $barHistoryForm['elements'],
@@ -7604,7 +7605,7 @@ assertGatewayGauge(
 );
 $polarDefaultIPSViewPanel = current(array_filter(
     $polarForm['elements'],
-    static fn (array $element): bool => ($element['caption'] ?? '') === 'IPSView design'
+    static fn (array $element): bool => ($element['caption'] ?? '') === 'IPSView designer'
 ));
 $polarDefaultIPSViewPanel['items'] = flattenDesignerSections($polarDefaultIPSViewPanel['items']);
 $polarDefaultIPSViewScaleRow = current(array_filter(
@@ -7790,7 +7791,7 @@ assertGatewayGauge(
 $polarIPSViewForm = json_decode($polar->GetConfigurationForm(), true, 512, JSON_THROW_ON_ERROR);
 $polarIPSViewPanel = current(array_filter(
     $polarIPSViewForm['elements'],
-    static fn (array $element): bool => ($element['caption'] ?? '') === 'IPSView design'
+    static fn (array $element): bool => ($element['caption'] ?? '') === 'IPSView designer'
 ));
 $polarIPSViewPanel['items'] = flattenDesignerSections($polarIPSViewPanel['items']);
 $polarIPSViewScaleRow = current(array_filter(
@@ -7912,7 +7913,7 @@ $polarInheritedHTML = $polar->GetIPSViewHTML();
 $polarInheritedForm = json_decode($polar->GetConfigurationForm(), true, 512, JSON_THROW_ON_ERROR);
 $polarInheritedPanel = current(array_filter(
     $polarInheritedForm['elements'],
-    static fn (array $element): bool => ($element['caption'] ?? '') === 'IPSView design'
+    static fn (array $element): bool => ($element['caption'] ?? '') === 'IPSView designer'
 ));
 $polarInheritedPanel['items'] = flattenDesignerSections($polarInheritedPanel['items']);
 $polarInheritedScaleRow = current(array_filter(
@@ -8501,23 +8502,23 @@ $expectedDesignerSections = [
         'Geometry and pointer', 'Hub design', 'Dial plate', 'Gauge colors',
         'Scale and value ranges', 'Position and visibility', 'Value display and effects', 'Fine tuning'
     ],
-    EChartsGaugeMulti::class       => ['Chart title', 'Fine tuning', 'Pointer and hub', 'Scale and colors', 'Dial plate'],
-    EChartsGaugeTacho::class       => ['Chart title', 'Fine tuning', 'Pointer and hub', 'Scale and colors', 'Dial plate'],
-    EChartsGaugeChronograph::class => ['Chart title', 'Fine tuning', 'Pointer and hub', 'Scale and colors', 'Dial plate'],
-    EChartsTimeSeries::class       => ['Lines and symbols', 'Area and axes', 'Typography and colors'],
+    EChartsGaugeMulti::class       => ['Fine tuning', 'Pointer and hub', 'Scale and colors', 'Dial plate'],
+    EChartsGaugeTacho::class       => ['Fine tuning', 'Pointer and hub', 'Scale and colors', 'Dial plate'],
+    EChartsGaugeChronograph::class => ['Fine tuning', 'Pointer and hub', 'Scale and colors', 'Dial plate'],
+    EChartsTimeSeries::class       => ['Lines and symbols', 'Area and axes', 'Chart colors'],
     EChartsBarCategory::class      => [
-        'Bar layout and order', 'Labels and geometry', 'Bar fill and pattern', 'Typography and colors'
+        'Bar layout and order', 'Labels and geometry', 'Bar fill and pattern', 'Chart colors'
     ],
-    EChartsBarHistory::class       => ['Axes and display', 'Bar fill and pattern', 'Typography and colors'],
-    EChartsBarWaterfall::class     => ['Labels and geometry', 'Step colors', 'Typography and colors'],
-    EChartsPie::class              => ['Geometry and order', 'Labels and visibility', 'Typography and colors'],
+    EChartsBarHistory::class       => ['Axes and display', 'Bar fill and pattern', 'Chart colors'],
+    EChartsBarWaterfall::class     => ['Labels and geometry', 'Step colors', 'Chart colors'],
+    EChartsPie::class              => ['Geometry and order', 'Labels and visibility', 'Chart colors'],
     EChartsBarPolar::class         => [
         'Polar layout and order', 'Labels and visibility', 'Bar geometry',
-        'Bar appearance and effects', 'Scale and angular range', 'Typography and colors'
+        'Bar appearance and effects', 'Scale and angular range', 'Chart colors'
     ],
-    EChartsTree::class             => ['Layout and interaction', 'Labels and typography', 'Node and line colors'],
-    EChartsTreeSystemHealth::class => ['Layout and interaction', 'Labels and typography', 'Node and line colors', 'Status colors'],
-    EChartsGraph::class            => ['Layout and interaction', 'Labels and typography', 'Node and line colors']
+    EChartsTree::class             => ['Layout and interaction', 'Chart labels and colors', 'Node and line colors'],
+    EChartsTreeSystemHealth::class => ['Layout and interaction', 'Chart labels and colors', 'Node and line colors', 'Status colors'],
+    EChartsGraph::class            => ['Layout and interaction', 'Chart labels and colors', 'Node and line colors']
 ];
 $requiredGermanFormTexts = [
     'EChartsBarCategory' => [
@@ -8686,7 +8687,7 @@ foreach ([
     foreach ([true, false] as $useTileDesign) {
         $designModule->SetTestProperty('IPSViewUseTileDesign', $useTileDesign);
         $designForm = json_decode($designModule->GetConfigurationForm(), true, 512, JSON_THROW_ON_ERROR);
-        foreach (['Tile designer', 'IPSView design'] as $designerCaption) {
+        foreach (['Tile designer', 'IPSView designer'] as $designerCaption) {
             $matchingDesigners = array_values(array_filter(
                 $designForm['elements'],
                 static fn (array $element): bool => ($element['caption'] ?? null) === $designerCaption
@@ -8700,8 +8701,14 @@ foreach ([
                 $matchingDesigners[0]['items'],
                 static fn (array $item): bool => ($item['type'] ?? null) === 'ExpansionPanel'
             ));
+            $ipsView = $designerCaption === 'IPSView designer';
+            $headings = $ipsView ? ['Output and connection', 'Style, colors and typography'] : ['Colors'];
+            $headings[] = 'Typography';
+            if (!str_starts_with($moduleClass, 'EChartsGauge') || ($ipsView && $moduleClass === EChartsGaugeSingle::class)) {
+                $headings[] = 'Layout and content';
+            }
             assertGatewayGauge(
-                array_column($sectionPanels, 'caption') === ['Animation', ...$expectedDesignerSections[$moduleClass], 'Schematic color key']
+                array_column($sectionPanels, 'caption') === [...$headings, ...$expectedDesignerSections[$moduleClass], 'Animation', 'Color guide']
                     && count(array_filter(
                         $sectionPanels,
                         static fn (array $item): bool => ($item['expanded'] ?? null) !== false
@@ -8743,19 +8750,18 @@ foreach ([
         );
         $designPanels = array_values(array_filter(
             $designForm['elements'],
-            static fn (array $element): bool => ($element['caption'] ?? null) === 'IPSView design'
+            static fn (array $element): bool => ($element['caption'] ?? null) === 'IPSView designer'
         ));
         assertGatewayGauge(count($designPanels) === 1, $moduleClass . ' must have one IPSView designer.');
-        $designItems = $designPanels[0]['items'];
+        $designItems = flattenDesignerSections($designPanels[0]['items']);
         $designSwitches = array_values(array_filter(
             $designItems,
             static fn (array $item): bool => ($item['name'] ?? null) === 'IPSViewUseTileDesign'
         ));
-        $independentPanels = array_values(array_filter(
-            $designItems,
-            static fn (array $item): bool => ($item['caption'] ?? null) === 'Independent IPSView designer'
-        ));
-        assertGatewayGauge(count($independentPanels) === 0, $moduleClass . ' must show IPSView design fields directly.');
+        assertGatewayGauge(
+            !in_array('Independent IPSView designer', array_column($designPanels[0]['items'], 'caption'), true),
+            $moduleClass . ' must expose its IPSView topics without an extra independent designer.'
+        );
         $copyButtons = array_values(array_filter(
             $designItems,
             static fn (array $item): bool => ($item['name'] ?? null) === 'CopyTileDesignToIPSViewButton'
@@ -8767,7 +8773,7 @@ foreach ([
                 break;
             }
         }
-        assertGatewayGauge($copyButtonIndex !== null, $moduleClass . ' must place the copy button directly in IPSView design.');
+        assertGatewayGauge($copyButtonIndex !== null, $moduleClass . ' must place the copy button before the independent IPSView controls.');
         $directDesignItems = array_slice($designItems, $copyButtonIndex);
         $interactiveFields = [];
         $visitDesignFields = static function (array $items) use (&$visitDesignFields, &$interactiveFields): void
@@ -9092,16 +9098,17 @@ foreach ([
     ));
     $firstTileTopic = $tilePanel['items'][0] ?? [];
     assertGatewayGauge(
-        ($firstTileTopic['caption'] ?? null) === 'Animation'
-            && findGaugeFormElement($firstTileTopic['items'] ?? [], 'AnimationEnabled') !== null,
-        $formModuleClass . ' must start the Tile designer with the animation topic.'
+        ($firstTileTopic['name'] ?? null) === 'TileDesignerColors'
+            && findGaugeFormElement($firstTileTopic['items'] ?? [], 'EChartsTheme') !== null
+            && findGaugeFormElement($firstTileTopic['items'] ?? [], 'ChartBackgroundColor') !== null,
+        $formModuleClass . ' must start the Tile designer with the chart theme and drawing background.'
     );
 
     $ipsViewPanel = current(array_filter(
         $formData['elements'],
-        static fn (array $element): bool => ($element['caption'] ?? null) === 'IPSView design'
+        static fn (array $element): bool => ($element['caption'] ?? null) === 'IPSView designer'
     ));
-    $ipsViewItems = $ipsViewPanel['items'] ?? [];
+    $ipsViewItems = flattenDesignerSections($ipsViewPanel['items'] ?? []);
     $inheritanceIndex = null;
     foreach ($ipsViewItems as $index => $item) {
         if (($item['name'] ?? null) === 'IPSViewUseTileDesign') {

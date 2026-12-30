@@ -328,8 +328,19 @@ foreach (glob(__DIR__ . '/fixtures/jslive-packages/*.json') as $file) {
     $flat = flattenDesignerSections($form['elements']);
     foreach (['' => 'Tile designer', 'IPSView' => 'IPSView designer'] as $prefix => $panel) {
         $items = array_column($form['elements'], 'items', 'caption')[$panel];
-        $selector = findGaugeFormElement($items, $prefix . 'JSLiveBackgroundColor');
-        $key = findGaugeFormElement($items, $prefix . 'JSLiveColorKey');
+        $baseName = $prefix === '' ? 'TileDesigner' : 'IPSViewDesigner';
+        $expected = $prefix === '' ? ['TileDesignerColors'] : ['IPSViewDesignerOutput', 'IPSViewDesignerStyle'];
+        $sections = array_column(array_filter($items, static fn (array $item): bool => isset($item['name'])), 'items', 'name');
+        jsliveTargetAssert(
+            array_keys($sections) === [...$expected, $baseName . 'Typography', $baseName . 'Layout', $baseName . 'Guide']
+            && findGaugeFormElement($sections[$baseName . 'Typography'], $prefix . 'JSLiveFontSizePercent') !== null
+            && findGaugeFormElement($sections[$baseName . 'Layout'], $prefix . 'JSLiveShowTooltip') !== null
+            && ($prefix === '' || (findGaugeFormElement($sections['IPSViewDesignerOutput'], 'EnableIPSView') !== null
+                && findGaugeFormElement($sections['IPSViewDesignerStyle'], 'IPSViewUseTileDesign') !== null)),
+            'Imported ' . $name . ' must keep the common ' . $panel . ' section order and output controls.'
+        );
+        $selector = findGaugeFormElement($sections[$expected[array_key_last($expected)]], $prefix . 'JSLiveBackgroundColor');
+        $key = findGaugeFormElement($sections[$baseName . 'Guide'], $prefix . 'JSLiveColorKey');
         $svg = base64_decode(substr($key['image'], strlen('data:image/svg+xml;base64,')), true);
         $animation = array_column($items, null, 'caption')['Animation'] ?? [];
         $toggle = findGaugeFormElement($animation['items'] ?? [], $prefix . 'JSLiveAnimationEnabled');
@@ -342,7 +353,7 @@ foreach (glob(__DIR__ . '/fixtures/jslive-packages/*.json') as $file) {
         jsliveTargetAssert(
             !isset($key['width']) && str_contains($svg, 'width="400" height="190"')
             && str_contains($svg, '>' . $selector['caption'] . '</text>')
-            && in_array($selector['caption'] . ' sets the background behind the imported chart.', array_column($items, 'caption'), true),
+            && in_array($selector['caption'] . ' sets the background behind the imported chart.', array_column($sections[$baseName . 'Guide'], 'caption'), true),
             'The imported ' . $name . ' must label its ' . $panel . ' color key with the editable field name.'
         );
     }

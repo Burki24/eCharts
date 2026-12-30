@@ -12,6 +12,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartsbarwaterfall).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Beschriftungsoptionen
 
 Die automatische Wertposition folgt weiter dem Vorzeichen des Schritts. Alternativ lässt sich die Position oberhalb, unterhalb, links, rechts oder innerhalb des Balkens festlegen. Ein eigener Abstand von 0 bis 100 px ist möglich.
@@ -158,7 +160,7 @@ Die effektive Einheit muss bei allen Quellen gleich sein.
   für Titel, Achsen, Werte und Raster; „Automatisch“ folgt weiterhin dem Theme;
 - einstellbare Hintergrundfarbe und Deckkraft für IPSView.
 
-In **IPSView-Design** ist **Kacheldesign verwenden** zunächst aktiv. Die
+Unter **Stil, Farben und Schrift** ist **Kacheldesign verwenden** zunächst aktiv. Die
 unabhängigen Designfelder und **Kacheldesign nach IPSView kopieren und
 unabhängig bearbeiten** sind dabei deaktiviert. Deaktivieren Sie den Schalter,
 um eigene IPSView-Farben und Darstellungsoptionen zu wählen. Der Kopierknopf

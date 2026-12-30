@@ -12,9 +12,11 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartsthemeriver).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Zeitraum im Diagramm wechseln
 
-Aktiviere im **Kacheldesigner** die Option **Zeitraumauswahl anzeigen**. In der
+Aktiviere im **Kachel-Designer** die Option **Zeitraumauswahl anzeigen**. In der
 geöffneten Ansicht kannst du dann zwischen den letzten 24 Stunden, 7 Tagen und
 30 Tagen wechseln. Mit der Standardauswahl kehrst du zum konfigurierten
 Zeitraum zurück, auch bei einem festen historischen Von-/Bis-Zeitraum.
@@ -194,7 +196,7 @@ Zusätzlich stehen in beiden Designern folgende Einstellungen zur Verfügung:
   (Standard), Rechtecke, Kreise oder Rauten. Symbolbreite 6–40 px (Standard 25),
   Symbolhöhe 6–30 px (Standard 14) und Eintragsabstand 0–30 px (Standard 10)
   sind wählbar. Bei Platzmangel bleibt die Legende blätterbar.
-- **Typografie und Farben:** Arial (Standard), Verdana, Georgia oder
+- **Schrift** mit Arial (Standard), Verdana, Georgia oder
   nichtproportionale Schrift. Titel, Zeitbeschriftungen, Bandbeschriftungen
   und Legende können jeweils fett oder kursiv sein. Standardmäßig ist nur
   der Titel fett; Kursivschrift ist aus.
@@ -216,7 +218,7 @@ einem Ausschnitt die gezeichnete und konfigurierte Anzahl. Bei deaktivierter
 Bandauswahl werden Anfangssichtbarkeiten ignoriert. Vollständig ausgeblendet
 bedeutet keine erfundenen Beispielbänder; die Legende bleibt verfügbar.
 
-Unter **IPSView-Design** lässt sich eine eigenständige WebContent-Variable
+Unter **IPSView-Designer → Ausgabe und Verbindung** lässt sich eine eigenständige WebContent-Variable
 aktivieren (`IPSViewThemeRiver`, String, nur lesend). Standardmäßig erbt sie
 das Kacheldesign. Für eine unabhängige Gestaltung **Kacheldesign verwenden**
 ausschalten. Der Kopierknopf übernimmt die aktuellen Kachelfelder für die IPSView-Vorschau.

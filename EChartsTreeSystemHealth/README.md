@@ -14,6 +14,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartstreesystemhealth).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Einrichtung und Quellen
 
 Wählen Sie als Wurzel eine Kategorie oder Instanz. Für den gesamten Objektbaum
@@ -111,6 +113,10 @@ Bei konfigurierten Zustandsregeln nennt die Ansicht ausdrücklich diesen
 Teilbaumbezug. Liegen Regeln wegen Tiefe, Sichtbarkeit, Filter, Wurzel oder
 Knotengrenze außerhalb der dargestellten Hierarchie, erscheint ein zusätzlicher
 Hinweis. Ihre Werte werden nicht für den angezeigten Zustand nachgelesen.
+
+Die **Zustandsfarben** für gesunde, warnende und kritische Knoten sind
+unabhängig von **Knoten- und Linienfarben**. Die **Farbzuordnung** zeigt
+die Bereiche für die jeweilige Ausgabe.
 
 Der Kacheldesigner bietet orthogonale oder radiale Anordnung. Für orthogonale
 Bäume sind vier Richtungen verfügbar, für die Verbindungslinien Kurven oder

@@ -14,41 +14,20 @@ final class EChartsDesignerColorGuide
     private const SHEET_WIDTH = 380;
     private const ROW_HEIGHT = 76;
 
-    public static function WithGuides(array $form, string $directory, callable $translate, string $title, string $help): array
+    /** Build the legend in the same order as the final designer, including editable list colors. */
+    public static function Items(array $items, string $directory, callable $translate, string $help): array
     {
         $motif = (string) file_get_contents($directory . '/ColorGuide.svg');
-        foreach ($form['elements'] as &$panel) {
-            $caption = $panel['caption'] ?? '';
-            if (!in_array($caption, ['Tile designer', 'IPSView design'], true)) {
-                continue;
-            }
-            $fields = self::Fields($panel['items'], $translate);
-            $guide = [
-                'type'     => 'ExpansionPanel',
-                'caption'  => $title,
-                'expanded' => false,
-                'items'    => [['type' => 'Label', 'caption' => $help]]
-            ];
-            foreach (array_chunk($fields, 5, true) as $chunk) {
-                $guide['items'][] = ['type' => 'Image',
-                    'image'                 => SVGPreviewHelper::dataUri(self::Sheet($motif, $chunk))];
-            }
-            foreach ($fields as $label) {
-                $guide['items'][] = ['type' => 'Label', 'caption' => $label];
-            }
-            // Keep the existing draft preview last, with all explanatory topics above it.
-            $index = count($panel['items']);
-            foreach ($panel['items'] as $position => $item) {
-                if (($item['type'] ?? '') === 'Image') {
-                    $index = $position;
-                    break;
-                }
-            }
-            array_splice($panel['items'], $index, 0, [$guide]);
+        $fields = self::Fields($items, $translate);
+        $guide = [['type' => 'Label', 'caption' => $help]];
+        foreach (array_chunk($fields, 5, true) as $chunk) {
+            $guide[] = ['type' => 'Image', 'image' => SVGPreviewHelper::dataUri(self::Sheet($motif, $chunk))];
         }
-        unset($panel);
+        foreach ($fields as $label) {
+            $guide[] = ['type' => 'Label', 'caption' => $label];
+        }
 
-        return $form;
+        return $guide;
     }
 
     /** @return array<string, string> Synthetic paint role paired with the localized field caption. */

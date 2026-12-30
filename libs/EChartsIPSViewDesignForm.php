@@ -7,6 +7,7 @@ namespace eCharts;
 use RuntimeException;
 
 require_once __DIR__ . '/EChartsDesignerColorGuide.php';
+require_once __DIR__ . '/EChartsDesignerSections.php';
 
 /** Shared form state for the chart-wide Tile/IPSView design inheritance contract. */
 trait EChartsIPSViewDesignForm
@@ -134,13 +135,10 @@ trait EChartsIPSViewDesignForm
     private static function IndependentDesignControls(array $elements): array
     {
         foreach ($elements as $panel) {
-            if (($panel['caption'] ?? '') !== 'IPSView design') {
-                continue;
-            }
-            foreach ($panel['items'] as $index => $item) {
-                if (($item['name'] ?? '') === self::IPSVIEW_COPY_BUTTON) {
-                    return self::DesignInputs(array_slice($panel['items'], $index));
-                }
+            $inputs = self::DesignInputs($panel['items'] ?? []);
+            if (isset($inputs[self::IPSVIEW_COPY_BUTTON])) {
+                // The same switch and button delimit both the source form and its final nested layout.
+                return array_slice($inputs, array_search(self::IPSVIEW_COPY_BUTTON, array_keys($inputs), true));
             }
         }
         throw new RuntimeException('The IPSView designer is missing.');
@@ -196,7 +194,7 @@ trait EChartsIPSViewDesignForm
     {
         self::WireDesignCopy($form['elements']);
         $form['elements'] = $this->WithAnimationFormSections($form['elements']);
-        $title = $this->TranslateHelperTextFromDirectory(__DIR__, 'DesignerColorGuide', 'title', 'Schematic color key');
+        $designer = new EChartsDesignerSections();
         $help = $this->TranslateHelperTextFromDirectory(
             __DIR__,
             'DesignerColorGuide',
@@ -204,7 +202,14 @@ trait EChartsIPSViewDesignForm
             'Orange marks the area controlled by each field. The examples include optional design modes and use fixed sample colors.'
         );
 
-        return $this->EncodeConfigurationForm(EChartsDesignerColorGuide::WithGuides($form, $moduleDirectory, $this->Translate(...), $title, $help));
+        foreach ($form['elements'] as &$panel) {
+            if (in_array($panel['caption'] ?? '', ['Tile designer', 'IPSView design'], true)) {
+                $panel = $designer->Chart($panel, $moduleDirectory, $this->Translate(...), $help);
+            }
+        }
+        unset($panel);
+
+        return $this->EncodeConfigurationForm($form);
     }
 
     private function RegisterChartBackgroundProperties(): void

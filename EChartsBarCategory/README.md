@@ -12,6 +12,8 @@ Installation: Im **Symcon-Modulstore** nach **eCharts** suchen.
 Alle technischen Felder, Standardwerte und Quellenparameter stehen in der
 [Konfigurationsreferenz](../docs/KONFIGURATION.md#echartsbarcategory).
 
+[Kachel und IPSView gestalten](../README.md#kachel-und-ipsview-gestalten)
+
 ## Einrichtung und Quellen
 
 Die [Library installieren](../README.md#installation-und-erstes-diagramm), eine
@@ -106,6 +108,11 @@ automatische Farben folgen dem Theme. Balkenbreite, Gitter und Rundung sind
 ebenfalls einstellbar.
 
 ## Kachel, IPSView und Vorschau
+
+**Farben** enthält Theme, Diagrammhintergrund und Titelfarbe der Kachel.
+Unter **Balkenfüllung und Muster** bleiben die Farben für niedrige, mittlere
+und hohe Werte getrennt einstellbar. **Diagrammfarben** enthält unter anderem
+die Farben für Achsen und Raster.
 
 IPSView verwendet standardmäßig das Kacheldesign. Für eigene Werte zuerst
 **Kacheldesign verwenden** ausschalten. Der Kopierknopf übernimmt die aktuellen Kachelfelder in den

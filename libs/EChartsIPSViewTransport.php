@@ -31,74 +31,6 @@ trait EChartsIPSViewTransport
         $this->RegisterAttributeString(self::ECHARTS_IPSVIEW_CHANNEL_ATTRIBUTE, '');
     }
 
-    /** Follow the physical parent independently of source and toolkit subscriptions. */
-    private function ObserveEChartsGateway(bool $initializing = true): bool
-    {
-        $old = (int) $this->GetBuffer('EChartsGatewayID');
-        $parent = (int) (IPS_GetInstance($this->InstanceID)['ConnectionID'] ?? 0);
-        $messages = $this->GetMessageList();
-        if ($old > 0 && $old !== $parent && in_array(IM_CHANGESTATUS, $messages[$old] ?? [], true)) {
-            $this->UnregisterMessage($old, IM_CHANGESTATUS);
-        }
-        foreach ([FM_CONNECT, FM_DISCONNECT] as $message) {
-            if (!in_array($message, $messages[$this->InstanceID] ?? [], true)) {
-                $this->RegisterMessage($this->InstanceID, $message);
-            }
-        }
-        if ($parent > 0 && IPS_InstanceExists($parent) && !in_array(IM_CHANGESTATUS, $messages[$parent] ?? [], true)) {
-            $this->RegisterMessage($parent, IM_CHANGESTATUS);
-        }
-
-        // Subscribe before sampling. Queued notifications must use the current connection.
-        $active = IPS_GetKernelRunlevel() === KR_READY && $parent > 0 && $this->HasActiveParent() ? '1' : '0';
-        $changed = $old !== $parent || $this->GetBuffer('EChartsGatewayActive') !== $active;
-        $this->SetBuffer('EChartsGatewayID', (string) $parent);
-        $this->SetBuffer('EChartsGatewayActive', $active);
-        if ($changed || $initializing) {
-            // The startup path publishes a live state before it stores its own fresh page.
-            $this->SetBuffer('EChartsIPSViewRecovery', '');
-        }
-        return $changed;
-    }
-
-    /** A brief outage during page generation may already be over when MessageSink runs. */
-    private function EChartsGatewayAvailable(): bool
-    {
-        if ($this->HasActiveParent()) {
-            return true;
-        }
-        if ($this->GetBuffer('EChartsGatewayActive') === '1') {
-            $this->SetBuffer('EChartsGatewayActive', 'pending');
-        }
-        return false;
-    }
-
-    /** Reuse each chart's startup path only on kernel start or a real gateway transition. */
-    private function ShouldInitializeECharts(int $sender, int $message): bool
-    {
-        $started = $sender === 0 && $message === IPS_KERNELSTARTED;
-        $connection = $sender === $this->InstanceID && in_array($message, [FM_CONNECT, FM_DISCONNECT], true);
-        $status = $message === IM_CHANGESTATUS && $sender > 0 && $sender === (int) $this->GetBuffer('EChartsGatewayID');
-        if (!$started && !$connection && !$status) {
-            return false;
-        }
-        $changed = $this->ObserveEChartsGateway($started);
-        return IPS_GetKernelRunlevel() === KR_READY && ($started || $changed);
-    }
-
-    /** Only a successful write can change the recovery marker. Preview and transport reads cannot. */
-    private function StoreEChartsIPSViewPage(bool $recovery = false): void
-    {
-        $this->ipsViewRenderFailed = false;
-        if ($this->RegenerateIPSViewHTMLPages()) {
-            $this->SetBuffer('EChartsIPSViewRecovery', $this->ipsViewRenderFailed && !$recovery ? 'pending' : '');
-            if ($recovery && !$this->ipsViewRenderFailed && $this->HasActiveParent()) {
-                // A timer or source message can beat the queued parent status notification.
-                $this->SetBuffer('EChartsGatewayActive', '1');
-            }
-        }
-    }
-
     /** Keeps the common interaction code outside large chart HTML payloads. */
     protected function VisualizationInteractionScriptURL(): string
     {
@@ -273,6 +205,74 @@ trait EChartsIPSViewTransport
             throw $debugFlowException;
         } finally {
             $this->DebugFlowEnd(__FUNCTION__, __LINE__, $debugFlowResult, $debugFlowFailed, false);
+        }
+    }
+
+    /** Follow the physical parent independently of source and toolkit subscriptions. */
+    private function ObserveEChartsGateway(bool $initializing = true): bool
+    {
+        $old = (int) $this->GetBuffer('EChartsGatewayID');
+        $parent = (int) (IPS_GetInstance($this->InstanceID)['ConnectionID'] ?? 0);
+        $messages = $this->GetMessageList();
+        if ($old > 0 && $old !== $parent && in_array(IM_CHANGESTATUS, $messages[$old] ?? [], true)) {
+            $this->UnregisterMessage($old, IM_CHANGESTATUS);
+        }
+        foreach ([FM_CONNECT, FM_DISCONNECT] as $message) {
+            if (!in_array($message, $messages[$this->InstanceID] ?? [], true)) {
+                $this->RegisterMessage($this->InstanceID, $message);
+            }
+        }
+        if ($parent > 0 && IPS_InstanceExists($parent) && !in_array(IM_CHANGESTATUS, $messages[$parent] ?? [], true)) {
+            $this->RegisterMessage($parent, IM_CHANGESTATUS);
+        }
+
+        // Subscribe before sampling. Queued notifications must use the current connection.
+        $active = IPS_GetKernelRunlevel() === KR_READY && $parent > 0 && $this->HasActiveParent() ? '1' : '0';
+        $changed = $old !== $parent || $this->GetBuffer('EChartsGatewayActive') !== $active;
+        $this->SetBuffer('EChartsGatewayID', (string) $parent);
+        $this->SetBuffer('EChartsGatewayActive', $active);
+        if ($changed || $initializing) {
+            // The startup path publishes a live state before it stores its own fresh page.
+            $this->SetBuffer('EChartsIPSViewRecovery', '');
+        }
+        return $changed;
+    }
+
+    /** A brief outage during page generation may already be over when MessageSink runs. */
+    private function EChartsGatewayAvailable(): bool
+    {
+        if ($this->HasActiveParent()) {
+            return true;
+        }
+        if ($this->GetBuffer('EChartsGatewayActive') === '1') {
+            $this->SetBuffer('EChartsGatewayActive', 'pending');
+        }
+        return false;
+    }
+
+    /** Reuse each chart's startup path only on kernel start or a real gateway transition. */
+    private function ShouldInitializeECharts(int $sender, int $message): bool
+    {
+        $started = $sender === 0 && $message === IPS_KERNELSTARTED;
+        $connection = $sender === $this->InstanceID && in_array($message, [FM_CONNECT, FM_DISCONNECT], true);
+        $status = $message === IM_CHANGESTATUS && $sender > 0 && $sender === (int) $this->GetBuffer('EChartsGatewayID');
+        if (!$started && !$connection && !$status) {
+            return false;
+        }
+        $changed = $this->ObserveEChartsGateway($started);
+        return IPS_GetKernelRunlevel() === KR_READY && ($started || $changed);
+    }
+
+    /** Only a successful write can change the recovery marker. Preview and transport reads cannot. */
+    private function StoreEChartsIPSViewPage(bool $recovery = false): void
+    {
+        $this->ipsViewRenderFailed = false;
+        if ($this->RegenerateIPSViewHTMLPages()) {
+            $this->SetBuffer('EChartsIPSViewRecovery', $this->ipsViewRenderFailed && !$recovery ? 'pending' : '');
+            if ($recovery && !$this->ipsViewRenderFailed && $this->HasActiveParent()) {
+                // A timer or source message can beat the queued parent status notification.
+                $this->SetBuffer('EChartsGatewayActive', '1');
+            }
         }
     }
 

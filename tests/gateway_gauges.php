@@ -619,6 +619,11 @@ abstract class IPSModuleStrict
         return $this->timerScripts[$ident];
     }
 
+    public function GetTestVariableID(string $ident): int
+    {
+        return $this->GetIDForIdent($ident);
+    }
+
     protected function RegisterPropertyInteger(string $name, int $default): bool
     {
         $this->properties[$name] ??= $default;
@@ -677,11 +682,6 @@ abstract class IPSModuleStrict
         }
 
         return true;
-    }
-
-    public function GetTestVariableID(string $ident): int
-    {
-        return $this->GetIDForIdent($ident);
     }
 
     protected function SetValue(string $ident, mixed $value): bool

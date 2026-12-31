@@ -16,6 +16,7 @@ Die Dateien in diesem Verzeichnis stammen aus dem gemeinsamen Repository
 | `SVGPreviewHelper.php` | 1.0.0 | `14313a55020df27931e1ffe071fa599a39152493c6305ab2ef5322922981817b` |
 | `VariablePresentationNormalizationHelper.php` | 1.0.4 | `3f3e3043ed79b469cd7da0f81e464d097e5d526e96b0c04f8740198f653b09a2` |
 | `VariableSearchHelper.php` | 1.0.0 | `f7f18b03a320578ecb2ffd816879df2e280e0d96c18cac27320198c73b564f22` |
+| `VisuToolkitHelper.php` | 1.1.0 | `dc0544c1a2a3f78dfc2253cf17f9605e41eb53ba8dbdb85fe3f8f917a7d759dc` |
 | `VisualizationThemeConfigurationHelper.php` | 1.0.4 | `af5beb5be9be1e7f055751c06e890eca3896627659ba772478b4a626c08bcd93` |
 | `VisualizationThemeHelper.php` | 1.1.2 | `ffd5ba38a26191fd40c5900f8338ae520fa12904474493712eac7975304f4672` |
 

@@ -63,6 +63,7 @@
     function buildOption(model, id) {
         var calendar = model.calendar;
         var style = calendar.style;
+        if (toolkit) { style = toolkit.style(style); }
         var colors = colorsFor(id);
         var data = calendar.data || [];
         var values = data.map(function (cell) { return cell.value; });

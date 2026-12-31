@@ -5,8 +5,8 @@
             "de": "Für einen deckenden Diagrammhintergrund „An IPSView-Hintergrund anpassen“ ausschalten. Bei eingeschalteter Anpassung gelten die Hintergrundfarbe und Hintergrunddeckkraft des Widgets."
         },
         "toolkit": {
-            "en": "The toolkit supplies automatic colors. Individual colors take priority. IPSView follows the tile when using its design.",
-            "de": "Das Toolkit liefert die automatischen Farben. Einzeln gewählte Farben haben Vorrang. Bei „Kacheldesign verwenden“ übernimmt IPSView die Farben der Kachel."
+            "en": "The toolkit replaces automatic colors and matching chart defaults. Other colors stay in place. IPSView follows the tile when using its design.",
+            "de": "Das Toolkit ersetzt automatische Farben und passende Standardfarben des Diagramms. Abweichende Farben bleiben erhalten. Bei „Kacheldesign verwenden“ übernimmt IPSView die Farben der Kachel."
         },
         "toolkitImport": {
             "en": "Imported colors stay unchanged. The toolkit highlights warnings and errors.",

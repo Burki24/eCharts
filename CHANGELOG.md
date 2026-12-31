@@ -4,7 +4,9 @@
 
 - Kachel und IPSView können die automatischen Reihenfarben und Akzente aus
   Pittis Visu Toolkit übernehmen. IPSView kann der Kachel folgen oder eine
-  eigene Visu Zentrale verwenden. Individuelle Farben bleiben erhalten.
+  eigene Visu Zentrale verwenden. Auch feste Standardfarben für Kerzen,
+  Farbskalen, unbekannte Zustände und Verbindungsqualität folgen der
+  Zentrale. Abweichende Farben und eigene Reihenfarben bleiben erhalten.
   Bei JSLive-Importen gilt die Auswahl für Warnungen und Fehler.
 - Gespeicherte Einstellungen bleiben erhalten. Die Designer ordnen Farben,
   Schrift und Anzeigeoptionen in allen 30 Diagrammtypen und den sechs

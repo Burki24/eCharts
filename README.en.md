@@ -59,6 +59,12 @@ and controls. Explicit series colors, backgrounds and typography stay in
 place. Imported JSLive charts retain their colors and use the toolkit only
 for warnings and errors.
 
+The toolkit also replaces matching chart defaults for rising and falling
+candles, calendar scales, category and pictorial bar gradients, unknown
+states in calendar pies and state timelines, and Zigbee link quality.
+Each field is compared separately. Choosing the exact default also follows
+the toolkit. Other values and custom gauge colors stay in place.
+
 This option starts off. Missing colors, an unavailable core or switching
 the option off restore the corresponding local colors.
 

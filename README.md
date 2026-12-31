@@ -188,6 +188,22 @@ eigene Auswahl schaltest Du diese Option aus. Beim Kopieren des Kacheldesigns
   JSLive-Importen hebt die Zentrale nur Warnungen und Fehler hervor.
   Die importierten Farben bleiben erhalten.
 
+Auch die folgenden festen Standardfarben folgen der Visu Zentrale, sobald
+Du die Übernahme einschaltest. Du musst die Felder dafür nicht umstellen.
+
+| Diagramm | Farbfelder | Farben aus Visu Toolkit |
+| --- | --- | --- |
+| Kerzendiagramm | Anstieg, Abfall | Erfolg, Fehler |
+| Kalender | Niedriger und hoher Wert | Blau, Rot |
+| Kategorienbalken und Piktogrammbalken | Verlauf von niedrig über mittel bis hoch | Rot, Gelb, Grün |
+| Kalender mit Kreisdiagrammen und Zustandsverlauf | Unbekannter Zustand | Neutral |
+| Zigbee-Netzwerkdiagramm | Schwache, mittlere und starke Verbindung | Fehler, Warnung, Erfolg |
+
+Verglichen wird jedes Feld einzeln. Eine vom Standard abweichende Farbe
+bleibt sichtbar. Wählst Du selbst genau den Standardwert, folgt das Feld
+ebenfalls der Zentrale. Gespeicherte Werte und benutzerdefinierte Farben
+der Messinstrumente bleiben erhalten.
+
 Die Übernahme ist anfangs ausgeschaltet. Fehlt eine Farbe oder fällt die
 Zentrale aus, gelten für die betroffenen Farben wieder die bisherigen
 Einstellungen. Auch nach dem Ausschalten stehen Deine Farben wieder zur Verfügung.

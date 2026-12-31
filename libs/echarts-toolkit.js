@@ -8,7 +8,22 @@ window.SYMC_ECHARTS_TOOLKIT = function (bootstrap) {
     var keys = palette.concat(['info', 'ok', 'warning', 'error', 'event', 'task', 'neutral', 'all']);
     var layer = document.createElement('style');
     document.head.appendChild(layer);
-    var toolkit = {colors: {}, receive: receive};
+    var toolkit = {colors: {}, receive: receive, style: resolveStyle};
+
+    // Keep the original style for later palette changes, including loss of the provider.
+    function resolveStyle(style) {
+        var defaults = options.visuToolkitDefaults || {};
+        var resolved = style;
+        Object.keys(defaults).forEach(function (name) {
+            var entry = defaults[name];
+            var color = toolkit.colors[entry[1]];
+            if (color && typeof style[name] === 'string' && style[name].toUpperCase() === entry[0]) {
+                if (resolved === style) { resolved = Object.assign({}, style); }
+                resolved[name] = color;
+            }
+        });
+        return resolved;
+    }
 
     function apply(input) {
         var colors = {};

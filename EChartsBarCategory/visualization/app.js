@@ -174,6 +174,7 @@
         var design = window.SYMC_ECHARTS_DESIGN || {};
         var bar = model.bar || {};
         var style = bar.style || {};
+        if (toolkit) { style = toolkit.style(style); }
         var pattern = style.barFillMode === 'svg' && !style.barPatternPreset
             ? barPatterns.resolve(style.barPatternImage, style.barSVGSizePercent, style.barPatternAspectRatio)
             : null;

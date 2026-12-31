@@ -459,6 +459,10 @@ trait EChartsIPSViewDesignForm
         $colors = $this->ChartToolkitColors($ipsView);
         if ($colors !== null) {
             $configuration['options']['visuToolkit'] = $colors;
+            $defaults = $this->ChartToolkitDefaults();
+            if ($defaults) {
+                $configuration['options']['visuToolkitDefaults'] = $defaults;
+            }
             $configuration['replacements']['{{ECHARTS_DESIGN_SCRIPT}}'] .= EChartsAsset::ToolkitJavaScript();
         }
         return $this->RenderVisualizationHTMLPage($ipsView, $configuration);

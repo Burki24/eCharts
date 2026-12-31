@@ -40,6 +40,45 @@ trait EChartsVisuToolkit
         return self::IPSVIEW_STYLE_SOURCE_CUSTOM;
     }
 
+    /** Only chart-level design fields participate. Keep source colors and custom gauge modes intact. */
+    private function ChartToolkitRole(string $name): ?string
+    {
+        $ramp = $this instanceof \EChartsBarCategory || $this instanceof \EChartsPictorialBar;
+        return match ($name) {
+            'HealthyColor', 'IncreaseColor', 'RiseColor', 'LqiHighColor' => 'ok',
+            'CriticalColor', 'DecreaseColor', 'FallColor', 'LqiLowColor' => 'error',
+            'LqiMidColor', 'WarningColor'                                => 'warning',
+            'UnknownColor', 'EmptyCellColor', 'DojiColor'                => 'neutral',
+            'StartColor'                                                 => 'info',
+            'TotalColor'                                                 => 'all',
+            'LowColor'                                                   => $ramp ? 'red' : 'blue',
+            'MiddleColor'                                                => 'yellow',
+            'HighColor'                                                  => $ramp ? 'green' : 'red',
+            default                                                      => null
+        };
+    }
+
+    private function ChartDesignDefaults(): array
+    {
+        return defined(self::class . '::DESIGN_DEFAULTS') ? self::DESIGN_DEFAULTS : [];
+    }
+
+    /** @return array<string, array{string, string}> Registered hex default and toolkit role by renderer field. */
+    private function ChartToolkitDefaults(): array
+    {
+        $defaults = [];
+        foreach ($this->ChartDesignDefaults() as $name => $color) {
+            if (!is_int($color) || $color < 0 || !str_ends_with($name, 'Color')) {
+                continue;
+            }
+            $role = $this->ChartToolkitRole($name);
+            if ($role !== null) {
+                $defaults[lcfirst($name)] = [EChartsAsset::ColorToHex($color), $role];
+            }
+        }
+        return $defaults;
+    }
+
     private function ChartToolkitForm(array $form, array $tileColors, array $ipsColors): array
     {
         if (!$tileColors && !$ipsColors) {
@@ -66,7 +105,7 @@ trait EChartsVisuToolkit
                 }
                 $hint = $imported
                     ? $this->TranslateHelperTextFromDirectory(__DIR__, 'DesignerColorGuide', 'toolkitImport', 'Imported colors stay unchanged. The toolkit highlights warnings and errors.')
-                    : $this->TranslateHelperTextFromDirectory(__DIR__, 'DesignerColorGuide', 'toolkit', 'The toolkit supplies automatic colors. Individual colors take priority. IPSView follows the tile when using its design.');
+                    : $this->TranslateHelperTextFromDirectory(__DIR__, 'DesignerColorGuide', 'toolkit', 'The toolkit replaces automatic colors and matching chart defaults. Other colors stay in place. IPSView follows the tile when using its design.');
                 $section['items'] = [$items[0], ['type' => 'Label', 'caption' => $hint], ...array_slice($items, 1), ...$section['items']];
             }
             unset($section);

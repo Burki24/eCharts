@@ -66,6 +66,20 @@ $linked = \eCharts\EChartsAsset::ThemePreviewPalette('auto', ['blue' => '#112233
 assertGatewayGauge($linked['accent'] === '#887766' && $linked['seriesColors'][0] === '#112233' && $linked['seriesColors'][1] === $original['seriesColors'][1], 'A partial palette preserves other preview colors.');
 echo "Visu Toolkit chart sources, inheritance, live updates and fallback verified.\n";
 
+$GLOBALS['testChartPalettes'][9001]['palette'] += ['yellow' => '#AAB011'];
+$GLOBALS['testChartPalettes'][9001]['palette']['red'] = '#A10102';
+$GLOBALS['testChartPalettes'][9001]['roles']['neutral'] = '#A2A3A4';
+$expectedColors = $GLOBALS['testChartPalettes'][9001]['palette'] + $GLOBALS['testChartPalettes'][9001]['roles'];
+$gradient = ['LowColor' => 'red', 'MiddleColor' => 'yellow', 'HighColor' => 'green'];
+$expectedDefaults = [
+    'EChartsBarCategory'   => $gradient,
+    'EChartsPictorialBar'  => $gradient,
+    'EChartsCalendar'      => ['LowColor' => 'blue', 'HighColor' => 'red'],
+    'EChartsCandlestick'   => ['RiseColor' => 'ok', 'FallColor' => 'error'],
+    'EChartsCalendarPie'   => ['UnknownColor' => 'neutral'],
+    'EChartsStateTimeline' => ['UnknownColor' => 'neutral'],
+    'EChartsGraphZ2M'      => ['LqiLowColor' => 'error', 'LqiMidColor' => 'warning', 'LqiHighColor' => 'ok']
+];
 $families = 0;
 foreach (glob(dirname(__DIR__) . '/ECharts*/visualization/index.html') as $template) {
     $directory = dirname($template, 2);
@@ -84,7 +98,26 @@ foreach (glob(dirname(__DIR__) . '/ECharts*/visualization/index.html') as $templ
         $selector = findGaugeFormElement($fields, $name);
         assertGatewayGauge(in_array(9001, array_column($selector['options'], 'value'), true), "$family offers $name.");
     }
+    $expected = [];
+    foreach ($expectedDefaults[$family] ?? [] as $field => $role) {
+        $default = $settings[$field];
+        assertGatewayGauge($settings['IPSView' . $field] === $default, "$family $field uses the same legacy default.");
+        $expected[lcfirst($field)] = [sprintf('#%06X', $default), $role];
+        $preview = new ReflectionMethod($instance, 'BarPreviewValue');
+        foreach ([false, true] as $ipsView) {
+            $value = $preview->invoke($instance, [], $field, 'integer', $ipsView);
+            assertGatewayGauge(sprintf('#%06X', $value) === $expectedColors[$role], "$family $field preview follows $role.");
+            assertGatewayGauge($preview->invoke($instance, [$field => 0], $field, 'integer', $ipsView) === 0, 'Explicit black must survive inheritance.');
+        }
+        $draft = ['IPSViewUseTileDesign' => false, 'IPSView' . $field => 0x112233];
+        assertGatewayGauge($preview->invoke($instance, $draft, $field, 'integer', true) === 0x112233, 'Keep independent draft colors.');
+        assertGatewayGauge($preview->invoke($instance, ['IPSViewUseTileDesign' => false], $field, 'integer', true) === $default, 'Unlinked IPSView retains its default.');
+        assertGatewayGauge($instance->GetTestProperties()[$field] === $default, 'Palette changes must never rewrite the saved field.');
+    }
     foreach ([$instance->GetVisualizationTile(), $instance->GetIPSViewHTML()] as $html) {
+        preg_match('/window\.SYMC_VISUALIZATION = (.*?);<\/script>/s', $html, $matches);
+        $options = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR)['options'];
+        assertGatewayGauge(($options['visuToolkitDefaults'] ?? []) == $expected, "$family maps only the expected fixed defaults.");
         assertGatewayGauge($read($html)['blue'] === '#4488DD' && str_contains($html, 'window.SYMC_ECHARTS_TOOLKIT = function'), "$family includes the selected source and renderer.");
     }
     $families++;

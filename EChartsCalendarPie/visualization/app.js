@@ -50,6 +50,7 @@
     }
     function buildOption(model, id) {
         var calendar = model.calendarPie, style = calendar.style || {}, colors = colorsFor(id);
+        if (toolkit) { style = toolkit.style(style); }
         var days = calendar.days || [], categories = calendar.categories || [];
         var partialEnabled = calendar.mode !== 'states' && calendar.showIncompleteDays === true;
         function showsPie(day) {

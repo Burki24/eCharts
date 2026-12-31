@@ -89,6 +89,7 @@ class EChartsBarCategory extends IPSModuleStrict
     private const ORIENTATIONS = ['vertical', 'horizontal'];
     private const SORT_ORDERS = ['configured', 'ascending', 'descending'];
     private const BAR_FILL_MODES = ['solid', 'svg', 'gradient'];
+    private const DESIGN_DEFAULTS = ['LowColor' => 0xFF0000, 'MiddleColor' => 0xFFFF00, 'HighColor' => 0x00FF00];
     private const MODEL_TOO_LARGE = 'The Category Bar model is too large. Simplify the SVG pattern.';
     private const TEXT_FONTS = [
         'TitleFontSizePercent' => 'Title size', 'LegendFontSizePercent' => 'Legend size',
@@ -1157,9 +1158,9 @@ class EChartsBarCategory extends IPSModuleStrict
         $this->RegisterPropertyInteger($prefix . 'BarSVGSizePercent', 100);
         $this->RegisterPropertyFloat($prefix . 'ColorMinimum', 0.0);
         $this->RegisterPropertyFloat($prefix . 'ColorMaximum', 100.0);
-        $this->RegisterPropertyInteger($prefix . 'LowColor', 0xFF0000);
-        $this->RegisterPropertyInteger($prefix . 'MiddleColor', 0xFFFF00);
-        $this->RegisterPropertyInteger($prefix . 'HighColor', 0x00FF00);
+        foreach (self::DESIGN_DEFAULTS as $field => $default) {
+            $this->RegisterPropertyInteger($prefix . $field, $default);
+        }
         $this->RegisterBarTypography(array_keys(self::TEXT_FONTS), array_keys(self::TEXT_COLORS), $prefix);
         $this->RegisterAnimationProperties($prefix, true, 350, 500);
     }

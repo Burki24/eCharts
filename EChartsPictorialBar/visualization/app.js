@@ -154,6 +154,7 @@
         var colors = colorsFor(theme);
         var bar = model.pictorialBar || {};
         var style = bar.style || {};
+        if (toolkit) { style = toolkit.style(style); }
         var items = (bar.data || []).slice();
         if (style.sortOrder === 'ascending' || style.sortOrder === 'descending') {
             items.sort(function (a,b) { return (style.sortOrder === 'ascending' ? a.value-b.value : b.value-a.value) || a.order-b.order; });

@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 const IM_CHANGESETTINGS = 10506;
-const IM_CHANGESTATUS = 10505;
 const OM_UNREGISTER = 10402;
 
 function WWXVT_GetColors(int $instanceID): string

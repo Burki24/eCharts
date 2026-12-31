@@ -147,6 +147,7 @@ class EChartsGaugeWind extends IPSModuleStrict
         {
             parent::ApplyChanges();
             $this->ApplyVisuToolkit();
+            $this->ObserveEChartsGateway();
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Wind gauge for IPSView'), 90);
             $this->Initialize();
         }, true);
@@ -250,7 +251,7 @@ class EChartsGaugeWind extends IPSModuleStrict
             if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
                 return;
             }
-            if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
+            if ($this->ShouldInitializeECharts($SenderID, $Message)) {
                 $this->Initialize();
             } elseif ($Message === VM_UPDATE && in_array($SenderID, $this->ConfiguredVariableIDs(), true)) {
                 $this->PublishVisualizationState();
@@ -300,7 +301,7 @@ class EChartsGaugeWind extends IPSModuleStrict
         }
         $this->SynchronizeSourceReferences();
         $this->PublishVisualizationState();
-        $this->RegenerateIPSViewHTMLPages();
+        $this->StoreEChartsIPSViewPage();
     }
 
     /** @return list<int> */
@@ -376,7 +377,7 @@ class EChartsGaugeWind extends IPSModuleStrict
                 $rotor = $ipsViewRotor;
             }
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             throw new DomainException(self::NO_GATEWAY, 203);
         }
         $directionID = $this->ReadPropertyInteger('DirectionVariableID');

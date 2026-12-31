@@ -156,6 +156,7 @@ class EChartsCandlestick extends IPSModuleStrict
         try {
             parent::ApplyChanges();
             $this->ApplyVisuToolkit();
+            $this->ObserveEChartsGateway();
             $this->SetBuffer('CandlestickCache', '');
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Candlestick for IPSView'), 90);
             $this->Initialize();
@@ -414,7 +415,7 @@ class EChartsCandlestick extends IPSModuleStrict
             if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
                 return;
             }
-            if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
+            if ($this->ShouldInitializeECharts($SenderID, $Message)) {
                 $this->Initialize();
                 $this->PublishVisualizationState();
                 $this->PublishIPSViewHTML();
@@ -447,7 +448,7 @@ class EChartsCandlestick extends IPSModuleStrict
             $this->SetViewStatus($error['Status']);
             throw new RuntimeException($error['Message']);
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             $this->SetViewStatus(self::STATUS_PARENT_MISSING);
             throw new RuntimeException('No active EChartsGateway is connected.');
         }
@@ -570,7 +571,7 @@ class EChartsCandlestick extends IPSModuleStrict
             $this->DebugEChartsSetStatus($error['Status']);
             return;
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             $this->WriteAttributeString('LastError', 'No active EChartsGateway is connected.');
             $this->DebugEChartsSetStatus(self::STATUS_PARENT_MISSING);
             return;
@@ -756,7 +757,7 @@ class EChartsCandlestick extends IPSModuleStrict
                 'Too many archive intervals. Choose a shorter range or a longer interval.', 'The archive interval settings are invalid.'
             ], true) ? $configurationError['Message'] : 'Configure valid Candlestick archive variables.');
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             return $this->ErrorState('Connect an active EChartsGateway.');
         }
         try {
@@ -822,7 +823,7 @@ class EChartsCandlestick extends IPSModuleStrict
             }
             try {
                 $this->DebugFlowEvent(__FUNCTION__, __LINE__, 'SENDEN', 'HTML-Ausgabe an die IPSView-Statusvariable übergeben; Dokumentinhalt bleibt geschützt.', ['Ziel' => self::IPSVIEW_OUTPUT_IDENT]);
-                $this->UpdateIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->GetIPSViewHTML());
+                $this->StoreEChartsIPSViewPage();
             } catch (Throwable $exception) {
                 $this->DebugFlowException(__FUNCTION__, __LINE__, $exception);
             }

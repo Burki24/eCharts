@@ -139,6 +139,6 @@ trait EChartsVisuToolkit
             return;
         }
         $this->PushEChartsIPSViewMessage(['type' => 'visu-toolkit-status', 'colors' => $this->ChartToolkitColors(true) ?? []]);
-        $this->RegenerateIPSViewHTMLPages();
+        $this->StoreEChartsIPSViewPage();
     }
 }

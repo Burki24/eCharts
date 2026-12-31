@@ -221,7 +221,7 @@ foreach (glob(__DIR__ . '/fixtures/jslive-packages/*.json') as $file) {
         count($children) === 1 && isset($guards[$children[0]]) && hash_equals($guards[$children[0]], EChartsImportJson::Hash(EChartsJSLiveTargetSnapshot::Output($children[0]))),
         'Output ownership was not sealed by the real module class.'
     );
-    // Reload while the gateway is not ready. Only the registered timer may recover; no second ApplyChanges.
+    // Reload while the gateway is not ready. Exercise timer recovery without delivering a status message.
     if ($count === 1) {
         $canonical = \eCharts\EChartsJSLiveOwnership::Canonical($object['ObjectInfo']);
         IPS_SetInfo($id, $canonical);
@@ -274,6 +274,16 @@ foreach (glob(__DIR__ . '/fixtures/jslive-packages/*.json') as $file) {
     jsliveTargetAssert($device->GetTestStatus() === 102, 'The restored data flow did not recover on the next timer callback.');
 
     if (!isset($families[$name])) {
+        $device->SetTestParentActive(false);
+        $device->MessageSink(time(), 5000, IM_CHANGESTATUS, []);
+        $errorPage = GetValue($outputID);
+        jsliveTargetAssert($device->GetTestStatus() === 298, 'The import must react to parent loss.');
+        $device->SetTestParentActive(true);
+        $device->MessageSink(time(), 5000, IM_CHANGESTATUS, []);
+        jsliveTargetAssert($device->GetTestStatus() === IS_ACTIVE && GetValue($outputID) !== $errorPage
+            && str_contains(GetValue($outputID), $stateRoute[0]) && $device->GetTestProperties() === $propertiesBeforeReload
+            && $device->GetJSLiveOutputGuards() === $outputGuardsBeforeReload, 'Gateway recovery must preserve the imported chart and its channel.');
+
         // Kernel startup remains deferred until IPS_KERNELSTARTED; invalid models never acquire a polling loop.
         $GLOBALS['symconTestVariables'][$outputID]['Value'] = $oldHTML;
         $GLOBALS['symconTestKernelRunlevel'] = KR_READY - 1;

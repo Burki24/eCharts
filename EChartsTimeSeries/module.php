@@ -284,6 +284,7 @@ class EChartsTimeSeries extends IPSModuleStrict
         try {
             parent::ApplyChanges();
             $this->ApplyVisuToolkit();
+            $this->ObserveEChartsGateway();
 
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(
@@ -669,7 +670,7 @@ class EChartsTimeSeries extends IPSModuleStrict
                 $this->DebugFlowException(__FUNCTION__, __LINE__, $exception);
                 $error = $this->GetConfigurationError();
                 $status = $error['Status']
-                    ?? ($this->HasActiveParent() ? self::STATUS_GATEWAY_FAILED : self::STATUS_PARENT_MISSING);
+                    ?? ($this->EChartsGatewayAvailable() ? self::STATUS_GATEWAY_FAILED : self::STATUS_PARENT_MISSING);
 
                 return $debugFlowResult = json_encode([
                     'success' => false,
@@ -754,7 +755,7 @@ class EChartsTimeSeries extends IPSModuleStrict
                 $this->HandleJSLiveImportMessage($SenderID, $Message);
                 return;
             }
-            if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
+            if ($this->ShouldInitializeECharts($SenderID, $Message)) {
                 $this->Initialize();
                 $this->PublishVisualizationState();
                 $this->PublishIPSViewHTML();
@@ -849,7 +850,7 @@ class EChartsTimeSeries extends IPSModuleStrict
             $this->SetViewStatus($error['Status']);
             throw new RuntimeException($error['Message']);
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             $this->SetViewStatus(self::STATUS_PARENT_MISSING);
             throw new RuntimeException('No active EChartsGateway is connected.');
         }
@@ -1015,7 +1016,7 @@ class EChartsTimeSeries extends IPSModuleStrict
             $this->DebugEChartsSetStatus($error['Status']);
             return;
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             $this->WriteAttributeString('LastError', 'No active EChartsGateway is connected.');
             $this->DebugEChartsSetStatus(self::STATUS_PARENT_MISSING);
             return;
@@ -1534,7 +1535,7 @@ class EChartsTimeSeries extends IPSModuleStrict
                 'error'         => $this->Translate($error['Message'])
             ];
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             return [
                 'schemaVersion' => 1,
                 'family'        => 'time-series',
@@ -1616,7 +1617,7 @@ class EChartsTimeSeries extends IPSModuleStrict
 
             try {
                 $this->DebugFlowEvent(__FUNCTION__, __LINE__, 'SENDEN', 'HTML-Ausgabe an die IPSView-Statusvariable übergeben; Dokumentinhalt bleibt geschützt.', ['Ziel' => self::IPSVIEW_OUTPUT_IDENT]);
-                $this->UpdateIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->GetIPSViewHTML());
+                $this->StoreEChartsIPSViewPage();
             } catch (Throwable $exception) {
                 $this->DebugFlowException(__FUNCTION__, __LINE__, $exception);
             }

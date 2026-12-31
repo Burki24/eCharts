@@ -53,12 +53,13 @@ trait EChartsJSLiveStandalone
         {
             parent::ApplyChanges();
             $this->ApplyVisuToolkit();
+            $this->ObserveEChartsGateway();
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Chart for IPSView'), 90);
             $this->InitializeJSLiveImport();
             if (IPS_GetKernelRunlevel() === KR_READY) {
                 $this->RefreshJSLiveImport();
                 if ($this->IsIPSViewHTMLPageEnabled()) {
-                    $this->UpdateIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->GetIPSViewHTML());
+                    $this->StoreEChartsIPSViewPage();
                 }
             }
         }, true);

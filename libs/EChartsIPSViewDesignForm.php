@@ -446,6 +446,9 @@ trait EChartsIPSViewDesignForm
     /** @param array<string, mixed> $configuration */
     private function RenderChartPage(bool $ipsView, array $configuration): string
     {
+        if ($ipsView) {
+            $this->ipsViewRenderFailed = ($configuration['state']['status'] ?? null) === 'error';
+        }
         if (!($ipsView && $this->ReadPropertyBoolean('IPSViewAdaptToBackground'))) {
             $style = $ipsView ? 'ipsViewStyle' : 'visualizationTheme';
             $color = $this->EffectiveChartBackgroundColor($ipsView);

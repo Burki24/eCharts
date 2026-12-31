@@ -146,6 +146,7 @@ class EChartsTreemap extends IPSModuleStrict
         try {
             parent::ApplyChanges();
             $this->ApplyVisuToolkit();
+            $this->ObserveEChartsGateway();
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Treemap for IPSView'), 90);
             $this->Initialize();
@@ -351,7 +352,7 @@ class EChartsTreemap extends IPSModuleStrict
             if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
                 return;
             }
-            if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
+            if ($this->ShouldInitializeECharts($SenderID, $Message)) {
                 $this->Initialize();
                 $this->PublishVisualizationState();
                 $this->PublishIPSViewHTML();
@@ -505,7 +506,7 @@ class EChartsTreemap extends IPSModuleStrict
             $this->DebugEChartsSetStatus($error['Status']);
             throw new RuntimeException($error['Message']);
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             $this->DebugEChartsSetStatus(self::STATUS_PARENT_MISSING);
             throw new RuntimeException('No active EChartsGateway is connected.');
         }
@@ -588,7 +589,7 @@ class EChartsTreemap extends IPSModuleStrict
             $this->DebugEChartsSetStatus($error['Status']);
             return;
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             $this->WriteAttributeString('LastError', 'No active EChartsGateway is connected.');
             $this->DebugEChartsSetStatus(self::STATUS_PARENT_MISSING);
             return;
@@ -724,7 +725,7 @@ class EChartsTreemap extends IPSModuleStrict
         if ($this->GetConfigurationError() !== null) {
             return $this->ErrorState('Configure valid Treemap variables.');
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             return $this->ErrorState('Connect an active EChartsGateway.');
         }
         try {
@@ -788,7 +789,7 @@ class EChartsTreemap extends IPSModuleStrict
             }
             try {
                 $this->DebugFlowEvent(__FUNCTION__, __LINE__, 'SENDEN', 'HTML-Ausgabe an die IPSView-Statusvariable übergeben; Dokumentinhalt bleibt geschützt.', ['Ziel' => self::IPSVIEW_OUTPUT_IDENT]);
-                $this->UpdateIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->GetIPSViewHTML());
+                $this->StoreEChartsIPSViewPage();
             } catch (Throwable $exception) {
                 $this->DebugFlowException(__FUNCTION__, __LINE__, $exception);
             }

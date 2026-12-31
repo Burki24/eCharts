@@ -145,6 +145,7 @@ class EChartsBarCategory extends IPSModuleStrict
         try {
             parent::ApplyChanges();
             $this->ApplyVisuToolkit();
+            $this->ObserveEChartsGateway();
 
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(
@@ -302,7 +303,7 @@ class EChartsBarCategory extends IPSModuleStrict
                 $this->DebugEChartsSetStatus($configurationError['Status']);
                 throw new RuntimeException($configurationError['Message']);
             }
-            if (!$this->HasActiveParent()) {
+            if (!$this->EChartsGatewayAvailable()) {
                 $this->DebugEChartsSetStatus(self::STATUS_PARENT_MISSING);
                 throw new RuntimeException('No active EChartsGateway is connected.');
             }
@@ -469,7 +470,7 @@ class EChartsBarCategory extends IPSModuleStrict
             if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
                 return;
             }
-            if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
+            if ($this->ShouldInitializeECharts($SenderID, $Message)) {
                 $this->Initialize();
                 $this->PublishVisualizationState();
                 $this->PublishIPSViewHTML();
@@ -881,7 +882,7 @@ class EChartsBarCategory extends IPSModuleStrict
 
             return;
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             $this->WriteAttributeString('LastError', 'No active EChartsGateway is connected.');
             $this->DebugEChartsSetStatus(self::STATUS_PARENT_MISSING);
 
@@ -1006,7 +1007,7 @@ class EChartsBarCategory extends IPSModuleStrict
                 'error'         => 'Configure valid Category Bar sources.'
             ];
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             return [
                 'schemaVersion' => 1,
                 'family'        => 'bar',
@@ -1092,7 +1093,7 @@ class EChartsBarCategory extends IPSModuleStrict
             }
             try {
                 $this->DebugFlowEvent(__FUNCTION__, __LINE__, 'SENDEN', 'HTML-Ausgabe an die IPSView-Statusvariable übergeben; Dokumentinhalt bleibt geschützt.', ['Ziel' => self::IPSVIEW_OUTPUT_IDENT]);
-                $this->UpdateIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->GetIPSViewHTML());
+                $this->StoreEChartsIPSViewPage();
             } catch (Throwable $exception) {
                 $this->DebugFlowException(__FUNCTION__, __LINE__, $exception);
             }

@@ -1,5 +1,11 @@
 # Unveröffentlicht
 
+## Behoben
+
+- Nach einem Modulupdate oder Symcon-Neustart aktualisieren sich Kachel und
+  gespeicherte IPSView-Seite automatisch, sobald das Gateway wieder aktiv
+  ist. Eine Änderung der Diagrammeinstellungen ist dafür nicht mehr nötig.
+
 ## Verbessert
 
 - Kachel und IPSView können die automatischen Reihenfarben und Akzente aus

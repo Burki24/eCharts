@@ -249,6 +249,7 @@ class EChartsScatter extends IPSModuleStrict
         try {
             parent::ApplyChanges();
             $this->ApplyVisuToolkit();
+            $this->ObserveEChartsGateway();
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Scatter for IPSView'), 90);
             $this->Initialize();
             if (IPS_GetKernelRunlevel() === KR_READY) {
@@ -605,7 +606,7 @@ class EChartsScatter extends IPSModuleStrict
             if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
                 return;
             }
-            if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
+            if ($this->ShouldInitializeECharts($SenderID, $Message)) {
                 $this->Initialize();
                 $this->PublishVisualizationState();
                 $this->PublishIPSViewHTML();
@@ -960,7 +961,7 @@ class EChartsScatter extends IPSModuleStrict
             $this->SetViewStatus($error['Status']);
             throw new RuntimeException($error['Message']);
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             $this->SetViewStatus(self::STATUS_PARENT_MISSING);
             throw new RuntimeException('No active EChartsGateway is connected.');
         }
@@ -1092,7 +1093,7 @@ class EChartsScatter extends IPSModuleStrict
             $this->DebugEChartsSetStatus($error['Status']);
             return;
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             $this->WriteAttributeString('LastError', 'No active EChartsGateway is connected.');
             $this->DebugEChartsSetStatus(self::STATUS_PARENT_MISSING);
             return;
@@ -1330,7 +1331,7 @@ class EChartsScatter extends IPSModuleStrict
             return ['schemaVersion' => 1, 'family' => 'scatter', 'status' => 'error',
                 'chart'             => null, 'error' => 'Configure X and Y archive sources.'];
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             return ['schemaVersion' => 1, 'family' => 'scatter', 'status' => 'error',
                 'chart'             => null, 'error' => 'Connect an active EChartsGateway.'];
         }
@@ -1390,7 +1391,7 @@ class EChartsScatter extends IPSModuleStrict
             }
             try {
                 $this->DebugFlowEvent(__FUNCTION__, __LINE__, 'SENDEN', 'HTML-Ausgabe an die IPSView-Statusvariable übergeben; Dokumentinhalt bleibt geschützt.', ['Ziel' => self::IPSVIEW_OUTPUT_IDENT]);
-                $this->UpdateIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->GetIPSViewHTML());
+                $this->StoreEChartsIPSViewPage();
             } catch (Throwable $exception) {
                 $this->DebugFlowException(__FUNCTION__, __LINE__, $exception);
             }

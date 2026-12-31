@@ -208,7 +208,7 @@ trait EChartsJSLiveTarget
                 $this->RegisterMessage($id, VM_UPDATE);
             }
             $this->WriteAttributeString('JSLiveSourceReferences', json_encode($ids, JSON_THROW_ON_ERROR));
-            if (!$this->HasActiveParent()) {
+            if (!$this->EChartsGatewayAvailable()) {
                 throw new RuntimeException('PARENT_MISSING');
             }
             $this->SetSummary($this->JSLiveText('Imported JSLive chart'));
@@ -253,8 +253,12 @@ trait EChartsJSLiveTarget
 
     protected function RenderJSLiveImportPage(bool $ipsView): string
     {
+        $state = $this->BuildJSLiveImportState($ipsView);
+        if ($ipsView) {
+            $this->ipsViewRenderFailed = $state['status'] === 'error';
+        }
         return EChartsJSLivePage::Render(
-            $this->BuildJSLiveImportState($ipsView),
+            $state,
             $ipsView,
             $this->ResponsiveVisualizationLayoutOptions(!$ipsView),
             $ipsView ? $this->EChartsIPSViewTransportOptions() : null,
@@ -265,10 +269,10 @@ trait EChartsJSLiveTarget
 
     protected function HandleJSLiveImportMessage(int $sender, int $message): void
     {
-        if ($sender === 0 && $message === IPS_KERNELSTARTED) {
+        if ($this->ShouldInitializeECharts($sender, $message)) {
             $this->InitializeJSLiveImport();
             $this->RefreshJSLiveImport();
-            $this->RegenerateIPSViewHTMLPages();
+            $this->StoreEChartsIPSViewPage();
         }
         // Current values and running archive windows refresh at the bounded configured cadence;
         // VM_UPDATE subscriptions identify sources without re-reading all archives for each individual event.

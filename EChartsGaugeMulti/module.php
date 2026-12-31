@@ -238,6 +238,7 @@ class EChartsGaugeMulti extends IPSModuleStrict
         try {
             parent::ApplyChanges();
             $this->ApplyVisuToolkit();
+            $this->ObserveEChartsGateway();
 
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Gauge for IPSView'), 90);
@@ -455,7 +456,7 @@ class EChartsGaugeMulti extends IPSModuleStrict
                 $this->DebugEChartsSetStatus($configurationError['Status']);
                 throw new RuntimeException($configurationError['Message']);
             }
-            if (!$this->HasActiveParent()) {
+            if (!$this->EChartsGatewayAvailable()) {
                 $this->DebugEChartsSetStatus(self::STATUS_PARENT_MISSING);
                 throw new RuntimeException('No active EChartsGateway is connected.');
             }
@@ -598,7 +599,7 @@ class EChartsGaugeMulti extends IPSModuleStrict
             if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
                 return;
             }
-            if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
+            if ($this->ShouldInitializeECharts($SenderID, $Message)) {
                 $this->Initialize();
                 $this->PublishVisualizationState();
                 $this->PublishIPSViewHTML();
@@ -702,7 +703,7 @@ class EChartsGaugeMulti extends IPSModuleStrict
             return;
         }
 
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             $this->WriteAttributeString('LastError', 'No active EChartsGateway is connected.');
             $this->DebugEChartsSetStatus(self::STATUS_PARENT_MISSING);
             return;
@@ -1241,7 +1242,7 @@ class EChartsGaugeMulti extends IPSModuleStrict
                     : 'Configure 2 to 32 unique numeric sources.'
             ];
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             return [
                 'schemaVersion' => 1,
                 'family'        => 'gauge',
@@ -1328,7 +1329,7 @@ class EChartsGaugeMulti extends IPSModuleStrict
 
             try {
                 $this->DebugFlowEvent(__FUNCTION__, __LINE__, 'SENDEN', 'HTML-Ausgabe an die IPSView-Statusvariable übergeben; Dokumentinhalt bleibt geschützt.', ['Ziel' => self::IPSVIEW_OUTPUT_IDENT]);
-                $this->UpdateIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->GetIPSViewHTML());
+                $this->StoreEChartsIPSViewPage();
             } catch (Throwable $exception) {
                 $this->DebugFlowException(__FUNCTION__, __LINE__, $exception);
             }

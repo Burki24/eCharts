@@ -166,6 +166,7 @@ class EChartsHeatmap extends IPSModuleStrict
         try {
             parent::ApplyChanges();
             $this->ApplyVisuToolkit();
+            $this->ObserveEChartsGateway();
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Heatmap for IPSView'), 90);
             $this->Initialize();
@@ -419,7 +420,7 @@ class EChartsHeatmap extends IPSModuleStrict
             if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
                 return;
             }
-            if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
+            if ($this->ShouldInitializeECharts($SenderID, $Message)) {
                 $this->Initialize();
                 $this->PublishVisualizationState();
                 $this->PublishIPSViewHTML();
@@ -639,7 +640,7 @@ class EChartsHeatmap extends IPSModuleStrict
             $this->SetViewStatus($error['Status']);
             throw new RuntimeException($error['Message']);
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             $this->SetViewStatus(self::STATUS_PARENT_MISSING);
             throw new RuntimeException('No active EChartsGateway is connected.');
         }
@@ -1078,7 +1079,7 @@ class EChartsHeatmap extends IPSModuleStrict
             $this->DebugEChartsSetStatus($error['Status']);
             return;
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             $this->DebugEChartsSetStatus(self::STATUS_PARENT_MISSING);
             return;
         }
@@ -1184,7 +1185,7 @@ class EChartsHeatmap extends IPSModuleStrict
             return ['schemaVersion' => 1, 'family' => 'heatmap', 'status' => 'error',
                 'chart'             => null, 'error' => $error['Message']];
         }
-        if (!$this->HasActiveParent()) {
+        if (!$this->EChartsGatewayAvailable()) {
             return ['schemaVersion' => 1, 'family' => 'heatmap', 'status' => 'error',
                 'chart'             => null, 'error' => 'Connect an active EChartsGateway.'];
         }
@@ -1244,7 +1245,7 @@ class EChartsHeatmap extends IPSModuleStrict
             }
             try {
                 $this->DebugFlowEvent(__FUNCTION__, __LINE__, 'SENDEN', 'HTML-Ausgabe an die IPSView-Statusvariable übergeben; Dokumentinhalt bleibt geschützt.', ['Ziel' => self::IPSVIEW_OUTPUT_IDENT]);
-                $this->UpdateIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->GetIPSViewHTML());
+                $this->StoreEChartsIPSViewPage();
             } catch (Throwable $exception) {
                 $this->DebugFlowException(__FUNCTION__, __LINE__, $exception);
             }

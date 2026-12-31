@@ -8,6 +8,9 @@ use eCharts\EChartsDataProtocol;
 const IPS_KERNELSTARTED = 10001;
 const VM_UPDATE = 10603;
 const KR_READY = 10103;
+const IM_CHANGESTATUS = 10505;
+const FM_CONNECT = 11101;
+const FM_DISCONNECT = 11102;
 const IM_DELETE = 10502;
 const IS_DELETING = 103;
 const IS_ACTIVE = 102;
@@ -245,6 +248,9 @@ function IPS_GetInstance(int $instanceID): array
     if (isset($GLOBALS['symconTestInstances'][$instanceID])) {
         return $GLOBALS['symconTestInstances'][$instanceID];
     }
+    if ($instanceID !== 5000 && isset($GLOBALS['symconTestModuleObjects'][$instanceID])) {
+        return ['InstanceID' => $instanceID, 'ConnectionID' => 5000, 'InstanceStatus' => IS_ACTIVE];
+    }
     if ($instanceID !== 5000) {
         throw new RuntimeException('Unknown synthetic instance.');
     }
@@ -452,6 +458,7 @@ function GetValue(int $variableID): mixed
 abstract class IPSModuleStrict
 {
     public int $InstanceID = 5000;
+    public int $TestVariableWrites = 0;
 
     public array $DebugMessages = [];
     public bool $FailDebug = false;
@@ -612,6 +619,11 @@ abstract class IPSModuleStrict
         return $this->timerScripts[$ident];
     }
 
+    public function GetTestVariableID(string $ident): int
+    {
+        return $this->GetIDForIdent($ident);
+    }
+
     protected function RegisterPropertyInteger(string $name, int $default): bool
     {
         $this->properties[$name] ??= $default;
@@ -674,6 +686,7 @@ abstract class IPSModuleStrict
 
     protected function SetValue(string $ident, mixed $value): bool
     {
+        $this->TestVariableWrites++;
         $variableID = $this->GetIDForIdent($ident);
         $GLOBALS['symconTestVariables'][$variableID]['Value'] = $value;
 
@@ -1237,6 +1250,10 @@ assertGatewayGauge(
 );
 IPSModuleStrict::$ParentResponder = static fn (string $json): string => $gateway->ForwardData($json);
 
+if (array_slice($argv, 1) === ['--gateway-recovery']) {
+    require __DIR__ . '/gateway_recovery.php';
+    exit(0);
+}
 if (array_slice($argv, 1) === ['--gateway-journal-start']) {
     require __DIR__ . '/gateway_journal_start.php';
     exit(0);

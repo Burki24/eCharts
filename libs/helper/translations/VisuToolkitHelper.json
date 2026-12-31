@@ -1,0 +1,134 @@
+{
+    "schema": 1,
+    "sourceLanguage": "en",
+    "requiredLanguages": [
+        "en",
+        "de"
+    ],
+    "translations": {
+        "source": {
+            "en": "Status colors from Visu Core",
+            "de": "Statusfarben aus Visu Zentrale"
+        },
+        "source_ips": {
+            "en": "Status colors from Visu Core (IPSView)",
+            "de": "Statusfarben aus Visu Zentrale (IPSView)"
+        },
+        "hint": {
+            "en": "Optional. Applied local color changes take priority. Clear the selection to restore the previous colors.",
+            "de": "Optional. Eigene Farbabweichungen haben Vorrang. Auswahl entfernen, um die bisherigen Farben zu verwenden."
+        },
+        "inactive": {
+            "en": "Visu Core is unavailable or incompatible. The previous colors apply. You can clear the selection.",
+            "de": "Visu Zentrale ist nicht verfügbar oder inkompatibel. Die bisherigen Farben gelten. Du kannst die Auswahl entfernen."
+        },
+        "custom": {
+            "en": "Visu Core applies only to the custom IPSView style. Presets and media stay unchanged.",
+            "de": "Visu Zentrale gilt nur für den eigenen IPSView-Stil. Vorlagen und Medien bleiben unverändert."
+        },
+        "applied": {
+            "en": "Applied status colors after saving",
+            "de": "Übernommene Statusfarben nach dem Speichern"
+        },
+        "local": {
+            "en": "Custom color",
+            "de": "Eigene Farbe"
+        },
+        "base": {
+            "en": "Default",
+            "de": "Standard"
+        },
+        "core": {
+            "en": "Visu Core",
+            "de": "Visu Zentrale"
+        },
+        "info": {
+            "en": "Information",
+            "de": "Information"
+        },
+        "ok": {
+            "en": "Success",
+            "de": "Erfolg"
+        },
+        "warning": {
+            "en": "Warning",
+            "de": "Warnung"
+        },
+        "error": {
+            "en": "Error",
+            "de": "Fehler"
+        },
+        "event": {
+            "en": "Event",
+            "de": "Ereignis"
+        },
+        "task": {
+            "en": "Task",
+            "de": "Aufgabe"
+        },
+        "neutral": {
+            "en": "Neutral",
+            "de": "Neutral"
+        },
+        "all": {
+            "en": "All",
+            "de": "Alle"
+        },
+        "green": {
+            "en": "Green",
+            "de": "Grün"
+        },
+        "blue": {
+            "en": "Blue",
+            "de": "Blau"
+        },
+        "yellow": {
+            "en": "Yellow",
+            "de": "Gelb"
+        },
+        "orange": {
+            "en": "Orange",
+            "de": "Orange"
+        },
+        "red": {
+            "en": "Red",
+            "de": "Rot"
+        },
+        "violet": {
+            "en": "Violet",
+            "de": "Violett"
+        },
+        "gray": {
+            "en": "Gray",
+            "de": "Grau"
+        },
+        "brown": {
+            "en": "Brown",
+            "de": "Braun"
+        },
+        "colors": {
+            "en": "Colors from Visu Toolkit",
+            "de": "Farben aus Visu Toolkit"
+        },
+        "disabled": {
+            "en": "Off",
+            "de": "Aus"
+        },
+        "enabled": {
+            "en": "Use Visu Toolkit colors",
+            "de": "Farben übernehmen"
+        },
+        "legacy": {
+            "en": "Previous setting (status colors only)",
+            "de": "Bisherige Einstellung (nur Statusfarben)"
+        },
+        "missing": {
+            "en": "Unavailable",
+            "de": "Nicht verfügbar"
+        },
+        "auto_hint": {
+            "en": "After saving, Visu Toolkit supplies the colors listed below. Other colors and individual markers keep their settings. Switching off restores your colors.",
+            "de": "Nach dem Speichern liefert das Visu Toolkit die hier aufgeführten Farben. Weitere Farben und individuelle Marker behalten ihre Einstellungen. Ausschalten stellt die eigenen Farben wieder her."
+        }
+    }
+}

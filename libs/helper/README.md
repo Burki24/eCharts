@@ -16,8 +16,8 @@ Die Dateien in diesem Verzeichnis stammen aus dem gemeinsamen Repository
 | `SVGPreviewHelper.php` | 1.0.0 | `14313a55020df27931e1ffe071fa599a39152493c6305ab2ef5322922981817b` |
 | `VariablePresentationNormalizationHelper.php` | 1.0.4 | `3f3e3043ed79b469cd7da0f81e464d097e5d526e96b0c04f8740198f653b09a2` |
 | `VariableSearchHelper.php` | 1.0.0 | `f7f18b03a320578ecb2ffd816879df2e280e0d96c18cac27320198c73b564f22` |
-| `VisuToolkitHelper.php` | 1.1.0 | `dc0544c1a2a3f78dfc2253cf17f9605e41eb53ba8dbdb85fe3f8f917a7d759dc` |
-| `VisualizationThemeConfigurationHelper.php` | 1.0.4 | `af5beb5be9be1e7f055751c06e890eca3896627659ba772478b4a626c08bcd93` |
-| `VisualizationThemeHelper.php` | 1.1.2 | `ffd5ba38a26191fd40c5900f8338ae520fa12904474493712eac7975304f4672` |
+| `VisuToolkitHelper.php` | 1.2.1 | `5a6f27943dfb754abb7afa8af990e97563b06453e055afde2c94bf0dfdccbecd` |
+| `VisualizationThemeConfigurationHelper.php` | 1.1.0 | `129dbba3d5346893c9f2d9cce5b1d43996c604b20c55d639018a27a9f654158b` |
+| `VisualizationThemeHelper.php` | 1.2.0 | `96e0683fa45b55de5731cf5c62710ef611dbea2bca211c9b3be2c2a5a3da27a3` |
 
 Die Kopien werden bewusst mit der Library ausgeliefert; zur Laufzeit besteht keine externe Abhängigkeit.

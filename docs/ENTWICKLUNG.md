@@ -44,6 +44,15 @@ Vererbung, getrennten Zentralen, Ausfälle und die Ausgabegrenze. Ergänzend
 prüfen `--design-copy-form` den Übernahmeentwurf und `--jslive-targets`
 die Importpfade. `node tests/visu_toolkit.js` prüft die Farbwechsel im Renderer.
 
+Bei aktivierter Übernahme leitet `ChartToolkitDefaults()` aus den registrierten
+`DESIGN_DEFAULTS` die festen Farbwerte mit einer Toolkit-Zuordnung ab.
+`visuToolkitDefaults` enthält je Feld den ursprünglichen Hexwert und die Rolle.
+Vorschau und Renderer vergleichen das jeweilige Feld mit seinem Standard.
+Die Darstellung verwendet bei jeder Aktualisierung das unveränderte Modell.
+Bei fehlenden Rollen oder einem Ausfall gelten damit wieder die ursprünglichen
+Werte. Ein manuell gewählter identischer Standardwert ist im gespeicherten
+Format nicht unterscheidbar. Eigene Gauge-Farbmodi und Quellen sind ausgenommen.
+
 ## Lokale Browser-Testseiten
 
 Die synthetischen Testseiten setzen mit `browserScripts` aus

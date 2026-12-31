@@ -74,6 +74,7 @@
     }
 
     function lqiColors(style) {
+        if (toolkit) { style = toolkit.style(style); }
         return [style.lqiLowColor || (toolkit && toolkit.colors.error) || '#D9534F', style.lqiMidColor || (toolkit && toolkit.colors.warning) || '#E6B94A', style.lqiHighColor || (toolkit && toolkit.colors.ok) || '#37A873'];
     }
 

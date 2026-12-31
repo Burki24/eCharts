@@ -96,6 +96,7 @@
     }
     function buildOption(model, theme) {
         var timeline = model.stateTimeline || {}, style = timeline.style || {}, rows = timeline.rows || [];
+        if (toolkit) { style = toolkit.style(style); }
         var colors = colorsFor(theme), colorList = colors.seriesColors || [colors.accent];
         var width = Math.max(1, chartElement.clientWidth || 1), height = Math.max(1, chartElement.clientHeight || 1);
         var compact = width < 430;

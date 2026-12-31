@@ -139,22 +139,10 @@ trait EChartsBarPreviewForm
             ?? $this->ReadPropertyBoolean('IPSViewUseTileDesign')) ? 'IPSView' . $name : $name;
         if ($type === 'integer' && str_ends_with($name, 'Color')) {
             $value = (int) ($values[$property] ?? $this->ReadPropertyInteger($property));
-            if ($value !== -1) {
+            if ($value !== -1 && $value !== ($this->ChartDesignDefaults()[$name] ?? null)) {
                 return $value;
             }
-            $ramp = $this instanceof \EChartsBarCategory || $this instanceof \EChartsPictorialBar;
-            $role = match ($name) {
-                'HealthyColor', 'IncreaseColor', 'RiseColor', 'LqiHighColor' => 'ok',
-                'CriticalColor', 'DecreaseColor', 'FallColor', 'LqiLowColor' => 'error',
-                'LqiMidColor', 'WarningColor'                                => 'warning',
-                'UnknownColor', 'EmptyCellColor', 'DojiColor'                => 'neutral',
-                'StartColor'                                                 => 'info',
-                'TotalColor'                                                 => 'all',
-                'LowColor'                                                   => $ramp ? 'red' : 'blue',
-                'MiddleColor'                                                => 'yellow',
-                'HighColor'                                                  => $ramp ? 'green' : 'red',
-                default                                                      => null
-            };
+            $role = $this->ChartToolkitRole($name);
             if ($role !== null) {
                 $colors = $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null);
                 if (isset($colors[$role])) {

@@ -10,7 +10,7 @@ const designSource = fs.readFileSync(path.join(root, 'libs/echarts-design.js'), 
 const zoomSource = fs.readFileSync(path.join(root, 'libs/echarts-zoom.js'), 'utf8');
 const palette = { background: '#101114', text: '#f4f5f7', muted: '#969aa2', border: '#737780', accent: '#55cbb5' };
 
-function render(model, mode = 'symcon', headerVisible = true, width = 900, engine = null, startup = false) {
+function render(model, mode = 'symcon', headerVisible = true, width = 900, engine = null, startup = false, toolkit = false) {
     const chartElement = { style: {}, hidden: false, clientWidth: width, clientHeight: 500, addEventListener: () => {} };
     const rootElement = { style: {} };
     const errorElement = { hidden: true, textContent: '' };
@@ -55,6 +55,13 @@ function render(model, mode = 'symcon', headerVisible = true, width = 900, engin
     vm.runInNewContext(designSource, { window });
     vm.runInNewContext(zoomSource, { window });
     vm.runInNewContext(fs.readFileSync(path.join(root, 'libs/echarts-startup.js'),'utf8'), { window });
+    if (toolkit) {
+        document.head = { appendChild() {} };
+        const options = window.SYMC_VISUALIZATION.options;
+        options.visuToolkit = {ok: '#123456', error: '#456789'};
+        options.visuToolkitDefaults = {riseColor: ['#3FBE95', 'ok'], fallColor: ['#E66B6B', 'error']};
+        vm.runInNewContext(fs.readFileSync(path.join(root, 'libs/echarts-toolkit.js'), 'utf8'), {window, document});
+    }
     vm.runInNewContext(source, { window, document });
     return { get option() { return option; }, chartElement, rootElement, errorElement, emptyElement, warningElement, window, events,
         resolveStartup:()=>resolveStartup(startupJSON), wheel: event => wheel(event), resize: width => { chartElement.clientWidth=width;events.resize(); } };
@@ -72,6 +79,22 @@ const model = { family: 'candlestick', theme: 'dark', candlestick: {title: 'Actu
     style:{orientation:'vertical',candleWidth:40,minCandleWidth:1,borderWidth:2,candleOpacityPercent:70,
         riseColor:'#00aa88',fallColor:'#bb2233',dojiColor:'#eeeeee',animationEnabled:false}
 }};
+for (const mode of ['symcon', 'ipsview']) {
+    const saved = structuredClone(model);
+    Object.assign(saved.candlestick.style, {riseColor: '#3fbe95', fallColor: '#E66B6B'});
+    const linked = render(saved, mode, true, 900, null, false, true);
+    const colors = () => [linked.option.series[0].itemStyle.color, linked.option.series[0].itemStyle.color0];
+    assert.deepEqual(colors(), ['#123456', '#456789']);
+    linked.window.handleMessage({type: 'visu-toolkit-status', colors: {'--visu-toolkit-ok': '#ABCD22'}});
+    assert.deepEqual(colors(), ['#ABCD22', '#E66B6B']);
+    linked.window.handleMessage({type: 'visu-toolkit-status', colors: {}});
+    assert.deepEqual(colors(), ['#3fbe95', '#E66B6B']);
+    linked.window.handleMessage({type: 'visu-toolkit-status', colors: {ok: '#000000', error: '#998877'}});
+    assert.deepEqual(colors(), ['#000000', '#998877']);
+    linked.window.handleMessage({status: 'ready', chart: model});
+    assert.deepEqual(colors(), ['#00aa88', '#bb2233']);
+    assert.equal(saved.candlestick.style.riseColor, '#3fbe95');
+}
 const tile = render(model);
 assert.equal(tile.chartElement.style.top,'58px');
 assert.equal(tile.option.series[0].type,'candlestick');

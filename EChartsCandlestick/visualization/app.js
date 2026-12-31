@@ -80,6 +80,7 @@
         var colors = colorsFor(theme);
         var candlestick = model.candlestick || {};
         var style = candlestick.style || {};
+        if (toolkit) { style = toolkit.style(style); }
         var items = candlestick.data || [];
         var width = size ? size.width : chartElement.clientWidth || 1;
         var height = size ? size.height : chartElement.clientHeight || 1;

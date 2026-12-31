@@ -501,7 +501,8 @@ if ($helperSync !== null) {
         'VisualizationThemeHelper'                => ['target' => 'libs/helper/VisualizationThemeHelper.php'],
         'DebugFlowHelper'                         => ['target' => 'libs/helper/DebugFlowHelper.php'],
         'VariablePresentationNormalizationHelper' => ['target' => 'libs/helper/VariablePresentationNormalizationHelper.php'],
-        'VisualizationThemeConfigurationHelper'   => ['target' => 'libs/helper/VisualizationThemeConfigurationHelper.php']
+        'VisualizationThemeConfigurationHelper'   => ['target' => 'libs/helper/VisualizationThemeConfigurationHelper.php'],
+        'VisuToolkitHelper'                       => ['target' => 'libs/helper/VisuToolkitHelper.php']
     ]) {
         $errors[] = '.helper-sync.json does not contain the required visualization helper subscriptions.';
     }

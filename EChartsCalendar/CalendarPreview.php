@@ -10,7 +10,7 @@ trait CalendarPreview
     private function CalendarPreviewSvg(array $values, bool $ipsView): string
     {
         $get = fn (string $name, string $type = 'integer'): mixed => $this->BarPreviewValue($values, $name, $type, $ipsView);
-        $palette = EChartsBarPreview::Palette($get('EChartsTheme', 'string'));
+        $palette = EChartsBarPreview::Palette($get('EChartsTheme', 'string'), $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null));
         $color = fn (string $name, string $fallback): string => EChartsBarPreview::Color($get($name), $fallback);
         $metricLabel = match ((string) ($values['Metric'] ?? $this->ReadPropertyString('Metric'))) {
             'minimum' => 'Daily minimum', 'maximum' => 'Daily maximum', 'consumption' => 'Daily consumption',

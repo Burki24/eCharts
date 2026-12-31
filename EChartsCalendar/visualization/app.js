@@ -1,6 +1,7 @@
 (function () {
     'use strict';
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var design = window.SYMC_ECHARTS_DESIGN;
     var root = document.getElementById('echarts-calendar-root');
     var chartElement = document.getElementById('echarts-calendar-chart');
@@ -120,7 +121,7 @@
             else if (yearPosition === 'left') { left += yearSpace; }
             else { right += yearSpace; }
         }
-        var scaleColors = [style.lowColor || '#5070DD', style.highColor || '#FB628B'];
+        var scaleColors = [style.lowColor || (toolkit && toolkit.colors.blue) || '#5070DD', style.highColor || (toolkit && toolkit.colors.red) || '#FB628B'];
         if (style.reverseColorScale === true) { scaleColors.reverse(); }
         // Even very large custom text/margins must leave a positive calendar viewport.
         var horizontalFit = Math.min(1, Math.max(1, width - 28) / Math.max(1, left + right));
@@ -186,7 +187,7 @@
                 splitLine: { show: style.showMonthSeparators !== false, lineStyle: {
                     color: style.monthLineColor || style.cellBorderColor || colors.border,
                     width: style.monthLineWidth || style.cellBorderWidth, type: style.monthLineType || 'solid' } },
-                itemStyle: { color: style.emptyCellColor || colors.surface, borderWidth: style.cellBorderWidth,
+                itemStyle: { color: style.emptyCellColor || (toolkit && toolkit.colors.neutral) || colors.surface, borderWidth: style.cellBorderWidth,
                     borderType: style.cellBorderType || 'solid', borderColor: border,
                     opacity: style.cellOpacityPercent == null ? 1 : style.cellOpacityPercent / 100 } },
             visualMap: { show: style.showColorScale === true && data.length > 0, type: 'continuous',
@@ -306,6 +307,10 @@
     next.addEventListener('click', function () { navigate(currentOffset - 1); });
     selected.addEventListener('click', function () { navigate(0); });
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = design.parseVisualizationState(message);
         if (!state) { return; }
         if ((state.viewPeriod || '') !== viewPeriod) {

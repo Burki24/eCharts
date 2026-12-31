@@ -52,6 +52,7 @@ trait EChartsJSLiveStandalone
         $this->DebugFlowCall(__FUNCTION__, __LINE__, function (): void
         {
             parent::ApplyChanges();
+            $this->ApplyVisuToolkit();
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Chart for IPSView'), 90);
             $this->InitializeJSLiveImport();
             if (IPS_GetKernelRunlevel() === KR_READY) {
@@ -95,6 +96,9 @@ trait EChartsJSLiveStandalone
 
     public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
     {
+        if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+            return;
+        }
         $this->DebugFlowCall(__FUNCTION__, __LINE__, fn () => $this->HandleJSLiveImportMessage($SenderID, $Message), true);
     }
 

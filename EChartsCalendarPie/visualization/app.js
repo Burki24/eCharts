@@ -1,6 +1,7 @@
 (function () {
     'use strict';
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var options = bootstrap.options || {};
     var design = window.SYMC_ECHARTS_DESIGN;
     function element(name) { return document.getElementById('echarts-calendar-pie-' + name); }
@@ -58,11 +59,11 @@
         }
         var colorByID = Object.create(null), labelByID = Object.create(null), dayByDate = Object.create(null);
         categories.forEach(function (category, index) {
-            colorByID[category.id] = category.id === 'unknown' ? style.unknownColor || colors.muted
+            colorByID[category.id] = category.id === 'unknown' ? style.unknownColor || (toolkit && toolkit.colors.neutral) || colors.muted
                 : category.color || colors.seriesColors[index % colors.seriesColors.length];
             labelByID[category.id] = category.id === 'unknown' ? translate('Unknown') : category.label;
         });
-        colorByID.unknown = style.unknownColor || colors.muted;
+        colorByID.unknown = style.unknownColor || (toolkit && toolkit.colors.neutral) || colors.muted;
         labelByID.unknown = translate('Unknown');
         days.forEach(function (day) { dayByDate[day.date] = day; });
         var width = chartElement.clientWidth || 720, height = chartElement.clientHeight || 420;
@@ -227,7 +228,7 @@
                 cellSize: ['auto', 'auto'], yearLabel: {show: false}, monthLabel: {show: false}, splitLine: {show: false},
                 dayLabel: {firstDay: firstDay, nameMap: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(translate),
                     color: style.axisColor || colors.text, fontSize: axisSize, margin: 6},
-                itemStyle: {color: style.emptyCellColor || colors.surface, borderColor: border,
+                itemStyle: {color: style.emptyCellColor || (toolkit && toolkit.colors.neutral) || colors.surface, borderColor: border,
                     borderWidth: bound(style.cellBorderWidth, 0, 4, 1), opacity: bound(style.cellOpacityPercent, 0, 100, 100) / 100}},
             series: series};
     }
@@ -318,6 +319,10 @@
     next.addEventListener('click', function () { if (!navigating) { navigate(currentOffset - 1); } });
     selected.addEventListener('click', function () { if (!navigating) { navigate(0); } });
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = design.parseVisualizationState(message);
         if (!state) { return; }
         var data = state.chart && state.chart.calendarPie, current = calendarData();

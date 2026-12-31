@@ -760,6 +760,20 @@ abstract class IPSModuleStrict
         $this->buffers[$name] = $value;
     }
 
+    protected function GetMessageList(): array
+    {
+        $messages = [];
+        foreach ($this->messages as $entry) {
+            $messages[$entry['SenderID']][] = $entry['Message'];
+        }
+        return $messages;
+    }
+
+    protected function GetReferenceList(): array
+    {
+        return $this->references;
+    }
+
     protected function RegisterMessage(int $senderID, int $message): bool
     {
         $registration = ['SenderID' => $senderID, 'Message' => $message];
@@ -1582,6 +1596,10 @@ if (array_slice($argv, 1) === ['--theme-river-consumption']) {
 }
 if (array_slice($argv, 1) === ['--theme-river-many']) {
     require __DIR__ . '/theme_river_many.php';
+    exit(0);
+}
+if (array_slice($argv, 1) === ['--visu-toolkit']) {
+    require __DIR__ . '/visu_toolkit.php';
     exit(0);
 }
 if (array_slice($argv, 1) === ['--theme-river']) {

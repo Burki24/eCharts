@@ -255,6 +255,7 @@ class EChartsBarHistory extends IPSModuleStrict
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
             parent::ApplyChanges();
+            $this->ApplyVisuToolkit();
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(
                 self::IPSVIEW_OUTPUT_IDENT,
@@ -566,6 +567,9 @@ class EChartsBarHistory extends IPSModuleStrict
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__, ['Quelle' => $SenderID, 'Nachricht' => $Message]);
         try {
+            if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+                return;
+            }
             if ($this->HasJSLiveImport()) {
                 $this->HandleJSLiveImportMessage($SenderID, $Message);
                 return;
@@ -593,7 +597,7 @@ class EChartsBarHistory extends IPSModuleStrict
     protected function BarPreviewSvg(array $values, bool $ipsView): string
     {
         $theme = $this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView);
-        $palette = EChartsBarPreview::Palette($theme);
+        $palette = EChartsBarPreview::Palette($theme, $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null));
         $data = EChartsBarPreview::Sources($this->ReadPropertyString('Sources'), $values, 'Label', false, self::MAXIMUM_SOURCE_COUNT);
         foreach ($data['items'] as $index => &$item) {
             $item['previewPaletteIndex'] = $index;

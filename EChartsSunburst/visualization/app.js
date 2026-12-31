@@ -2,6 +2,7 @@
     'use strict';
 
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var chartElement = document.getElementById('echarts-sunburst-chart');
     var errorElement = document.getElementById('echarts-sunburst-error');
     var emptyElement = document.getElementById('echarts-sunburst-empty');
@@ -231,6 +232,10 @@
     }
 
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = design.parseVisualizationState(message);
         if (state) { render(state); }
     };

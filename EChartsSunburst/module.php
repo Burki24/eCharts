@@ -149,6 +149,7 @@ class EChartsSunburst extends IPSModuleStrict
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
             parent::ApplyChanges();
+            $this->ApplyVisuToolkit();
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Sunburst for IPSView'), 90);
             $this->Initialize();
@@ -351,6 +352,9 @@ class EChartsSunburst extends IPSModuleStrict
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__, ['Quelle' => $SenderID, 'Nachricht' => $Message]);
         try {
+            if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+                return;
+            }
             if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
                 $this->Initialize();
                 $this->PublishVisualizationState();
@@ -373,7 +377,7 @@ class EChartsSunburst extends IPSModuleStrict
     protected function BarPreviewSvg(array $values, bool $ipsView): string
     {
         $theme = $this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView);
-        $palette = EChartsBarPreview::Palette($theme);
+        $palette = EChartsBarPreview::Palette($theme, $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null));
         $title = (string) ($values['Title'] ?? $this->ReadPropertyString('Title'));
         $svg = EChartsBarPreview::Open(
             $palette,

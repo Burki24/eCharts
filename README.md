@@ -167,6 +167,31 @@ Bei deaktivierter IPSView-Ausgabe bleibt eine bereits erzeugte HTML-Variable
 erhalten und wird nicht mehr aktualisiert. Erst die ausdrückliche Löschaktion
 im Formular entfernt sie; vorhandene IPSView-Verknüpfungen würden dann ungültig.
 
+### Farben aus Visu Toolkit
+
+Wenn Du Pittis Visu Toolkit mit einer Visu Zentrale verwendest, wähle im
+Kacheldesigner unter **Farben aus Visu Toolkit** die Option **Farben übernehmen**.
+Bei mehreren Zentralen wählst Du die gewünschte Instanz. Speichere die Auswahl
+mit **Übernehmen**. Eine Zuordnung einzelner Farben ist nicht erforderlich.
+
+Mit **Kacheldesign verwenden** folgt IPSView derselben Zentrale. Für eine
+eigene Auswahl schaltest Du diese Option aus. Beim Kopieren des Kacheldesigns
+übernimmt der IPSView-Entwurf auch die Farbquelle.
+
+- Automatisch eingefärbte Datenreihen verwenden der Reihe nach Blau, Grün,
+  Gelb, Rot, Violett, Orange, Grau und Braun. Für längere Reihenlisten
+  wiederholt sich die Palette.
+- Je nach Diagramm steuern die Rollen Information, Erfolg, Warnung, Fehler,
+  Ereignis, Aufgabe, Neutral und Alle die passenden Akzente. So kann etwa
+  ein Wasserfalldiagramm Zunahmen und Abnahmen getrennt hervorheben.
+- Eigene Reihenfarben, Hintergrund und Schrift bleiben erhalten. Bei
+  JSLive-Importen hebt die Zentrale nur Warnungen und Fehler hervor.
+  Die importierten Farben bleiben erhalten.
+
+Die Übernahme ist anfangs ausgeschaltet. Fehlt eine Farbe oder fällt die
+Zentrale aus, gelten für die betroffenen Farben wieder die bisherigen
+Einstellungen. Auch nach dem Ausschalten stehen Deine Farben wieder zur Verfügung.
+
 ### Vorschau und Navigation
 
 Reguläre Diagrammformulare zeigen eine unmittelbar aktualisierte SVG-Vorschau,

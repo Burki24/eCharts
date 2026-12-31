@@ -2,6 +2,7 @@
     'use strict';
 
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var design = window.SYMC_ECHARTS_DESIGN;
     var rootElement = document.getElementById('echarts-radar-root');
     var chartElement = document.getElementById('echarts-radar-chart');
@@ -346,6 +347,10 @@
         }
     }
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = design.parseVisualizationState(message);
         if (state) { render(state); }
     };

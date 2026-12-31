@@ -22,7 +22,7 @@ trait EChartsArchivePeriodView
             $svg,
             (bool) $this->BarPreviewValue($values, 'EnablePeriodSelection', 'boolean', $ipsView),
             $this->Translate(self::ARCHIVE_PERIOD_LABELS[$values['Range'] ?? $this->ReadPropertyString('Range')] ?? 'Time range'),
-            EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView))
+            EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView), $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null))
         );
     }
 

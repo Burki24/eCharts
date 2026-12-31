@@ -165,6 +165,7 @@ class EChartsHeatmap extends IPSModuleStrict
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
             parent::ApplyChanges();
+            $this->ApplyVisuToolkit();
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Heatmap for IPSView'), 90);
             $this->Initialize();
@@ -415,6 +416,9 @@ class EChartsHeatmap extends IPSModuleStrict
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__, ['Quelle' => $SenderID, 'Nachricht' => $Message]);
         try {
+            if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+                return;
+            }
             if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
                 $this->Initialize();
                 $this->PublishVisualizationState();
@@ -436,7 +440,7 @@ class EChartsHeatmap extends IPSModuleStrict
             return $this->ComparisonPreviewSvg($values, $ipsView);
         }
         $theme = $this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView);
-        $palette = EChartsBarPreview::Palette($theme);
+        $palette = EChartsBarPreview::Palette($theme, $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null));
         $title = (string) ($values['Title'] ?? $this->ReadPropertyString('Title'));
         $low = EChartsBarPreview::Color($this->BarPreviewValue($values, 'LowColor', 'integer', $ipsView), $palette['track']);
         $high = EChartsBarPreview::Color($this->BarPreviewValue($values, 'HighColor', 'integer', $ipsView), $palette['accent']);
@@ -598,7 +602,7 @@ class EChartsHeatmap extends IPSModuleStrict
                 $svg = str_replace(['id="scale"', 'url(#scale)'], ['id="scale-' . $index . '"', 'url(#scale-' . $index . ')'], $svg);
                 $parts[] = '<g transform="translate(0 ' . (70 + $index * 360) . ')">' . $svg . '</g>';
             }
-            $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView));
+            $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView), $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null));
             $titleColor = EChartsBarPreview::Color($this->BarPreviewValue($values, 'TitleColor', 'integer', $ipsView), $palette['text']);
             $fontSize = (int) round(18 * $this->BarPreviewValue($values, 'TitleFontSizePercent', 'integer', $ipsView) / 100);
             $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 ' . (70 + count($parts) * 360) . '">'
@@ -616,7 +620,7 @@ class EChartsHeatmap extends IPSModuleStrict
                 $palette
             );
         } catch (Throwable $exception) {
-            $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView));
+            $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView), $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null));
             $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 100"><rect width="720" height="100" fill="'
                 . EChartsBarPreview::E($palette['background']) . '"/>';
             foreach (explode("\n", wordwrap($this->Translate($exception->getMessage()), 90)) as $index => $line) {

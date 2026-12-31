@@ -11,6 +11,7 @@ use Throwable;
 require_once __DIR__ . '/EChartsAsset.php';
 require_once __DIR__ . '/EChartsPeriodControl.php';
 require_once __DIR__ . '/EChartsViewDiagnostics.php';
+require_once __DIR__ . '/EChartsVisuToolkit.php';
 
 /**
  * Adds the shared persistent IPSView transport to ECharts device modules.
@@ -18,11 +19,13 @@ require_once __DIR__ . '/EChartsViewDiagnostics.php';
 trait EChartsIPSViewTransport
 {
     use EChartsViewDiagnostics;
+    use EChartsVisuToolkit;
 
     private const ECHARTS_IPSVIEW_CHANNEL_ATTRIBUTE = 'IPSViewTransportChannel';
 
     protected function RegisterEChartsIPSViewTransport(): void
     {
+        $this->RegisterVisuToolkitProperties();
         $this->RegisterAttributeString(self::ECHARTS_IPSVIEW_CHANNEL_ATTRIBUTE, '');
     }
 
@@ -172,6 +175,12 @@ trait EChartsIPSViewTransport
                     : $this->WithViewDiagnostics(true, fn (): array => $stateBuilder($payload));
                 if ($period !== '') {
                     $state['viewPeriod'] = $period;
+                } elseif ($output === 'ipsview' && $offset === 0) {
+                    // A reconnect may have missed a standalone color notification.
+                    $colors = $this->ChartToolkitColors(true);
+                    if ($colors !== null) {
+                        $state['visuToolkit'] = $colors;
+                    }
                 }
                 return $debugFlowResult = EChartsDataProtocol::EncodeSuccessResponse(
                     EChartsDataProtocol::OPERATION_IPSVIEW_STATE,

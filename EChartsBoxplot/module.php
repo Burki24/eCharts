@@ -149,6 +149,7 @@ class EChartsBoxplot extends IPSModuleStrict
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
             parent::ApplyChanges();
+            $this->ApplyVisuToolkit();
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Boxplot for IPSView'), 90);
             $this->Initialize();
             if (IPS_GetKernelRunlevel() === KR_READY) {
@@ -403,6 +404,9 @@ class EChartsBoxplot extends IPSModuleStrict
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__, ['Quelle' => $SenderID, 'Nachricht' => $Message]);
         try {
+            if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+                return;
+            }
             if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
                 $this->Initialize();
                 $this->PublishVisualizationState();

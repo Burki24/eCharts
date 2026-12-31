@@ -571,6 +571,16 @@ final class EChartsAsset
         return self::NormalizeLineEndings($content);
     }
 
+    /** Include the optional color adapter only for explicitly linked outputs. */
+    public static function ToolkitJavaScript(): string
+    {
+        $content = file_get_contents(__DIR__ . '/echarts-toolkit.js');
+        if ($content === false || $content === '') {
+            throw new RuntimeException('The ECharts color adapter could not be loaded.');
+        }
+        return "\n" . self::NormalizeLineEndings($content);
+    }
+
     /** Loads the DOM adapter shared by families with source selection and pages. */
     public static function SourceControlsJavaScript(): string
     {
@@ -739,13 +749,25 @@ final class EChartsAsset
      *
      * @return array{background:string,text:string,muted:string,border:string,track:string,accent:string,surface:string,seriesColors:list<string>,gaugeAxisLine:list<array{float,string}>}
      */
-    public static function ThemePreviewPalette(string $themeID): array
+    public static function ThemePreviewPalette(string $themeID, ?array $colors = null): array
     {
         $palette = self::THEME_PALETTES[$themeID] ?? null;
         if ($palette === null) {
             throw new RuntimeException('The requested ECharts theme is not supported: ' . $themeID);
         }
 
+        if ($colors) {
+            $palette['accent'] = $colors['info'] ?? $palette['accent'];
+            $keys = ['blue', 'green', 'yellow', 'red', 'violet', 'orange', 'gray', 'brown'];
+            if (array_intersect_key($colors, array_flip($keys))) {
+                $series = [];
+                foreach ($keys as $index => $key) {
+                    $series[] = $colors[$key] ?? $palette['seriesColors'][$index % count($palette['seriesColors'])];
+                }
+                $palette['seriesColors'] = $series;
+                $palette['toolkitSeries'] = $series;
+            }
+        }
         return $palette;
     }
 

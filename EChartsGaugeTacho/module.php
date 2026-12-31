@@ -232,6 +232,7 @@ class EChartsGaugeTacho extends IPSModuleStrict
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
             parent::ApplyChanges();
+            $this->ApplyVisuToolkit();
 
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Gauge for IPSView'), 90);
@@ -303,7 +304,8 @@ class EChartsGaugeTacho extends IPSModuleStrict
                     $this->ReadPropertyString('Title'),
                     $this->ReadPropertyString('EChartsTheme'),
                     self::FIXED_PRESET,
-                    $this->ReadGaugeStyle() + ['chartBackgroundColor' => $this->EffectiveChartBackgroundColor(false)]
+                    $this->ReadGaugeStyle() + ['chartBackgroundColor' => $this->EffectiveChartBackgroundColor(false)],
+                    toolkit: $this->ChartToolkitColors(false)
                 )
             );
             $form = SVGPreviewHelper::withImage(
@@ -324,7 +326,8 @@ class EChartsGaugeTacho extends IPSModuleStrict
                         $this->ReadPropertyInteger('IPSViewBackgroundColor'),
                         $this->ReadPropertyInteger('IPSViewBackgroundOpacityPercent'),
                         $this->EffectiveChartBackgroundColor(true)
-                    )
+                    ),
+                    toolkit: $this->ChartToolkitColors(true)
                 )
             );
 
@@ -391,7 +394,8 @@ class EChartsGaugeTacho extends IPSModuleStrict
                     $title,
                     (string) ($values['EChartsTheme'] ?? $this->ReadPropertyString('EChartsTheme')),
                     self::FIXED_PRESET,
-                    $tileStyle
+                    $tileStyle,
+                    toolkit: $this->ChartToolkitColors(false)
                 )
             ));
 
@@ -416,7 +420,8 @@ class EChartsGaugeTacho extends IPSModuleStrict
                         (int) ($values['IPSViewBackgroundOpacityPercent']
                             ?? $this->ReadPropertyInteger('IPSViewBackgroundOpacityPercent')),
                         $this->EffectiveChartBackgroundColor(true, $values)
-                    )
+                    ),
+                    toolkit: $this->ChartToolkitColors(true, $values['IPSViewUseTileDesign'] ?? null)
                 )
             ));
         } catch (\Throwable $debugFlowException) {
@@ -613,6 +618,9 @@ class EChartsGaugeTacho extends IPSModuleStrict
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__, ['Quelle' => $SenderID, 'Nachricht' => $Message]);
         try {
+            if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+                return;
+            }
             if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
                 $this->Initialize();
                 $this->PublishVisualizationState();

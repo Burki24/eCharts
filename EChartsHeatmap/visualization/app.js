@@ -2,6 +2,7 @@
     'use strict';
 
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var design = window.SYMC_ECHARTS_DESIGN;
     var chartElement = document.getElementById('echarts-heatmap-chart');
     var warningElement = document.getElementById('echarts-heatmap-warning');
@@ -184,8 +185,8 @@
         if (datedDays) {
             datedDays.forEach(function (day, index) { weekdayRows[day.weekday] = index; });
         }
-        var low = style.lowColor || colors.track || colors.background;
-        var high = style.highColor || colors.accent;
+        var low = style.lowColor || (toolkit && toolkit.colors.blue) || colors.track || colors.background;
+        var high = style.highColor || (toolkit && toolkit.colors.red) || colors.accent;
         var suppliedColors = Array.isArray(style.colorScaleColors)
             ? style.colorScaleColors.filter(function (color) { return /^#[0-9a-f]{6}$/i.test(color); }) : [];
         var customMiddleColors = Array.isArray(style.customMiddleColors)
@@ -532,6 +533,10 @@
     todayElement.addEventListener('click', function () { navigate(0); });
 
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = design.parseVisualizationState(message);
         if (!state) { return; }
         if ((state.viewPeriod || '') !== viewPeriod) {

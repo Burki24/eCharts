@@ -166,6 +166,8 @@ $commands = [
     ['Test wind compass layout and leaf animation', 'node tests/gauge_wind_layout.js'],
     ['Test Sankey layout', 'node tests/sankey_layout.js'],
     ['Test Calendar layout and navigation', 'node tests/calendar_layout.js'],
+    ['Test Visu Toolkit colors', 'php tests/gateway_gauges.php --visu-toolkit'],
+    ['Test live chart palettes', 'node tests/visu_toolkit.js'],
     ['Verify vendored helper integrity', 'python3 tests/helper_integrity.py'],
     ['Test library metadata updater', 'python3 tests/test_update_library_metadata.py']
 ];

@@ -283,6 +283,7 @@ class EChartsTimeSeries extends IPSModuleStrict
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
             parent::ApplyChanges();
+            $this->ApplyVisuToolkit();
 
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(
@@ -382,7 +383,8 @@ class EChartsTimeSeries extends IPSModuleStrict
                     timeAxisLabelFormat: $this->ReadPropertyString('TimeAxisLabelFormat'),
                     sourceCountCaption: $this->Translate('Preview shows %d of %d sources'),
                     patternNoticeCaption: $this->Translate('Large SVG patterns are simplified in the preview.'),
-                    periodLabel: $this->ArchivePreviewLabel([], false)
+                    periodLabel: $this->ArchivePreviewLabel([], false),
+                    toolkit: $this->ChartToolkitColors(false)
                 )
             );
             $form = SVGPreviewHelper::withImage(
@@ -401,7 +403,8 @@ class EChartsTimeSeries extends IPSModuleStrict
                     $this->EffectiveTimeAxisLabelFormat(true),
                     $this->Translate('Preview shows %d of %d sources'),
                     $this->Translate('Large SVG patterns are simplified in the preview.'),
-                    periodLabel: $this->ArchivePreviewLabel([], true)
+                    periodLabel: $this->ArchivePreviewLabel([], true),
+                    toolkit: $this->ChartToolkitColors(true)
                 )
             );
 
@@ -477,7 +480,8 @@ class EChartsTimeSeries extends IPSModuleStrict
                         ?? $this->ReadPropertyString('TimeAxisLabelFormat')),
                     sourceCountCaption: $this->Translate('Preview shows %d of %d sources'),
                     patternNoticeCaption: $this->Translate('Large SVG patterns are simplified in the preview.'),
-                    periodLabel: $this->ArchivePreviewLabel($values, false)
+                    periodLabel: $this->ArchivePreviewLabel($values, false),
+                    toolkit: $this->ChartToolkitColors(false)
                 )
             ));
 
@@ -508,7 +512,8 @@ class EChartsTimeSeries extends IPSModuleStrict
                             ?? $this->ReadPropertyString('IPSViewTimeAxisLabelFormat')),
                     $this->Translate('Preview shows %d of %d sources'),
                     $this->Translate('Large SVG patterns are simplified in the preview.'),
-                    periodLabel: $this->ArchivePreviewLabel($values, true)
+                    periodLabel: $this->ArchivePreviewLabel($values, true),
+                    toolkit: $this->ChartToolkitColors(true, $values['IPSViewUseTileDesign'] ?? null)
                 )
             ));
         } catch (\Throwable $debugFlowException) {
@@ -742,6 +747,9 @@ class EChartsTimeSeries extends IPSModuleStrict
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__, ['Quelle' => $SenderID, 'Nachricht' => $Message]);
         try {
+            if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+                return;
+            }
             if ($this->HasJSLiveImport()) {
                 $this->HandleJSLiveImportMessage($SenderID, $Message);
                 return;

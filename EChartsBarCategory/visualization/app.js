@@ -2,6 +2,7 @@
     'use strict';
 
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var chartElement = document.getElementById('echarts-bar-category-chart');
     var errorElement = document.getElementById('echarts-bar-category-error');
     var warningElement = document.getElementById('echarts-bar-category-warning');
@@ -271,7 +272,7 @@
         var gradient = style.barFillMode === 'gradient';
         var colorMinimum = style.colorMinimum == null ? 0 : Number(style.colorMinimum);
         var colorMaximum = style.colorMaximum == null ? 100 : Number(style.colorMaximum);
-        var rampColors = [style.lowColor || '#ff0000', style.middleColor || '#ffff00', style.highColor || '#00ff00'];
+        var rampColors = [style.lowColor || (toolkit && toolkit.colors.red) || '#ff0000', style.middleColor || (toolkit && toolkit.colors.yellow) || '#ffff00', style.highColor || (toolkit && toolkit.colors.green) || '#00ff00'];
         function rampColor(value) {
             return design.interpolateColorStops(rampColors, (value - colorMinimum) / (colorMaximum - colorMinimum));
         }
@@ -487,6 +488,10 @@
     }
 
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = echartsDesign.parseVisualizationState(message);
         if (state) {
             if (cancelStartup) { cancelStartup(); }

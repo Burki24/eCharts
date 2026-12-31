@@ -2,6 +2,7 @@
     'use strict';
 
     var bootstrap = window.SYMC_VISUALIZATION;
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var design = window.SYMC_ECHARTS_DESIGN;
     var chartElement = document.getElementById('echarts-gauge-chart');
     var errorElement = document.getElementById('echarts-gauge-error');
@@ -70,7 +71,7 @@
         }
         var duration = animate && model.speed > 0
             ? Math.round(clamp(4500 / (1 + model.speed / 5), 320, 4500)) : 0;
-        var color = style.rotorColor || '#70CBAF';
+        var color = style.rotorColor || (toolkit && toolkit.colors.ok) || '#70CBAF';
         var image = style.rotorImage || '';
         var signature = [x, y, radius, duration, color, image].join('|');
         if (signature === rotorSignature) { return; }
@@ -129,7 +130,7 @@
     }
 
     function pointerOptions(style, radius) {
-        var tip = style.pointerColor || '#42B7FF';
+        var tip = style.pointerColor || (toolkit && toolkit.colors.info) || '#42B7FF';
         var pointer = {width: radius * 0.145, length: '73%', offsetCenter: [0, 0], itemStyle: {color: tip},
             icon: 'path://M 0 -100 L 11 -5 L 0 0 L -11 -5 Z'};
         if (style.pointerImage) {
@@ -306,6 +307,10 @@
     }
 
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = design.parseVisualizationState(message);
         if (state) { render(state); }
     };

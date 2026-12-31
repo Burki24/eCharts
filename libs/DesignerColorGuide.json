@@ -4,6 +4,14 @@
             "en": "For a solid chart background, turn off IPSView background adaptation. When enabled, the widget uses its background color and opacity.",
             "de": "Für einen deckenden Diagrammhintergrund „An IPSView-Hintergrund anpassen“ ausschalten. Bei eingeschalteter Anpassung gelten die Hintergrundfarbe und Hintergrunddeckkraft des Widgets."
         },
+        "toolkit": {
+            "en": "The toolkit supplies automatic colors. Individual colors take priority. IPSView follows the tile when using its design.",
+            "de": "Das Toolkit liefert die automatischen Farben. Einzeln gewählte Farben haben Vorrang. Bei „Kacheldesign verwenden“ übernimmt IPSView die Farben der Kachel."
+        },
+        "toolkitImport": {
+            "en": "Imported colors stay unchanged. The toolkit highlights warnings and errors.",
+            "de": "Importierte Farben bleiben erhalten. Das Toolkit hebt Warnungen und Fehler hervor."
+        },
         "help": {
             "en": "Orange marks the area controlled by each field. The examples include optional design modes and use fixed sample colors.",
             "de": "Orange markiert den Bereich, dessen Farbe das jeweilige Feld bestimmt. Die Beispiele zeigen auch optionale Designmodi und verwenden feste Beispielfarben."

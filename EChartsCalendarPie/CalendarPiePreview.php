@@ -9,7 +9,7 @@ trait CalendarPiePreview
 {
     private function CalendarPiePreviewSvg(array $values, bool $ipsView): string
     {
-        $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView));
+        $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView), $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null));
         $e = EChartsBarPreview::E(...);
         $n = EChartsBarPreview::N(...);
         $number = fn (string $name, int $min, int $max): int => max($min, min($max, $this->BarPreviewValue($values, $name, 'integer', $ipsView)));

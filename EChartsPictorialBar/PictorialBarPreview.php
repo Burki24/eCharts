@@ -12,7 +12,7 @@ trait PictorialBarPreview
 {
     private function PictorialBarPreviewSvg(array $values, bool $ipsView): string
     {
-        $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView));
+        $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView), $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null));
         $raw = $values['Sources'] ?? json_decode($this->ReadPropertyString('Sources'), true);
         $sample = $raw === [];
         $normalized = (bool) ($values['NormalizeValues'] ?? $this->ReadPropertyBoolean('NormalizeValues'));

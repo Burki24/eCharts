@@ -2,6 +2,7 @@
     'use strict';
 
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var rootElement = document.getElementById('echarts-zigbee-graph-root');
     var chartElement = document.getElementById('echarts-zigbee-graph-chart');
     var metaElement = document.getElementById('echarts-zigbee-graph-meta');
@@ -73,7 +74,7 @@
     }
 
     function lqiColors(style) {
-        return [style.lqiLowColor || '#D9534F', style.lqiMidColor || '#E6B94A', style.lqiHighColor || '#37A873'];
+        return [style.lqiLowColor || (toolkit && toolkit.colors.error) || '#D9534F', style.lqiMidColor || (toolkit && toolkit.colors.warning) || '#E6B94A', style.lqiHighColor || (toolkit && toolkit.colors.ok) || '#37A873'];
     }
 
     function lqiColor(lqi, anchors) {
@@ -249,6 +250,10 @@
     }
 
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = design.parseVisualizationState(message);
         if (state) { if (cancelStartup) { cancelStartup(); } render(state); }
     };

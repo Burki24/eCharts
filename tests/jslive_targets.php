@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/jslive_family_fixture.php';
+require_once __DIR__ . '/visu_toolkit_fixture.php';
 require_once __DIR__ . '/../EChartsRadarHistory/module.php';
 require_once __DIR__ . '/../EChartsProgress/module.php';
 
@@ -129,6 +130,7 @@ foreach (glob(__DIR__ . '/fixtures/jslive-packages/*.json') as $file) {
     $device->InstanceID = $id;
     $device->Create();
     $snapshot = EChartsJSLiveTargetSnapshot::Read($id);
+    jsliveTargetAssert(!isset($snapshot['configuration']['VisuToolkitColorSource']), 'Default settings must match targets created before the toolkit subscription.');
     $snapshot['creationGuard'] = $device->GetJSLiveCreationGuard();
     jsliveTargetAssert(EChartsJSLiveTargetSnapshot::IsUnchangedCreation($snapshot), 'Creation defaults were not sealed for ' . $name);
     $object = IPS_GetObject($id) + ['ObjectType' => 1, 'ObjectID' => $id];
@@ -333,6 +335,7 @@ foreach (glob(__DIR__ . '/fixtures/jslive-packages/*.json') as $file) {
         $sections = array_column(array_filter($items, static fn (array $item): bool => isset($item['name'])), 'items', 'name');
         jsliveTargetAssert(
             array_keys($sections) === [...$expected, $baseName . 'Typography', $baseName . 'Layout', $baseName . 'Guide']
+            && findGaugeFormElement($sections[$expected[array_key_last($expected)]], $prefix . 'VisuToolkitColorSource') !== null
             && findGaugeFormElement($sections[$baseName . 'Typography'], $prefix . 'JSLiveFontSizePercent') !== null
             && findGaugeFormElement($sections[$baseName . 'Layout'], $prefix . 'JSLiveShowTooltip') !== null
             && ($prefix === '' || (findGaugeFormElement($sections['IPSViewDesignerOutput'], 'EnableIPSView') !== null
@@ -368,6 +371,18 @@ foreach (glob(__DIR__ . '/fixtures/jslive-packages/*.json') as $file) {
     }
     jsliveTargetAssert($properties === $device->GetTestProperties(), 'Read-only design callbacks persisted draft settings.');
     jsliveTargetAssert($before === EChartsImportJson::Hash([array_intersect_key($GLOBALS['symconTestVariables'], $sourceKeys), $GLOBALS['symconTestArchiveVariables']]), 'Rendering changed source or archive data.');
+    if (!isset($families[$name])) {
+        $device->SetTestProperty('VisuToolkitColorSource', 9001);
+        $device->SetTestProperty('IPSViewUseTileDesign', true);
+        $device->ApplyChanges();
+        $configured = EChartsJSLiveTargetSnapshot::Read($id);
+        jsliveTargetAssert($configured['configuration']['VisuToolkitColorSource'] === 9001, 'A selected color source must remain visible to the journal.');
+        foreach ([false, true] as $ipsView) {
+            $linked = $device->GetJSLiveImportHTML($ipsView);
+            jsliveTargetAssert(str_contains($linked, '"visuToolkit"') && str_contains($linked, '#CA1427') && !str_contains($linked, '"blue":"#4488DD"'), 'Import messages must follow the selected color source.');
+        }
+        jsliveTargetAssert($device->GetTestProperties()['JSLiveImportModel'] === $properties['JSLiveImportModel'], 'Keep the original import model intact.');
+    }
     $families[$name] = true;
     // Large generated output snapshots are no longer needed after this device's assertions.
     unset($device, $form, $html, $state, $model, $report, $package, $json, $metadata, $properties, $flat);

@@ -55,6 +55,10 @@ trait EChartsIPSViewDesignForm
             $form = json_decode($this->GetConfigurationForm(), true, 512, JSON_THROW_ON_ERROR);
             $controls = self::IndependentDesignControls($form['elements']);
             $fields = self::DesignCopyFields($form['elements'], $controls);
+            // Forms opened before a core was installed can still copy their existing fields.
+            if (!array_key_exists('VisuToolkitColorSource', $Values)) {
+                unset($fields['VisuToolkitColorSource']);
+            }
             if (array_diff_key($Values, $fields) !== [] || array_diff_key($fields, $Values) !== []) {
                 throw new \InvalidArgumentException('Invalid Tile design field selection.');
             }
@@ -74,6 +78,7 @@ trait EChartsIPSViewDesignForm
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
+            $this->ChartToolkitAvailability($UseTileDesign);
             $seen = [];
             foreach ($FieldNames === [] ? [self::IPSVIEW_COPY_BUTTON] : $FieldNames as $name) {
                 if (!is_string($name) || preg_match('/^[A-Za-z][A-Za-z0-9]*$/', $name) !== 1) {
@@ -131,14 +136,15 @@ trait EChartsIPSViewDesignForm
         return $inputs;
     }
 
-    /** Only independent designer controls following the copy button have a Tile counterpart. */
+    /** The optional color source lives in the style section before the copy button. */
     private static function IndependentDesignControls(array $elements): array
     {
         foreach ($elements as $panel) {
             $inputs = self::DesignInputs($panel['items'] ?? []);
             if (isset($inputs[self::IPSVIEW_COPY_BUTTON])) {
                 // The same switch and button delimit both the source form and its final nested layout.
-                return array_slice($inputs, array_search(self::IPSVIEW_COPY_BUTTON, array_keys($inputs), true));
+                return array_slice($inputs, array_search(self::IPSVIEW_COPY_BUTTON, array_keys($inputs), true))
+                    + array_intersect_key($inputs, ['IPSViewVisuToolkitColorSource' => true]);
             }
         }
         throw new RuntimeException('The IPSView designer is missing.');
@@ -158,9 +164,12 @@ trait EChartsIPSViewDesignForm
     }
 
     /** Reuse the final family-specific preview action with the same, still unsaved form values. */
-    private static function WireDesignCopy(array &$elements): void
+    private static function WireDesignCopy(array &$elements, bool $copyToolkit): void
     {
         $fields = self::DesignCopyFields($elements, self::IndependentDesignControls($elements));
+        if ($copyToolkit) {
+            $fields['VisuToolkitColorSource'] = 'Select';
+        }
         foreach ($elements as &$panel) {
             if (($panel['caption'] ?? '') !== 'IPSView design') {
                 continue;
@@ -192,7 +201,9 @@ trait EChartsIPSViewDesignForm
 
     private function EncodeChartDesignerForm(string $moduleDirectory, array $form): string
     {
-        self::WireDesignCopy($form['elements']);
+        $tileColors = $this->VisuToolkitFormItems(false);
+        $ipsColors = $this->VisuToolkitFormItems(true);
+        self::WireDesignCopy($form['elements'], $tileColors && $ipsColors);
         $form['elements'] = $this->WithAnimationFormSections($form['elements']);
         $designer = new EChartsDesignerSections();
         $help = $this->TranslateHelperTextFromDirectory(
@@ -209,7 +220,7 @@ trait EChartsIPSViewDesignForm
         }
         unset($panel);
 
-        return $this->EncodeConfigurationForm($form);
+        return $this->EncodeConfigurationForm($this->ChartToolkitForm($form, $tileColors, $ipsColors));
     }
 
     private function RegisterChartBackgroundProperties(): void
@@ -445,6 +456,11 @@ trait EChartsIPSViewDesignForm
             $configuration[$style] .= ' body > main { background-color:var(--symc-chart-page-background, transparent); }';
         }
 
+        $colors = $this->ChartToolkitColors($ipsView);
+        if ($colors !== null) {
+            $configuration['options']['visuToolkit'] = $colors;
+            $configuration['replacements']['{{ECHARTS_DESIGN_SCRIPT}}'] .= EChartsAsset::ToolkitJavaScript();
+        }
         return $this->RenderVisualizationHTMLPage($ipsView, $configuration);
     }
 

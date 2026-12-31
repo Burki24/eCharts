@@ -361,6 +361,7 @@ class EChartsGaugeSingle extends IPSModuleStrict
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
             parent::ApplyChanges();
+            $this->ApplyVisuToolkit();
 
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(
@@ -449,7 +450,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
                     $gaugeConfiguration['decimals'],
                     $this->ReadPropertyString('GaugePreset'),
                     $this->ReadPropertyString('EChartsTheme'),
-                    $this->ReadGaugeStyle()
+                    $this->ReadGaugeStyle(),
+                    toolkit: $this->ChartToolkitColors(false)
                 )
             );
             $form = SVGPreviewHelper::withImage(
@@ -548,7 +550,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
                         (int) ($values['IPSViewBackgroundOpacityPercent']
                             ?? $this->ReadPropertyInteger('IPSViewBackgroundOpacityPercent')),
                         $this->EffectiveChartBackgroundColor(true, $values)
-                    )
+                    ),
+                    toolkit: $this->ChartToolkitColors(true, $values['IPSViewUseTileDesign'] ?? null)
                 ))
             );
         } catch (\Throwable $debugFlowException) {
@@ -601,7 +604,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
                     (string) ($values['GaugePreset'] ?? self::PRESET_SIMPLE),
                     (string) ($values['EChartsTheme'] ?? EChartsAsset::THEME_AUTO),
                     $this->GaugeStyleFromFormValues($values, $minimum, $maximum)
-                        + ['chartBackgroundColor' => $this->EffectiveChartBackgroundColor(false, $values)]
+                        + ['chartBackgroundColor' => $this->EffectiveChartBackgroundColor(false, $values)],
+                    toolkit: $this->ChartToolkitColors(false)
                 ))
             );
         } catch (\Throwable $debugFlowException) {
@@ -760,7 +764,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
                             $PlateBackgroundRotation,
                             $PlateBackgroundPreset
                         )
-                    ]
+                    ],
+                    toolkit: $this->ChartToolkitColors(false)
                 ))
             );
         } catch (\Throwable $debugFlowException) {
@@ -936,6 +941,9 @@ class EChartsGaugeSingle extends IPSModuleStrict
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__, ['Quelle' => $SenderID, 'Nachricht' => $Message]);
         try {
+            if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+                return;
+            }
             if ($this->HasJSLiveImport()) {
                 $this->HandleJSLiveImportMessage($SenderID, $Message);
                 return;
@@ -1336,7 +1344,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
         int $decimals,
         string $preset,
         string $theme,
-        array $style
+        array $style,
+        ?array $toolkit = null
     ): string {
         if (!is_finite($minimum) || !is_finite($maximum) || $minimum >= $maximum) {
             return EChartsGaugeSinglePreview::CreateErrorSvg(
@@ -1448,7 +1457,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
             $language,
             $preset,
             $theme,
-            $style + ['chartBackgroundColor' => $this->EffectiveChartBackgroundColor(false)]
+            $style + ['chartBackgroundColor' => $this->EffectiveChartBackgroundColor(false)],
+            $toolkit
         );
     }
 
@@ -2030,7 +2040,8 @@ class EChartsGaugeSingle extends IPSModuleStrict
                 $this->ReadPropertyInteger('IPSViewBackgroundColor'),
                 $this->ReadPropertyInteger('IPSViewBackgroundOpacityPercent'),
                 $this->EffectiveChartBackgroundColor(true)
-            )
+            ),
+            toolkit: $this->ChartToolkitColors(true)
         );
     }
 

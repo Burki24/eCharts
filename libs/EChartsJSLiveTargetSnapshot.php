@@ -18,13 +18,21 @@ final class EChartsJSLiveTargetSnapshot
         $instance = IPS_GetInstance($id);
         $children = IPS_GetChildrenIDs($id);
         sort($children, SORT_NUMERIC);
+        $configuration = json_decode(IPS_GetConfiguration($id), true, 64, JSON_THROW_ON_ERROR);
+        // Keep pre-toolkit journal entries comparable. An explicit choice, including Off, is a real edit.
+        foreach (['VisuToolkitInstance' => 0, 'IPSViewVisuToolkitInstance' => 0,
+            'VisuToolkitColorSource'    => -1, 'IPSViewVisuToolkitColorSource' => -1] as $name => $default) {
+            if (($configuration[$name] ?? null) === $default) {
+                unset($configuration[$name]);
+            }
+        }
         return ['moduleID'  => $instance['ModuleInfo']['ModuleID'], 'name' => $object['ObjectName'],
             'parentID'      => $object['ParentID'], 'connectionID' => $instance['ConnectionID'], 'info' => $object['ObjectInfo'],
             'ident'         => $object['ObjectIdent'], 'icon' => $object['ObjectIcon'], 'position' => $object['ObjectPosition'],
             'hidden'        => $object['ObjectIsHidden'], 'disabled' => $object['ObjectIsDisabled'],
             'locked'        => $object['ObjectIsLocked'] ?? false, 'readOnly' => $object['ObjectIsReadOnly'] ?? false,
             'hiddenTitle'   => $object['ObjectIsHiddenTitle'] ?? false, 'children' => $children,
-            'configuration' => json_decode(IPS_GetConfiguration($id), true, 64, JSON_THROW_ON_ERROR)];
+            'configuration' => $configuration];
     }
 
     public static function Output(int $id): array

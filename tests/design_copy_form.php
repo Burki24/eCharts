@@ -29,6 +29,8 @@ function clickDesignCopy(IPSModuleStrict $instance, string $prefix, string $scri
     eval($script);
 }
 
+require_once __DIR__ . '/visu_toolkit_fixture.php';
+
 $families = [];
 foreach (glob(dirname(__DIR__) . '/ECharts*/visualization/index.html') as $template) {
     $directory = dirname($template, 2);
@@ -44,6 +46,7 @@ foreach (glob(dirname(__DIR__) . '/ECharts*/visualization/index.html') as $templ
     $inputs = designCopyInputs($form['elements'], $saved);
     $inputs['IPSViewUseTileDesign'] = false;
     $inputs['IPSViewAdaptToBackground'] = false;
+    $inputs['VisuToolkitColorSource'] = 9001;
     $inputs['ChartBackgroundColor'] = 0x174C62;
     $inputs['IPSViewChartBackgroundColor'] = 0xD90413;
     $groupColors = [['Group' => 'Group A', 'Color' => 0], ['Group' => 'Group B', 'Color' => 0xCC7744]];
@@ -77,6 +80,7 @@ foreach (glob(dirname(__DIR__) . '/ECharts*/visualization/index.html') as $templ
     assertGatewayGauge($instance->GetTestProperties() === $saved, "$family copy must leave active configuration intact.");
     assertGatewayGauge(
         ($edits['IPSViewUseTileDesign'] ?? null) === false
+        && ($edits['IPSViewVisuToolkitColorSource'] ?? null) === 9001
         && ($edits['IPSViewChartBackgroundColor'] ?? null) === 0x174C62,
         "$family must stage the unsaved Tile color and independent mode."
     );

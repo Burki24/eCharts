@@ -33,9 +33,10 @@ final class EChartsTimeSeriesPreview
         string $timeAxisLabelFormat = 'auto',
         string $sourceCountCaption = 'Preview shows %d of %d sources',
         string $patternNoticeCaption = 'Large SVG patterns are simplified in the preview.',
-        string $periodLabel = ''
+        string $periodLabel = '',
+        ?array $toolkit = null
     ): string {
-        $palette = EChartsAsset::ThemePreviewPalette($theme);
+        $palette = EChartsAsset::ThemePreviewPalette($theme, $toolkit);
         $allSeries = $series !== [] ? $series : [
             ['label' => 'Temperature', 'color' => '', 'style' => 'line'],
             ['label' => 'Humidity', 'color' => '', 'style' => 'area']

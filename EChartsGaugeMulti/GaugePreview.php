@@ -18,7 +18,8 @@ final class EChartsGaugeMultiPreview
         string $preset = 'multi-title',
         array $style = [],
         string $sourceCountCaption = 'Preview shows %d of %d sources',
-        array $options = []
+        array $options = [],
+        ?array $toolkit = null
     ): string {
         $total = count($items);
         foreach ($items as $index => &$item) {
@@ -31,7 +32,7 @@ final class EChartsGaugeMultiPreview
         $caption = $total > 0
             ? (string) ($options['emptySelectionCaption'] ?? 'No sources selected')
             : (string) ($options['invalidSourcesCaption'] ?? 'Configure 2 to 32 unique numeric sources.');
-        $svg = self::CreateSelectedSvg($items, $title, $theme, $preset, $style, $sourceCountCaption, $total, $caption);
+        $svg = self::CreateSelectedSvg($items, $title, $theme, $preset, $style, $sourceCountCaption, $total, $caption, $toolkit);
         return preg_replace('/<svg\b/', '<svg data-gauge-source-count="' . $total
             . '" data-gauge-visible-count="' . count($items) . '"', $svg, 1) ?? $svg;
     }
@@ -45,9 +46,10 @@ final class EChartsGaugeMultiPreview
         array $style = [],
         string $sourceCountCaption = 'Preview shows %d of %d sources',
         int $sourceCount = 0,
-        string $emptyCaption = ''
+        string $emptyCaption = '',
+        ?array $toolkit = null
     ): string {
-        $palette = self::StyledPalette(EChartsAsset::ThemePreviewPalette($theme), $style);
+        $palette = self::StyledPalette(EChartsAsset::ThemePreviewPalette($theme, $toolkit), $style);
         if ($items === []) {
             return self::WithSourceCountNotice(self::SvgDocument(
                 $title,
@@ -675,7 +677,7 @@ final class EChartsGaugeMultiPreview
 
     private static function RingColor(int $index, array $palette): string
     {
-        $colors = [
+        $colors = $palette['toolkitSeries'] ?? [
             $palette['accent'], '#5C83E9', '#DB7393', '#E6A547',
             '#8F6BD7', '#5BAE79', '#E5754F', '#3EA8C1',
             '#C482C7', '#86A646', '#D96C68', '#5B92B1',

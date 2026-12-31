@@ -25,6 +25,25 @@ Für Änderungen an den Formularen sind insbesondere die Fälle
 `--designer-color-guides`, `--design-copy-form` und `--jslive-targets`
 in `tests/gateway_gauges.php` relevant.
 
+## Visu Toolkit
+
+`EChartsVisuToolkit` bindet den abonnierten `VisuToolkitHelper` über
+`EChartsIPSViewTransport` ein. Die beiden Eigenschaften
+`VisuToolkitColorSource` und `IPSViewVisuToolkitColorSource` bleiben
+standardmäßig bei `-1`. Nur positive Instanz-IDs aktivieren die Übernahme.
+`IPSViewUseTileDesign` bestimmt die wirksame Quelle für IPSView.
+
+`libs/echarts-toolkit.js` arbeitet mit den ursprünglichen Theme-Paletten.
+Bei `visu-toolkit-status` aktualisiert der Renderer die Farben des aktuellen
+Diagramms. Nutzerfarben und gespeicherte Modelle bleiben unverändert.
+Eine leere Farbmenge setzt die Akzente zurück. Die IPSView-Ausgabe erhält
+Änderungen über ihren Kanal und in der gespeicherten HTML-Seite.
+
+Prüfe mit `php tests/gateway_gauges.php --visu-toolkit` die Formularfelder,
+Vererbung, getrennten Zentralen, Ausfälle und die Ausgabegrenze. Ergänzend
+prüfen `--design-copy-form` den Übernahmeentwurf und `--jslive-targets`
+die Importpfade. `node tests/visu_toolkit.js` prüft die Farbwechsel im Renderer.
+
 ## Lokale Browser-Testseiten
 
 Die synthetischen Testseiten setzen mit `browserScripts` aus

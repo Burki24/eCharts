@@ -137,6 +137,32 @@ trait EChartsBarPreviewForm
     {
         $property = $ipsView && !($values['IPSViewUseTileDesign']
             ?? $this->ReadPropertyBoolean('IPSViewUseTileDesign')) ? 'IPSView' . $name : $name;
+        if ($type === 'integer' && str_ends_with($name, 'Color')) {
+            $value = (int) ($values[$property] ?? $this->ReadPropertyInteger($property));
+            if ($value !== -1) {
+                return $value;
+            }
+            $ramp = $this instanceof \EChartsBarCategory || $this instanceof \EChartsPictorialBar;
+            $role = match ($name) {
+                'HealthyColor', 'IncreaseColor', 'RiseColor', 'LqiHighColor' => 'ok',
+                'CriticalColor', 'DecreaseColor', 'FallColor', 'LqiLowColor' => 'error',
+                'LqiMidColor', 'WarningColor'                                => 'warning',
+                'UnknownColor', 'EmptyCellColor', 'DojiColor'                => 'neutral',
+                'StartColor'                                                 => 'info',
+                'TotalColor'                                                 => 'all',
+                'LowColor'                                                   => $ramp ? 'red' : 'blue',
+                'MiddleColor'                                                => 'yellow',
+                'HighColor'                                                  => $ramp ? 'green' : 'red',
+                default                                                      => null
+            };
+            if ($role !== null) {
+                $colors = $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null);
+                if (isset($colors[$role])) {
+                    return hexdec(substr($colors[$role], 1));
+                }
+            }
+            return $value;
+        }
         if (array_key_exists($property, $values)) {
             return match ($type) {
                 'boolean' => (bool) $values[$property],

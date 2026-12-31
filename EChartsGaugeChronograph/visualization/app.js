@@ -2,6 +2,7 @@
     'use strict';
 
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var echartsDesign = window.SYMC_ECHARTS_DESIGN;
     var translations = bootstrap.translations || {};
     var themePalettes = bootstrap.options && bootstrap.options.echartsThemes
@@ -101,7 +102,7 @@
     }
 
     function itemColor(index, colors) {
-        var palette = [
+        var palette = toolkit && toolkit.series || [
             colors.accent, '#5C83E9', '#DB7393', '#E6A547',
             '#8F6BD7', '#5BAE79', '#E5754F', '#3EA8C1',
             '#C482C7', '#86A646', '#D96C68', '#5B92B1',
@@ -928,6 +929,10 @@
     }
 
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = parseState(message);
         if (state) {
             render(state);

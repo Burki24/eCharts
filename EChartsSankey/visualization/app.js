@@ -2,6 +2,7 @@
     'use strict';
 
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var design = window.SYMC_ECHARTS_DESIGN;
     var rootElement = document.getElementById('echarts-sankey-root');
     var chartElement = document.getElementById('echarts-sankey-chart');
@@ -134,9 +135,10 @@
                 nodeWidth: Number(style.nodeWidth) || 20,
                 nodeGap: nodeGap, layoutIterations: style.layoutIterations == null ? 32 : Number(style.layoutIterations),
                 draggable: style.draggable !== false,
-                data: nodes.map(function (node) {
+                data: nodes.map(function (node, index) {
                     var nodeColors = style.nodeColors || {};
                     var color = Object.prototype.hasOwnProperty.call(nodeColors, node.name) ? nodeColors[node.name] : style.nodeColor;
+                    if (!color && toolkit && toolkit.series) { color = toolkit.series[index % toolkit.series.length]; }
                     return { name: node.name, displayName: node.label, value: node.value,
                         calculated: node.calculated === true, balanceFor: node.balanceFor,
                         balanceIncoming: node.balanceIncoming, balanceOutgoing: node.balanceOutgoing,
@@ -248,6 +250,10 @@
         chart.setOption(buildOption(model, theme), true);
     }
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = design.parseVisualizationState(message);
         if (state) { render(state); }
     };

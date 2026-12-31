@@ -1,6 +1,7 @@
 (function () {
     'use strict';
     const bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     const element = document.getElementById('echarts-import-chart');
     const root = document.getElementById('echarts-import-root');
     const error = document.getElementById('echarts-import-error');
@@ -57,6 +58,10 @@
         redraw();
     }
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            redraw();
+            return;
+        }
         const state = design.parseVisualizationState(message);
         if (state) { ++sequence; render(state); }
     };

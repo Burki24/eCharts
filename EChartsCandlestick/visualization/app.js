@@ -2,6 +2,7 @@
     'use strict';
 
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var design = window.SYMC_ECHARTS_DESIGN;
     var zoomController = window.eChartsZoom;
     var rootElement = document.getElementById('echarts-candlestick-root');
@@ -113,8 +114,8 @@
         var minimumCandleWidth = Math.min(style.minCandleWidth == null ? 1 : style.minCandleWidth, candleWidth);
         var fixedWidth = style.fixedCandleWidth > 0 ? Math.max(minimumCandleWidth, Math.min(style.fixedCandleWidth, candleWidth)) : undefined;
         var labels = Object.create(null);
-        var rise = style.riseColor || colors.accent || '#3FBE95';
-        var fall = style.fallColor || (colors.seriesColors || [])[3] || '#E66B6B';
+        var rise = style.riseColor || (toolkit && toolkit.colors.ok) || colors.accent || '#3FBE95';
+        var fall = style.fallColor || (toolkit && toolkit.colors.error) || (colors.seriesColors || [])[3] || '#E66B6B';
         var dateOptions = model.range && model.range.timezone ? { timeZone: model.range.timezone } : undefined;
         items.forEach(function (item) { labels[item.id] = item.label; });
         function format(value, item) {
@@ -174,7 +175,7 @@
                     shadowOffsetX: Number(style.shadowOffsetX) || 0, shadowOffsetY: Number(style.shadowOffsetY) || 0,
                     color: style.riseHollow === true ? 'transparent' : rise, color0: style.fallHollow === true ? 'transparent' : fall,
                     borderColor: style.riseBorderColor || style.borderColor || rise,
-                    borderColor0: style.fallBorderColor || style.borderColor || fall, borderColorDoji: style.dojiColor || colors.text, opacity: style.candleOpacityPercent == null ? 0.7 : style.candleOpacityPercent / 100 },
+                    borderColor0: style.fallBorderColor || style.borderColor || fall, borderColorDoji: style.dojiColor || (toolkit && toolkit.colors.neutral) || colors.text, opacity: style.candleOpacityPercent == null ? 0.7 : style.candleOpacityPercent / 100 },
                 emphasis: { focus: style.hoverFocus === 'none' ? 'none' : 'self', disabled: style.hoverFocus === 'none',
                     itemStyle: { borderWidth: style.hoverBorderWidth == null ? 2 : style.hoverBorderWidth,
                         ...(style.hoverBorderColor ? {borderColor:style.hoverBorderColor,borderColor0:style.hoverBorderColor,borderColorDoji:style.hoverBorderColor} : {}),
@@ -326,6 +327,10 @@
 
     }
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = design.parseVisualizationState(message);
         if (state) { if (cancelStartup) { cancelStartup(); } render(state); }
     };

@@ -80,7 +80,8 @@ trait EChartsJSLiveTarget
                 $IPSView,
                 $this->ResponsiveVisualizationLayoutOptions(!$IPSView),
                 null,
-                $this->NormalizeHelperTranslationLanguage($this->ResolveHelperTranslationLanguage())
+                $this->NormalizeHelperTranslationLanguage($this->ResolveHelperTranslationLanguage()),
+                $this->ChartToolkitColors($IPSView, $configuration['IPSViewUseTileDesign'])
             ));
         });
     }
@@ -98,6 +99,7 @@ trait EChartsJSLiveTarget
                     $this->JSLiveText('Chart background')
                 ));
             }
+            $this->ChartToolkitAvailability($configuration['IPSViewUseTileDesign']);
             foreach (['BackgroundColor', 'FontSizePercent', 'ShowTitle', 'ShowLegend', 'ShowTooltip', 'AnimationEnabled'] as $key) {
                 $this->UpdateFormField('IPSViewJSLive' . $key, 'enabled', !$configuration['IPSViewUseTileDesign']);
             }
@@ -256,7 +258,8 @@ trait EChartsJSLiveTarget
             $ipsView,
             $this->ResponsiveVisualizationLayoutOptions(!$ipsView),
             $ipsView ? $this->EChartsIPSViewTransportOptions() : null,
-            $this->NormalizeHelperTranslationLanguage($this->ResolveHelperTranslationLanguage())
+            $this->NormalizeHelperTranslationLanguage($this->ResolveHelperTranslationLanguage()),
+            $this->ChartToolkitColors($ipsView)
         );
     }
 
@@ -389,7 +392,7 @@ trait EChartsJSLiveTarget
                 'onClick'                => $draft . 'echo ' . $prefix . '_PreviewJSLiveImportDesign($id, json_encode($draft), ' . ($ipsView ? 'true' : 'false') . ');'];
         }
         $form['actions'][] = $donationSection;
-        return $this->EncodeConfigurationForm($form);
+        return $this->EncodeConfigurationForm($this->ChartToolkitForm($form, $this->VisuToolkitFormItems(false), $this->VisuToolkitFormItems(true)));
     }
 
     private function JSLiveImportErrorState(): array

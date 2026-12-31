@@ -14,9 +14,10 @@ final class EChartsGaugeTachoPreview
         string $title,
         string $theme,
         string $preset = 'multi-title',
-        array $style = []
+        array $style = [],
+        ?array $toolkit = null
     ): string {
-        $palette = self::StyledPalette(EChartsAsset::ThemePreviewPalette($theme), $style);
+        $palette = self::StyledPalette(EChartsAsset::ThemePreviewPalette($theme, $toolkit), $style);
         if ($preset === 'ring-grid') {
             return self::CreateRingGridSvg($items, $title, $palette, $style);
         }
@@ -590,7 +591,7 @@ final class EChartsGaugeTachoPreview
     /** @param array<string, string> $palette */
     private static function RingColor(int $index, array $palette): string
     {
-        $colors = [$palette['accent'], '#5C83E9', '#DB7393', '#E6A547'];
+        $colors = $palette['toolkitSeries'] ?? [$palette['accent'], '#5C83E9', '#DB7393', '#E6A547'];
 
         return $colors[$index % count($colors)];
     }

@@ -9,7 +9,7 @@ trait BoxplotPreview
 {
     private function BoxplotPreviewSvg(array $values, bool $ipsView): string
     {
-        $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView));
+        $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView), $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null));
         $svg = EChartsBarPreview::Open(
             $palette,
             (string) ($values['Title'] ?? $this->ReadPropertyString('Title')),

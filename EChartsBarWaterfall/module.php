@@ -136,6 +136,7 @@ class EChartsBarWaterfall extends IPSModuleStrict
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
             parent::ApplyChanges();
+            $this->ApplyVisuToolkit();
 
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Waterfall for IPSView'), 90);
@@ -382,6 +383,9 @@ class EChartsBarWaterfall extends IPSModuleStrict
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__, ['Quelle' => $SenderID, 'Nachricht' => $Message]);
         try {
+            if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+                return;
+            }
             if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
                 $this->Initialize();
                 $this->PublishVisualizationState();
@@ -404,7 +408,7 @@ class EChartsBarWaterfall extends IPSModuleStrict
     /** Bounded geometric projection of the same complete step plan as live output. */
     protected function BarPreviewSvg(array $values, bool $ipsView): string
     {
-        $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView));
+        $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView), $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null));
         $data = EChartsBarPreview::Sources($this->ReadPropertyString('Sources'), $values, 'Label', true, WaterfallData::MAXIMUM_SOURCE_COUNT);
         $previewDecimals = max(array_column($data['items'], 'decimals'));
         $previewUnit = $data['items'][0]['unit'];

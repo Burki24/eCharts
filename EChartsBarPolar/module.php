@@ -142,6 +142,7 @@ class EChartsBarPolar extends IPSModuleStrict
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
             parent::ApplyChanges();
+            $this->ApplyVisuToolkit();
 
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Polar for IPSView'), 90);
@@ -498,6 +499,9 @@ class EChartsBarPolar extends IPSModuleStrict
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__, ['Quelle' => $SenderID, 'Nachricht' => $Message]);
         try {
+            if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+                return;
+            }
             if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
                 $this->Initialize();
                 $this->PublishVisualizationState();
@@ -527,7 +531,7 @@ class EChartsBarPolar extends IPSModuleStrict
     /** @param array<string,mixed> $values */
     protected function BarPreviewSvg(array $values, bool $ipsView): string
     {
-        $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView));
+        $palette = EChartsBarPreview::Palette($this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView), $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null));
         $data = EChartsBarPreview::Sources($this->ReadPropertyString('Sources'), $values, 'Label', true, PolarData::MAXIMUM_SOURCE_COUNT);
         $items = $data['items'];
         foreach ($items as $index => &$item) {

@@ -2,6 +2,7 @@
     'use strict';
 
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var chartElement = document.getElementById('echarts-bar-waterfall-chart');
     var errorElement = document.getElementById('echarts-bar-waterfall-error');
     var warningElement = document.getElementById('echarts-bar-waterfall-warning');
@@ -127,10 +128,10 @@
             var kind = step.kind === 'change' ? (Number(step.change) >= 0 ? 'increase' : 'decrease')
                 : step.kind === 'restart' ? 'start' : step.kind === 'subtotal' ? 'total' : step.kind;
             var fallback = {
-                start: colors.accent,
-                increase: '#4CAF50',
-                decrease: '#EF5350',
-                total: (colors.seriesColors || [])[1] || colors.accent
+                start: (toolkit && toolkit.colors.info) || colors.accent,
+                increase: (toolkit && toolkit.colors.ok) || '#4CAF50',
+                decrease: (toolkit && toolkit.colors.error) || '#EF5350',
+                total: (toolkit && toolkit.colors.all) || (colors.seriesColors || [])[1] || colors.accent
             };
             var fill = configured[kind + 'Color'] || fallback[kind] || colors.accent;
             var labelOnPositive = after > 0 || (after === 0 && negativeHeight === 0);
@@ -301,6 +302,10 @@
     }
 
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = echartsDesign.parseVisualizationState(message);
         if (state) { render(state); }
     };

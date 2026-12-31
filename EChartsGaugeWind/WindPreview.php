@@ -12,10 +12,15 @@ final class EChartsGaugeWindPreview
     private const MAX_EMBEDDED_COMPASS_DATA_URI_BYTES = 262144;
 
     /** @param array<string, mixed> $chart */
-    public static function CreateSvg(array $chart): string
+    public static function CreateSvg(array $chart, ?array $toolkit = null): string
     {
         $palette = EChartsAsset::ThemePreviewPalette($chart['theme']);
         $style = $chart['style'];
+        foreach (['pointerColor' => 'info', 'rotorColor' => 'ok'] as $name => $role) {
+            if (empty($style[$name]) && isset($toolkit[$role])) {
+                $style[$name] = $toolkit[$role];
+            }
+        }
         $background = EChartsIPSViewBackground::PreviewBackground($palette, $style);
         $textColor = static fn (string $name, string $fallback): string => SVGPreviewHelper::escape(($style[$name] ?? '') ?: $fallback);
         $labels = $chart['labels'];

@@ -146,6 +146,7 @@ class EChartsGaugeWind extends IPSModuleStrict
         $this->DebugFlowCall(__FUNCTION__, __LINE__, function (): void
         {
             parent::ApplyChanges();
+            $this->ApplyVisuToolkit();
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Wind gauge for IPSView'), 90);
             $this->Initialize();
         }, true);
@@ -246,6 +247,9 @@ class EChartsGaugeWind extends IPSModuleStrict
     {
         $this->DebugFlowCall(__FUNCTION__, __LINE__, function () use ($SenderID, $Message): void
         {
+            if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+                return;
+            }
             if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
                 $this->Initialize();
             } elseif ($Message === VM_UPDATE && in_array($SenderID, $this->ConfiguredVariableIDs(), true)) {
@@ -285,7 +289,7 @@ class EChartsGaugeWind extends IPSModuleStrict
             (int) $values['IPSViewBackgroundOpacityPercent'],
             $this->EffectiveChartBackgroundColor($ipsView, $values)
         );
-        return EChartsGaugeWindPreview::CreateSvg($chart);
+        return EChartsGaugeWindPreview::CreateSvg($chart, $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null));
     }
 
     private function Initialize(): void

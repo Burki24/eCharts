@@ -2,6 +2,7 @@
     'use strict';
 
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var design = window.SYMC_ECHARTS_DESIGN;
     var zoom = window.eChartsZoom;
     var rootElement = document.getElementById('echarts-state-timeline-root');
@@ -127,7 +128,7 @@
                 values.push({id: row.id + '-' + segmentIndex, name: row.label,
                     value: [segment.startTimestamp * 1000, segment.endTimestamp * 1000, rowIndex],
                     segment: segment, rowLabel: row.label,
-                    itemStyle: {color: segment.value === null ? style.unknownColor || colors.muted : segment.color || colorList[colorIndex]}});
+                    itemStyle: {color: segment.value === null ? style.unknownColor || (toolkit && toolkit.colors.neutral) || colors.muted : segment.color || colorList[colorIndex]}});
             });
         });
         var dataZoom = zoom.timeAxisOptions(style.enableZoom !== false, bootstrap.mode, sliderBottom, compact, false, style.zoomSliderSize);
@@ -264,7 +265,14 @@
             return currentState && currentState.status === 'ready' && currentState.chart.stateTimeline.style.enableZoom !== false;
         });
     }
-    window.handleMessage = function (message) {var state = design.parseVisualizationState(message); if (state) {render(state);}};
+    window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
+        var state = design.parseVisualizationState(message);
+        if (state) { render(state); }
+    };
     if (window.ResizeObserver) {
         new ResizeObserver(function () {
             if (!design.resizeChartIfNeeded(chart, chartElement) || !currentState || currentState.status !== 'ready') {return;}

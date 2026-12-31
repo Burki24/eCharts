@@ -131,6 +131,7 @@ class EChartsPie extends IPSModuleStrict
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
             parent::ApplyChanges();
+            $this->ApplyVisuToolkit();
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Pie for IPSView'), 90);
             $this->Initialize();
@@ -416,6 +417,9 @@ class EChartsPie extends IPSModuleStrict
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__, ['Quelle' => $SenderID, 'Nachricht' => $Message]);
         try {
+            if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+                return;
+            }
             if ($this->HasJSLiveImport()) {
                 $this->HandleJSLiveImportMessage($SenderID, $Message);
                 return;
@@ -442,7 +446,7 @@ class EChartsPie extends IPSModuleStrict
     protected function BarPreviewSvg(array $values, bool $ipsView): string
     {
         $theme = $this->BarPreviewValue($values, 'EChartsTheme', 'string', $ipsView);
-        $palette = EChartsBarPreview::Palette($theme);
+        $palette = EChartsBarPreview::Palette($theme, $this->ChartToolkitColors($ipsView, $values['IPSViewUseTileDesign'] ?? null));
         $sourceData = EChartsBarPreview::Sources($this->ReadPropertyString('Sources'), $values, 'Label', true, PieData::MAXIMUM_SOURCE_COUNT);
         $items = $sourceData['items'];
         $normalized = (bool) ($values['NormalizeValues'] ?? $this->ReadPropertyBoolean('NormalizeValues'));

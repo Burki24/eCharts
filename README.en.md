@@ -45,6 +45,23 @@ The tile and IPSView designers use the same sources. IPSView initially inherits
 the tile design. To edit it separately, copy the tile design into the IPSView
 designer. The preview includes unsaved tile settings. Click **Apply** to save.
 
+## Colors from Visu Toolkit
+
+With Pitti's Visu Toolkit installed, choose **Use Visu Toolkit colors** under
+**Colors from Visu Toolkit** in the tile designer. If several Visu Core
+instances are available, select one. Click **Apply**. IPSView inherits the
+tile's source by default. Turn off inheritance to select a separate source.
+Copying the tile design also copies the source into the IPSView draft.
+
+Automatic series colors cycle through blue, green, yellow, red, violet,
+orange, gray and brown. Charts use the relevant status colors for highlights
+and controls. Explicit series colors, backgrounds and typography stay in
+place. Imported JSLive charts retain their colors and use the toolkit only
+for warnings and errors.
+
+This option starts off. Missing colors, an unavailable core or switching
+the option off restore the corresponding local colors.
+
 ## Import an existing JSLive chart
 
 1. In JSLive 0.113 or a later compatible release, use the **eCharts migration

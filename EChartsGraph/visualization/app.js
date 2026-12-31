@@ -2,6 +2,7 @@
     'use strict';
 
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var rootElement = document.getElementById('echarts-graph-root');
     var chartElement = document.getElementById('echarts-graph-chart');
     var errorElement = document.getElementById('echarts-graph-error');
@@ -195,6 +196,10 @@
     }
 
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = design.parseVisualizationState(message);
         if (state) { if (cancelStartup) { cancelStartup(); } render(state); }
     };

@@ -237,6 +237,7 @@ class EChartsGaugeMulti extends IPSModuleStrict
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
             parent::ApplyChanges();
+            $this->ApplyVisuToolkit();
 
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->MaintainIPSViewHTMLVariable(self::IPSVIEW_OUTPUT_IDENT, $this->Translate('Gauge for IPSView'), 90);
@@ -305,7 +306,8 @@ class EChartsGaugeMulti extends IPSModuleStrict
                     $this->ReadPropertyString('GaugePreset'),
                     $this->ReadGaugeStyle() + ['chartBackgroundColor' => $this->EffectiveChartBackgroundColor(false)],
                     $sourceCountCaption,
-                    $this->PreviewOptions()
+                    $this->PreviewOptions(),
+                    toolkit: $this->ChartToolkitColors(false)
                 )
             );
             $form = SVGPreviewHelper::withImage(
@@ -328,7 +330,8 @@ class EChartsGaugeMulti extends IPSModuleStrict
                         $this->EffectiveChartBackgroundColor(true)
                     ),
                     $sourceCountCaption,
-                    $this->PreviewOptions()
+                    $this->PreviewOptions(),
+                    toolkit: $this->ChartToolkitColors(true)
                 )
             );
 
@@ -400,7 +403,8 @@ class EChartsGaugeMulti extends IPSModuleStrict
                     (string) ($values['GaugePreset'] ?? $this->ReadPropertyString('GaugePreset')),
                     $tileStyle,
                     $sourceCountCaption,
-                    $this->PreviewOptions($values)
+                    $this->PreviewOptions($values),
+                    toolkit: $this->ChartToolkitColors(false)
                 )
             ));
 
@@ -426,7 +430,8 @@ class EChartsGaugeMulti extends IPSModuleStrict
                         $this->EffectiveChartBackgroundColor(true, $values)
                     ),
                     $sourceCountCaption,
-                    $this->PreviewOptions($values)
+                    $this->PreviewOptions($values),
+                    toolkit: $this->ChartToolkitColors(true, $values['IPSViewUseTileDesign'] ?? null)
                 )
             ));
         } catch (\Throwable $debugFlowException) {
@@ -590,6 +595,9 @@ class EChartsGaugeMulti extends IPSModuleStrict
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__, ['Quelle' => $SenderID, 'Nachricht' => $Message]);
         try {
+            if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+                return;
+            }
             if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
                 $this->Initialize();
                 $this->PublishVisualizationState();

@@ -36,7 +36,8 @@ final class EChartsGaugeSinglePreview
         string $language,
         string $preset = 'simple',
         string $theme = EChartsAsset::THEME_AUTO,
-        array $style = []
+        array $style = [],
+        ?array $toolkit = null
     ): string {
         if (!is_finite($value) || !is_finite($minimum) || !is_finite($maximum) || $minimum >= $maximum) {
             throw new InvalidArgumentException('A finite Gauge value and a valid range are required.');
@@ -79,7 +80,7 @@ final class EChartsGaugeSinglePreview
             ),
             $style
         );
-        $palette = EChartsAsset::ThemePreviewPalette($theme);
+        $palette = EChartsAsset::ThemePreviewPalette($theme, $toolkit);
         $customColors = ($style['colorMode'] ?? 'theme') === 'custom';
         $pointerColor = $customColors ? self::StyleColor($style, 'pointerColor', $palette['accent']) : $palette['accent'];
         $progressColor = $customColors ? self::StyleColor($style, 'progressColor', $palette['accent']) : $palette['accent'];

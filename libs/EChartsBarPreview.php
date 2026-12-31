@@ -106,9 +106,9 @@ final class EChartsBarPreview
     }
 
     /** @return array<string,mixed> */
-    public static function Palette(string $theme): array
+    public static function Palette(string $theme, ?array $colors = null): array
     {
-        return EChartsAsset::ThemePreviewPalette(EChartsAsset::IsSupportedTheme($theme) ? $theme : EChartsAsset::THEME_AUTO);
+        return EChartsAsset::ThemePreviewPalette(EChartsAsset::IsSupportedTheme($theme) ? $theme : EChartsAsset::THEME_AUTO, $colors);
     }
 
     /** @param array<string,mixed> $palette @param array<string,mixed> $values */

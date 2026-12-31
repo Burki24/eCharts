@@ -17,7 +17,7 @@ final class EChartsJSLivePage
 {
     use IPSViewHTMLPageHelper;
 
-    public static function Render(array $state, bool $ipsView, array $layout, ?array $transport = null, string $language = 'de'): string
+    public static function Render(array $state, bool $ipsView, array $layout, ?array $transport = null, string $language = 'de', ?array $colors = null): string
     {
         $family = $state['chart']['family'];
         [$file, $bundle] = match ($family) {
@@ -29,6 +29,9 @@ final class EChartsJSLivePage
             default             => throw new RuntimeException('FORMAT_UNSUPPORTED: unknown rendering family.')
         };
         $options = ['ipsViewTransport' => $transport, 'locale' => $language] + $layout + EChartsStartupState::Startup($state);
+        if ($colors !== null) {
+            $options['visuToolkit'] = $colors;
+        }
         $page = new self();
         $html = $page->RenderVisualizationHTMLPage($ipsView, [
             'language'     => $language,
@@ -38,7 +41,7 @@ final class EChartsJSLivePage
             'options'      => $options,
             'replacements' => [
                 '{{ECHARTS_SCRIPT}}'           => EChartsAsset::RendererScript($bundle, $ipsView && $transport !== null),
-                '{{ECHARTS_DESIGN_SCRIPT}}'    => EChartsAsset::DesignJavaScript() . "\n" . EChartsAsset::StartupJavaScript(),
+                '{{ECHARTS_DESIGN_SCRIPT}}'    => EChartsAsset::DesignJavaScript() . "\n" . EChartsAsset::StartupJavaScript() . ($colors !== null ? EChartsAsset::ToolkitJavaScript() : ''),
                 '{{FAMILY_SCRIPT}}'            => file_get_contents(dirname(__DIR__) . '/' . $file),
                 '{{FORMAT_SCRIPT}}'            => file_get_contents(__DIR__ . '/jslive/format.js'),
                 '{{IPSVIEW_TRANSPORT_SCRIPT}}' => $transport === null ? '' : file_get_contents(__DIR__ . '/echarts/ipsview-transport.js')

@@ -2,6 +2,10 @@
 
 ## Verbessert
 
+- Kachel und IPSView können die automatischen Reihenfarben und Akzente aus
+  Pittis Visu Toolkit übernehmen. IPSView kann der Kachel folgen oder eine
+  eigene Visu Zentrale verwenden. Individuelle Farben bleiben erhalten.
+  Bei JSLive-Importen gilt die Auswahl für Warnungen und Fehler.
 - Gespeicherte Einstellungen bleiben erhalten. Die Designer ordnen Farben,
   Schrift und Anzeigeoptionen in allen 30 Diagrammtypen und den sechs
   JSLive-Importpfaden einheitlich an. **Ausgabe und Verbindung** enthält

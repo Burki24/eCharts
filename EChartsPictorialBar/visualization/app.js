@@ -2,6 +2,7 @@
     'use strict';
 
     var bootstrap = window.SYMC_VISUALIZATION || {};
+    var toolkit = window.SYMC_ECHARTS_TOOLKIT && window.SYMC_ECHARTS_TOOLKIT(bootstrap);
     var design = window.SYMC_ECHARTS_DESIGN;
     var rootElement = document.getElementById('echarts-pictorial-bar-root');
     var chartElement = document.getElementById('echarts-pictorial-bar-chart');
@@ -213,7 +214,7 @@
             var minimum = style.colorMinimum == null ? 0 : style.colorMinimum;
             var maximum = style.colorMaximum == null ? 100 : style.colorMaximum;
             var ratio = Math.max(0, Math.min(1, (value - minimum) / (maximum - minimum || 1)));
-            var stops = [style.lowColor || '#ee6666', style.middleColor || '#fac858', style.highColor || '#91cc75'];
+            var stops = [style.lowColor || (toolkit && toolkit.colors.red) || '#ee6666', style.middleColor || (toolkit && toolkit.colors.yellow) || '#fac858', style.highColor || (toolkit && toolkit.colors.green) || '#91cc75'];
             return design.interpolateColorStops(stops, ratio);
         }
         function itemColor(item) {
@@ -368,6 +369,10 @@
 
     }
     window.handleMessage = function (message) {
+        if (toolkit && toolkit.receive(message)) {
+            if (currentState && currentState.status === 'ready') { render(currentState); }
+            return;
+        }
         var state = design.parseVisualizationState(message);
         if (state) { render(state); }
     };

@@ -59,6 +59,13 @@
         };
     }
 
+    function brushFill() {
+        var accent = toolkit && toolkit.designAccent;
+        if (!accent) { return 'rgba(85, 203, 181, 0.12)'; }
+        var rgb = parseInt(accent.slice(1), 16);
+        return 'rgba(' + [rgb >> 16, (rgb >> 8) & 255, rgb & 255, 0.12].join(', ') + ')';
+    }
+
     function formatValue(value, role) {
         var decimals = Math.max(0, Math.min(6, Number(role.decimals) || 0));
         return Number(value).toLocaleString(undefined, {
@@ -268,7 +275,7 @@
                 toolbox: ['rect', 'clear'], brushMode: 'single', transformable: false,
                 xAxisIndex: 0, yAxisIndex: 0,
                 brushStyle: { borderWidth: 1, borderColor: colors.accent,
-                    color: 'rgba(85, 203, 181, 0.12)' },
+                    color: brushFill() },
                 outOfBrush: { opacity: 0.18 }
             } : undefined,
             grid: grid,

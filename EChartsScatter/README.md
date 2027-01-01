@@ -136,6 +136,9 @@ sowie der kleinste und größte X- und Y-Wert mit ihren Einheiten. Die Auswahl
 ist nur eine lokale Ansicht und wird bei neuen Daten oder einem Designwechsel
 zurückgesetzt; sie ändert keine Symcon-Variablen. Kachel und unabhängiges
 IPSView-Design können das Werkzeug getrennt aktivieren.
+Wenn die Visu Zentrale eine Design-Akzentfarbe liefert, füllt sie das
+Auswahlrechteck mit 12 % Deckkraft. Ohne diese Farbe bleibt die Füllung türkis.
+
 Die SVG-Live-Vorschau zeigt die Gestaltung schematisch mit Beispieldaten und
 berücksichtigt auch die gewählten Achsenbereiche; sie liest beim Ändern des
 Formulars keine Archivdaten.

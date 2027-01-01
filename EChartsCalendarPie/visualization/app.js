@@ -193,6 +193,7 @@
             return day.status !== 'complete' && !(calendar.mode === 'states' && day.status !== 'pending'
                 && (day.slices || []).some(function (slice) { return slice.value > 0; }));
         });
+        var partialColor = (toolkit && toolkit.colors.warning) || '#FF994D';
         series.push({id: 'day-status', type: 'scatter', coordinateSystem: 'calendar', z: 3,
             symbolSize: Math.max(2, Math.min(10, Math.min(cellWidth, cellHeight) * 0.22)),
             data: markers.map(function (day) {
@@ -201,7 +202,7 @@
                     symbolOffset: showsPie(day) && day.status === 'partial'
                         ? [Math.max(0, cellWidth / 2 - 7), Math.min(0, -cellHeight / 2 + 7)] : [0, 0],
                     symbol: {zero: 'emptyCircle', partial: 'diamond', missing: 'rect', pending: 'triangle'}[day.status] || 'rect',
-                    itemStyle: {color: day.status === 'partial' ? '#FF994D' : colors.muted, opacity: day.status === 'pending' ? 0.4 : 0.8}};
+                    itemStyle: {color: day.status === 'partial' ? partialColor : colors.muted, opacity: day.status === 'pending' ? 0.4 : 0.8}};
             })});
         series.push({id: 'day-numbers', type: 'scatter', coordinateSystem: 'calendar', z: 4, symbolSize: 0,
             label: {show: showDays, position: 'inside', align: 'left', verticalAlign: 'top',

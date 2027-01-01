@@ -188,6 +188,10 @@ eigene Auswahl schaltest Du diese Option aus. Beim Kopieren des Kacheldesigns
 - Je nach Diagramm steuern die Rollen Information, Erfolg, Warnung, Fehler,
   Ereignis, Aufgabe, Neutral und Alle die passenden Akzente. So kann etwa
   ein Wasserfalldiagramm Zunahmen und Abnahmen getrennt hervorheben.
+- CalendarPie verwendet die Warnfarbe für die Raute an unvollständigen Tagen.
+  Bei vollständiger Designübernahme nutzt Scatter die Design-Akzentfarbe für
+  die Füllung der Bereichsauswahl. Fehlt die jeweilige Farbe, bleibt die
+  Raute orange und die Füllung türkis.
 - Eigene Reihenfarben bleiben erhalten. Bei reiner Farbübernahme bleiben auch Hintergrund und Schrift erhalten. Bei
   JSLive-Importen hebt die Zentrale nur Warnungen und Fehler hervor.
   Die importierten Farben bleiben erhalten.

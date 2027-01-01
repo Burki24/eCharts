@@ -47,6 +47,11 @@ function harness(data = model, mode = 'symcon', width = 900, height = 500, heade
         return new Promise(resolve => {pending.push(resolve);});
     }};
     vm.runInNewContext(read('libs/echarts-design.js'), context);
+    if (locationOptions.toolkitColors) {
+        window.SYMC_VISUALIZATION.options.visuToolkit = locationOptions.toolkitColors;
+        document.head = {appendChild() {}};
+        vm.runInNewContext(read('libs/echarts-toolkit.js'), context);
+    }
     vm.runInNewContext(read('EChartsCalendarPie/visualization/app.js'), context);
     return {window, document, elements, events, requests, pending, get option() {return option;}};
 }
@@ -71,6 +76,23 @@ assert.equal(pies[0].data[1].itemStyle.color, '#B6D634');
 assert.equal(tile.option.series.find(series => series.id === 'day-status').data.length, 23);
 const partial = tile.option.series.find(series => series.id === 'day-status').data.find(day => day.date === '2024-02-03');
 assert.equal(partial.symbol, 'diamond');
+assert.equal(partial.itemStyle.color, '#FF994D');
+for (const mode of ['symcon', 'ipsview']) {
+    const view = harness(model, mode, 900, 500, true, {toolkitColors: {warning: '#9911AA'}});
+    const markers = () => view.option.series.find(series => series.id === 'day-status').data;
+    const diamond = () => markers().find(day => day.date === '2024-02-03');
+    assert.equal(diamond().itemStyle.color, '#9911AA');
+    assert.equal(diamond().itemStyle.opacity, 0.8);
+    assert.equal(diamond().symbol, 'diamond');
+    assert.equal(markers().find(day => day.symbol === 'rect').itemStyle.color, palette.muted);
+    const update = colors => view.window.handleMessage({type: 'visu-toolkit-status', colors});
+    update({'--visu-toolkit-warning': '#004455'});
+    assert.equal(diamond().itemStyle.color, '#004455');
+    update({});
+    assert.equal(diamond().itemStyle.color, '#FF994D');
+    update({warning: 'invalid'});
+    assert.equal(diamond().itemStyle.color, '#FF994D');
+}
 const partialTip = tile.option.tooltip.formatter({data: partial});
 assert.match(partialTip, /Incomplete data/);
 assert.match(partialTip, /&lt;Same&gt;/);

@@ -125,7 +125,8 @@ Ein vollständiges Monatsarchiv ist nicht erforderlich.
 
 Bei Mittelwerten und Verbrauch wird ein Kreis nur gezeichnet, wenn alle
 konfigurierten Quellen für diesen Tag vorliegen (unveränderter Standard). Eine Raute markiert einen
-unvollständigen Tag; verfügbare Werte und fehlende Quellen stehen im Tooltip.
+unvollständigen Tag. Die Raute übernimmt die Warnfarbe aus dem Visu Toolkit
+und bleibt ohne Warnfarbe orange. Der Tooltip nennt verfügbare Werte und fehlende Quellen.
 Ein Quadrat kennzeichnet vollständig fehlende Daten, ein leerer Kreis einen
 vollständigen Tag mit ausschließlich echten Nullwerten. Es werden keine
 gleich großen Ersatzsegmente erzeugt. Nicht abgeschlossene Tage tragen ein
@@ -135,7 +136,7 @@ Mit **Vorhandene Quellen an unvollständigen Tagen anzeigen** können Sie für
 Mittelwerte und Verbrauch ausdrücklich auch Teilkreise aktivieren. Gezeichnet
 werden nur vorhandene positive Werte beziehungsweise normalisierte Gewichte.
 Die fehlenden Quellen bleiben im Tooltip genannt; sie erhalten keinen
-erfundenen Nullwert oder Ersatzanteil. Eine orange Raute am Zellrand und ein
+erfundenen Nullwert oder Ersatzanteil. Eine Raute am Zellrand und ein
 dauerhafter Hinweis kennzeichnen unvollständige Tage auch bei ausgeschalteter
 Legende, Wertanzeige oder Tooltip.
 

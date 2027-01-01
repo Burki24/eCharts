@@ -2,6 +2,10 @@
 
 ## Behoben
 
+- In Kachel und IPSView folgt die Füllung der Scatter-Bereichsauswahl der
+  Design-Akzentfarbe. CalendarPie markiert unvollständige Tage mit der
+  Warnfarbe. Fehlt die jeweilige Farbe, bleibt der bisherige Standard erhalten.
+
 - Nach einem Modulupdate oder Symcon-Neustart aktualisieren sich Kachel und
   gespeicherte IPSView-Seite automatisch, sobald das Gateway wieder aktiv
   ist. Eine Änderung der Diagrammeinstellungen ist dafür nicht mehr nötig.

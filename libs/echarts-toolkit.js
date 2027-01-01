@@ -41,6 +41,7 @@ window.SYMC_ECHARTS_TOOLKIT = function (bootstrap) {
             if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) { colors[key] = value; }
         });
         toolkit.colors = colors;
+        toolkit.designAccent = accent;
         toolkit.series = null;
         Object.keys(original).forEach(function (name) {
             var theme = original[name];

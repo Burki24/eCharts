@@ -14,7 +14,7 @@ const palette = {
     track: '#34363b', accent: '#55cbb5', seriesColors: ['#5588cc', '#dd8844']
 };
 
-function render(model, mode = 'symcon', width = 700, height = 410) {
+function render(model, mode = 'symcon', width = 700, height = 410, toolkitColors) {
     const chartElement = { hidden: false, clientWidth: width, clientHeight: height,
         addEventListener: () => {}, getBoundingClientRect: () => ({ left: 0, top: 0, width, height }) };
     const emptyElement = { hidden: true, textContent: '' };
@@ -57,6 +57,11 @@ function render(model, mode = 'symcon', width = 700, height = 410) {
     vm.runInNewContext(designSource, { window });
     vm.runInNewContext(zoomSource, { window });
     vm.runInNewContext(selectionSource, { window });
+    if (toolkitColors) {
+        window.SYMC_VISUALIZATION.options.visuToolkit = toolkitColors;
+        document.head = { appendChild() {} };
+        vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'libs', 'echarts-toolkit.js'), 'utf8'), { window, document });
+    }
     vm.runInNewContext(source, { window, document });
     return { option, window, chartElement, emptyElement, warningElement, selectionElement, errorElement,
         emit: (name, event) => listeners[name](event),
@@ -249,6 +254,26 @@ const selectable = render({ ...model, scatter: { ...model.scatter, style: {
 } } });
 assert.deepEqual(Array.from(selectable.option.brush.toolbox), ['rect', 'clear']);
 assert.equal(selectable.option.brush.brushMode, 'single');
+const defaultFill = 'rgba(85, 203, 181, 0.12)';
+assert.equal(selectable.option.brush.brushStyle.color, defaultFill);
+for (const mode of ['symcon', 'ipsview']) {
+    const view = render({ ...model, scatter: { ...model.scatter, style: {
+        ...model.scatter.style, enableBrush: true
+    } } }, mode, 700, 410, { '--visu-toolkit-design-accent': '#FF00CC', info: '#112233' });
+    const brush = () => view.currentOption().brush.brushStyle;
+    assert.equal(brush().color, 'rgba(255, 0, 204, 0.12)');
+    assert.equal(brush().borderColor, '#FF00CC');
+    const update = colors => view.window.handleMessage({ type: 'visu-toolkit-status', colors });
+    update({ '--visu-toolkit-design-accent': '#006633' });
+    assert.equal(brush().color, 'rgba(0, 102, 51, 0.12)');
+    update({ info: '#112233' });
+    assert.equal(brush().borderColor, '#112233');
+    assert.equal(brush().color, defaultFill);
+    update({ '--visu-toolkit-design-accent': '#000000' });
+    assert.equal(brush().color, 'rgba(0, 0, 0, 0.12)');
+    update({ '--visu-toolkit-design-accent': '#BAD' });
+    assert.equal(brush().color, defaultFill);
+}
 assert.equal(selectable.option.toolbox.feature.brush.title.rect, 'Select points');
 const smallTools = render({ ...model, scatter: { ...model.scatter, style: {
     ...model.scatter.style, enableBrush: true

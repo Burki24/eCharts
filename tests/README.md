@@ -2190,7 +2190,7 @@ Quellen, ohne eine Symcon-Instanz zu benötigen. Sie ersetzen keinen Test in
 der nativen Kachel oder in IPSView.
 
 Der GitHub-Workflow `.github/workflows/tests.yml` verwendet zusätzlich
-`Burki24/Symcon_ModuleCI/php-tests@v1.0.0`. Die gemeinsame Action prüft unter
+`Burki24/Symcon_ModuleCI/php-tests@v1.3.0`. Die gemeinsame Action prüft unter
 PHP 8.5 alle PHP-Dateien auf Syntax, validiert die JSON-Dateien und startet
 anschließend denselben lokalen Testeinstieg. Der Workflow
 `.github/workflows/style.yml` verwendet

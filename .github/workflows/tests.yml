@@ -31,4 +31,4 @@ jobs:
         run: npm run audit:dependencies
 
       - name: Run shared module tests
-        uses: Burki24/Symcon_ModuleCI/php-tests@v1.0.0
+        uses: Burki24/Symcon_ModuleCI/php-tests@v1.3.0

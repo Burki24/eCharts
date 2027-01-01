@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+require_once (getenv('SYMCON_MODULE_CI_ROOT') ?: dirname(__DIR__, 2) . '/Symcon_ModuleCI') . '/php-tests/scripts/VisuToolkitCheck.php';
+VisuToolkitCheck::colors(dirname(__DIR__));
+
 require __DIR__ . '/visu_toolkit_fixture.php';
 
 function IPS_GetProperty(int $id, string $key): int
@@ -120,6 +123,7 @@ foreach (glob(dirname(__DIR__) . '/ECharts*/visualization/index.html') as $templ
     $instance->SetTestProperty('IPSViewUseTileDesign', true);
     $instance->ApplyChanges();
     $fields = json_decode($instance->GetConfigurationForm(), true, 512, JSON_THROW_ON_ERROR)['elements'];
+    VisuToolkitCheck::form($fields, 9001, true, true);
     foreach (['VisuToolkitDesignSelection', 'IPSViewVisuToolkitDesignSelection'] as $name) {
         $selector = findGaugeFormElement($fields, $name);
         assertGatewayGauge(in_array([9001, true], array_map(static fn (array $option): array => array_column($option['value'], 'value'), $selector['options']), true), "$family offers $name.");

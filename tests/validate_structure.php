@@ -595,7 +595,7 @@ if (is_file($testsWorkflowPath)) {
         '  tests:',
         'name: tests',
         'uses: actions/checkout@v6',
-        'uses: Burki24/Symcon_ModuleCI/php-tests@v1.0.0'
+        'uses: Burki24/Symcon_ModuleCI/php-tests@v1.3.0'
     ] as $requiredWorkflowContent) {
         if (!str_contains($testsWorkflow, $requiredWorkflowContent)) {
             $errors[] = 'Tests workflow is missing required content: ' . $requiredWorkflowContent;
@@ -628,7 +628,7 @@ if (is_file($metadataWorkflowPath)) {
         'vars.HELPER_SYNC_APP_CLIENT_ID',
         'secrets.HELPER_SYNC_APP_PRIVATE_KEY',
         'actions/checkout@v6',
-        'Burki24/Symcon_ModuleCI/php-tests@v1.0.0',
+        'Burki24/Symcon_ModuleCI/php-tests@v1.3.0',
         'python3 .github/scripts/update_library_metadata.py',
         "'CHORE: Update library metadata'"
     ] as $requiredWorkflowContent) {

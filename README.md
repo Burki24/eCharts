@@ -170,13 +170,17 @@ im Formular entfernt sie; vorhandene IPSView-Verknüpfungen würden dann ungült
 ### Farben aus Visu Toolkit
 
 Wenn Du Pittis Visu Toolkit mit einer Visu Zentrale verwendest, wähle im
-Kacheldesigner unter **Farben aus Visu Toolkit** die Option **Farben übernehmen**.
+Kacheldesigner unter **Gestaltungsquelle** die Farbübernahme oder das vollständige
+Design. Beim vollständigen Design ab Toolkit 1.5 haben die Kartenfarben und
+der Designakzent Vorrang. Fehlt der Akzent, gilt wieder die bisherige Farbe.
+**Textkontrast der Auswahl automatisch korrigieren** ist standardmäßig aus.
+Bei einem Kontrast unter 4,5:1 verwendet die Auswahl Schwarz oder Weiß.
 Bei mehreren Zentralen wählst Du die gewünschte Instanz. Speichere die Auswahl
 mit **Übernehmen**. Eine Zuordnung einzelner Farben ist nicht erforderlich.
 
 Mit **Kacheldesign verwenden** folgt IPSView derselben Zentrale. Für eine
 eigene Auswahl schaltest Du diese Option aus. Beim Kopieren des Kacheldesigns
-übernimmt der IPSView-Entwurf auch die Farbquelle.
+übernimmt der IPSView-Entwurf auch die Gestaltungsquelle und die Kontrastoption.
 
 - Automatisch eingefärbte Datenreihen verwenden der Reihe nach Blau, Grün,
   Gelb, Rot, Violett, Orange, Grau und Braun. Für längere Reihenlisten
@@ -184,7 +188,7 @@ eigene Auswahl schaltest Du diese Option aus. Beim Kopieren des Kacheldesigns
 - Je nach Diagramm steuern die Rollen Information, Erfolg, Warnung, Fehler,
   Ereignis, Aufgabe, Neutral und Alle die passenden Akzente. So kann etwa
   ein Wasserfalldiagramm Zunahmen und Abnahmen getrennt hervorheben.
-- Eigene Reihenfarben, Hintergrund und Schrift bleiben erhalten. Bei
+- Eigene Reihenfarben bleiben erhalten. Bei reiner Farbübernahme bleiben auch Hintergrund und Schrift erhalten. Bei
   JSLive-Importen hebt die Zentrale nur Warnungen und Fehler hervor.
   Die importierten Farben bleiben erhalten.
 

@@ -27,6 +27,14 @@ assert.equal(options.echartsThemes.auto.accent, auto.accent);
 assert.doesNotMatch(sheet.textContent, /display|#CCAA33/);
 assert.equal(toolkit.receive({status:'ready', visuToolkit:{blue:'#123ABC'}}), false);
 assert.equal(toolkit.series[0], '#123ABC');
+assert.equal(toolkit.receive({type:'visu-toolkit-status',colors:{
+    '--visu-toolkit-info': '#FF1111', '--visu-toolkit-design-accent': '#00CDAB',
+    '--visu-toolkit-selection': '#00CDAB', '--visu-toolkit-selection-text': '#000000'
+},theme:{'--symc-background':'#FFFFFF','--symc-text':'#112233'}}), true);
+assert.equal(options.echartsThemes.auto.accent, '#00CDAB');
+assert.equal(options.echartsThemes.auto.background, '#FFFFFF');
+assert.match(sheet.textContent, /focus-visible.*outline-color:#00CDAB/);
+assert.match(sheet.textContent, /aria-pressed=true.*color:#000000/);
 assert.equal(toolkit.receive({type:'visu-toolkit-status',colors:{}}), true);
 assert.equal(sheet.textContent, '');
 assert.equal(toolkit.series, null);

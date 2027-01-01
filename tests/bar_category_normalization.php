@@ -145,17 +145,21 @@ declare(strict_types=1);
         if (function_exists('WWXVT_GetColors')) {
             $chart->SetTestProperty('VisuToolkitColorSource', 9001);
             $chart->SetTestProperty('IPSViewVisuToolkitColorSource', 9001);
+            $GLOBALS['testChartPalettes'][9001]['design'] = ['accentColor' => '#00CDAB', 'onAccentColor' => '#FFFFFF', 'defaultCardColor' => '#FFFFFF', 'onDefaultCardColor' => '#000000'];
+            $chart->SetTestProperty('VisuToolkitUseDesign', true);
+            $chart->SetTestProperty('IPSViewVisuToolkitUseDesign', true);
             $chart->ApplyChanges();
             foreach ([$chart->GetVisualizationTile(), $chart->GetIPSViewHTML()] as $document) {
                 preg_match('/window\.SYMC_VISUALIZATION = (.*?);<\/script>/s', $document, $matches);
                 $bootstrap = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
                 $state = $bootstrap['state'] ?? json_decode(gzdecode(base64_decode($bootstrap['options']['compressedStateGzipBase64'], true)), true, 512, JSON_THROW_ON_ERROR);
                 assertGatewayGauge(
-                    strlen($document) < SYMCON_OUTPUT_BUFFER_LIMIT && isset($bootstrap['options']['visuToolkit']['blue'])
+                    strlen($document) < SYMCON_OUTPUT_BUFFER_LIMIT && isset($bootstrap['options']['visuToolkit']['blue'], $bootstrap['options']['visuToolkit']['--visu-toolkit-selection'])
                     && count($state['chart']['items'] ?? []) === 100,
                     'The linked page must retain all 100 bars under the output limit. ' . strlen($document) . ' ' . implode(',', array_keys($state))
                 );
             }
+            unset($GLOBALS['testChartPalettes'][9001]['design']);
         }
     } finally {
         $GLOBALS['symconTestVariables'] = $savedVariables;

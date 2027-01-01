@@ -15,6 +15,8 @@ trait EChartsVisuToolkit
         VisuToolkitColors as private AllToolkitColors;
     }
 
+    protected const VISU_TOOLKIT_DESIGN_OUTPUTS = ['tile', 'ipsview'];
+    protected const VISU_TOOLKIT_SELECTION_OUTPUTS = ['tile', 'ipsview'];
     protected const VISU_TOOLKIT_ROLES = [];
     protected const VISU_TOOLKIT_IPSVIEW_ROLES = [];
     protected const VISU_TOOLKIT_BINDINGS = [
@@ -79,6 +81,19 @@ trait EChartsVisuToolkit
         return $defaults;
     }
 
+    /** Imported models use only the palette for notices. Omit design and contrast controls. */
+    private function ChartToolkitFormItems(bool $ipsView): array
+    {
+        $items = $this->VisuToolkitFormItems($ipsView);
+        if (!method_exists($this, 'HasJSLiveImport') || !$this->HasJSLiveImport() || !str_ends_with($items[0]['name'] ?? '', 'VisuToolkitDesignSelection')) {
+            return $items;
+        }
+        $select = $items[0];
+        $mode = ($ipsView ? 'IPSView' : '') . 'VisuToolkitUseDesign';
+        $select['options'] = array_values(array_filter($select['options'], static fn (array $option): bool => !array_column($option['value'], 'value', 'name')[$mode]));
+        return [$select, ...array_filter(array_slice($items, 1), static fn (array $item): bool => $item['type'] === 'ExpansionPanel')];
+    }
+
     private function ChartToolkitForm(array $form, array $tileColors, array $ipsColors): array
     {
         if (!$tileColors && !$ipsColors) {
@@ -101,7 +116,16 @@ trait EChartsVisuToolkit
                 }
                 if ($ipsView && $this->ReadPropertyBoolean('IPSViewUseTileDesign')) {
                     $items[0]['enabled'] = false;
-                    $items = [$items[0], ...array_slice($tileColors, 1)];
+                    // Reuse the tile legend, but never duplicate its checkbox or modify its setting.
+                    $legend = array_filter(array_slice($tileColors, 1), static fn (array $item): bool => !isset($item['name']));
+                    $controls = array_filter(array_slice($ipsColors, 1), static fn (array $item): bool => ($item['name'] ?? '') === 'IPSViewAutoSelectionContrast');
+                    $items = [$items[0], ...$legend, ...$controls];
+                    foreach ($items as &$item) {
+                        if (isset($item['name'])) {
+                            $item['enabled'] = false;
+                        }
+                    }
+                    unset($item);
                 }
                 $hint = $imported
                     ? $this->TranslateHelperTextFromDirectory(__DIR__, 'DesignerColorGuide', 'toolkitImport', 'Imported colors stay unchanged. The toolkit highlights warnings and errors.')
@@ -116,8 +140,10 @@ trait EChartsVisuToolkit
 
     private function ChartToolkitAvailability(bool $inherit): void
     {
-        if ($this->VisuToolkitFormItems(true)) {
-            $this->UpdateFormField('IPSViewVisuToolkitColorSource', 'enabled', !$inherit);
+        foreach ($this->ChartToolkitFormItems(true) as $item) {
+            if (isset($item['name'])) {
+                $this->UpdateFormField($item['name'], 'enabled', !$inherit);
+            }
         }
     }
 
@@ -128,7 +154,11 @@ trait EChartsVisuToolkit
         if ($this->ReadPropertyInteger(($own ? 'IPSView' : '') . 'VisuToolkitColorSource') <= 0) {
             return null;
         }
-        return $this->VisuToolkitColors($own);
+        $colors = $this->VisuToolkitColors($own);
+        if (!method_exists($this, 'VisuToolkitSelectionColors') || (method_exists($this, 'HasJSLiveImport') && $this->HasJSLiveImport())) {
+            return $colors;
+        }
+        return $colors + $this->VisuToolkitSelectionColors($own) + $this->VisualizationThemeDesignTokens($this->VisuToolkitDesign($own));
     }
 
     /** Send only a palette change. Existing chart selection and archive windows stay local to the client. */

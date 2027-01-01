@@ -21,7 +21,9 @@ final class EChartsJSLiveTargetSnapshot
         $configuration = json_decode(IPS_GetConfiguration($id), true, 64, JSON_THROW_ON_ERROR);
         // Keep pre-toolkit journal entries comparable. An explicit choice, including Off, is a real edit.
         foreach (['VisuToolkitInstance' => 0, 'IPSViewVisuToolkitInstance' => 0,
-            'VisuToolkitColorSource'    => -1, 'IPSViewVisuToolkitColorSource' => -1] as $name => $default) {
+            'VisuToolkitColorSource'    => -1, 'IPSViewVisuToolkitColorSource' => -1,
+            'VisuToolkitUseDesign'      => false, 'IPSViewVisuToolkitUseDesign' => false,
+            'TileAutoSelectionContrast' => false, 'IPSViewAutoSelectionContrast' => false] as $name => $default) {
             if (($configuration[$name] ?? null) === $default) {
                 unset($configuration[$name]);
             }

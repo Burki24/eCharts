@@ -47,6 +47,8 @@ foreach (glob(dirname(__DIR__) . '/ECharts*/visualization/index.html') as $templ
     $inputs['IPSViewUseTileDesign'] = false;
     $inputs['IPSViewAdaptToBackground'] = false;
     $inputs['VisuToolkitColorSource'] = 9001;
+    $inputs['VisuToolkitUseDesign'] = true;
+    $inputs['TileAutoSelectionContrast'] = true;
     $inputs['ChartBackgroundColor'] = 0x174C62;
     $inputs['IPSViewChartBackgroundColor'] = 0xD90413;
     $groupColors = [['Group' => 'Group A', 'Color' => 0], ['Group' => 'Group B', 'Color' => 0xCC7744]];
@@ -81,6 +83,8 @@ foreach (glob(dirname(__DIR__) . '/ECharts*/visualization/index.html') as $templ
     assertGatewayGauge(
         ($edits['IPSViewUseTileDesign'] ?? null) === false
         && ($edits['IPSViewVisuToolkitColorSource'] ?? null) === 9001
+        && ($edits['IPSViewVisuToolkitUseDesign'] ?? null) === true
+        && ($edits['IPSViewAutoSelectionContrast'] ?? null) === true
         && ($edits['IPSViewChartBackgroundColor'] ?? null) === 0x174C62,
         "$family must stage the unsaved Tile color and independent mode."
     );

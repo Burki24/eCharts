@@ -4,6 +4,15 @@ declare(strict_types=1);
 
 require __DIR__ . '/visu_toolkit_fixture.php';
 
+function IPS_GetProperty(int $id, string $key): int
+{
+    return in_array($id, [9001, 9002], true) && $key === 'Visualization' ? 9003 : 0;
+}
+
+$GLOBALS['symconTestInstances'][9003] = [
+    'InstanceStatus' => IS_ACTIVE, 'ModuleInfo' => ['ModuleID' => '{B5B875BB-9B76-45FD-4E67-2607E45B3AC4}']
+];
+
 $chart = new EChartsGaugeSingle();
 $chart->Create();
 $chart->SetTestProperty('SourceVariableID', 4711);
@@ -20,16 +29,32 @@ $read = static function (string $html): ?array
     return json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR)['options']['visuToolkit'] ?? null;
 };
 assertGatewayGauge($read($tile()) === null && $read($page()) === null, 'Installing a core must not opt in existing charts.');
-assertGatewayGauge(findGaugeFormElement($form(), 'VisuToolkitColorSource') !== null, 'The tile designer offers a color source.');
-assertGatewayGauge(findGaugeFormElement($form(), 'IPSViewVisuToolkitColorSource')['enabled'] === false, 'The inherited color source is read-only.');
+assertGatewayGauge(findGaugeFormElement($form(), 'VisuToolkitDesignSelection') !== null, 'The tile designer offers a color source.');
+assertGatewayGauge(findGaugeFormElement($form(), 'IPSViewVisuToolkitDesignSelection')['enabled'] === false, 'The inherited color source is read-only.');
 $chart->SetTestProperty('VisuToolkitColorSource', 9001);
 $chart->SetTestProperty('IPSViewVisuToolkitColorSource', 9002);
 $chart->ApplyChanges();
 assertGatewayGauge($read($tile())['info'] === '#123456' && $read($page()) === $read($tile()), 'IPSView follows the tile including the palette.');
 assertGatewayGauge(!isset($read($tile())['red']) && $read($tile())['blue'] === '#4488DD', 'Malformed entries do not discard valid colors.');
-$chart->SetTestProperty('IPSViewUseTileDesign', false);
+$testDesign = ['accentColor' => '#00CDAB', 'onAccentColor' => '#FFFFFF', 'defaultCardColor' => '#FFFFFF', 'onDefaultCardColor' => '#000000'];
+$GLOBALS['testChartPalettes'][9001]['design'] = $testDesign;
+$GLOBALS['testChartPalettes'][9002]['design'] = $testDesign;
+$chart->SetTestProperty('VisuToolkitUseDesign', true);
 $chart->ApplyChanges();
-assertGatewayGauge(findGaugeFormElement($form(), 'IPSViewVisuToolkitColorSource')['enabled'] ?? true, 'The independent selector is active.');
+assertGatewayGauge($read($tile())['--visu-toolkit-design-accent'] === '#00CDAB' && $read($page()) === $read($tile()), 'Copy the effective tile design when linked.');
+assertGatewayGauge(findGaugeFormElement($form(), 'IPSViewAutoSelectionContrast')['enabled'] === false, 'Disable the inherited correction setting.');
+$chart->SetTestProperty('IPSViewUseTileDesign', false);
+$chart->SetTestProperty('IPSViewVisuToolkitUseDesign', true);
+$chart->ApplyChanges();
+assertGatewayGauge($read($page())['--visu-toolkit-selection-text'] === '#FFFFFF', 'Keep the accent text by default.');
+$chart->SetTestProperty('IPSViewAutoSelectionContrast', true);
+$chart->ApplyChanges();
+assertGatewayGauge($read($page())['--visu-toolkit-selection-text'] === '#000000' && $read($tile())['--visu-toolkit-on-accent'] === '#FFFFFF', 'Correct low contrast in IPSView only.');
+$chart->SetTestProperty('VisuToolkitUseDesign', false);
+$chart->SetTestProperty('IPSViewVisuToolkitUseDesign', false);
+unset($GLOBALS['testChartPalettes'][9001]['design'], $GLOBALS['testChartPalettes'][9002]['design']);
+$chart->ApplyChanges();
+assertGatewayGauge(findGaugeFormElement($form(), 'IPSViewVisuToolkitDesignSelection')['enabled'] ?? true, 'The independent selector is active.');
 assertGatewayGauge($read($page())['info'] === '#987654', 'IPSView can use another core.');
 $oldPage = $page();
 $GLOBALS['testChartPalettes'][9001]['roles']['info'] = '#FF1111';
@@ -89,14 +114,15 @@ foreach (glob(dirname(__DIR__) . '/ECharts*/visualization/index.html') as $templ
     $instance->Create();
     $settings = $instance->GetTestProperties();
     assertGatewayGauge($settings['VisuToolkitColorSource'] === -1 && $settings['IPSViewVisuToolkitColorSource'] === -1, "$family preserves existing installations.");
+    assertGatewayGauge(!$settings['TileAutoSelectionContrast'] && !$settings['IPSViewAutoSelectionContrast'], "$family defaults to unchanged text.");
     $instance->SetTestProperty('VisuToolkitColorSource', 9001);
     $instance->SetTestProperty('EnableIPSView', true);
     $instance->SetTestProperty('IPSViewUseTileDesign', true);
     $instance->ApplyChanges();
     $fields = json_decode($instance->GetConfigurationForm(), true, 512, JSON_THROW_ON_ERROR)['elements'];
-    foreach (['VisuToolkitColorSource', 'IPSViewVisuToolkitColorSource'] as $name) {
+    foreach (['VisuToolkitDesignSelection', 'IPSViewVisuToolkitDesignSelection'] as $name) {
         $selector = findGaugeFormElement($fields, $name);
-        assertGatewayGauge(in_array(9001, array_column($selector['options'], 'value'), true), "$family offers $name.");
+        assertGatewayGauge(in_array([9001, true], array_map(static fn (array $option): array => array_column($option['value'], 'value'), $selector['options']), true), "$family offers $name.");
     }
     $expected = [];
     foreach ($expectedDefaults[$family] ?? [] as $field => $role) {
@@ -120,6 +146,15 @@ foreach (glob(dirname(__DIR__) . '/ECharts*/visualization/index.html') as $templ
         assertGatewayGauge(($options['visuToolkitDefaults'] ?? []) == $expected, "$family maps only the expected fixed defaults.");
         assertGatewayGauge($read($html)['blue'] === '#4488DD' && str_contains($html, 'window.SYMC_ECHARTS_TOOLKIT = function'), "$family includes the selected source and renderer.");
     }
+    $GLOBALS['testChartPalettes'][9001]['design'] = $testDesign;
+    $instance->SetTestProperty('VisuToolkitUseDesign', true);
+    $instance->SetTestProperty('TileAutoSelectionContrast', true);
+    $instance->ApplyChanges();
+    foreach ([$instance->GetVisualizationTile(), $instance->GetIPSViewHTML()] as $html) {
+        $colors = $read($html);
+        assertGatewayGauge($colors['--visu-toolkit-design-accent'] === '#00CDAB' && $colors['--visu-toolkit-on-accent'] === '#000000', "$family inherits the design accent and corrected contrast.");
+    }
+    unset($GLOBALS['testChartPalettes'][9001]['design']);
     $families++;
 }
 assertGatewayGauge($families === 30, 'Verify every regular chart family.');

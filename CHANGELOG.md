@@ -8,6 +8,9 @@
 
 ## Verbessert
 
+- Bei vollständiger Designübernahme aus dem Visu Toolkit hat die Akzentfarbe
+  für Auswahl und Fokus Vorrang. Die automatische Textkorrektur für die Auswahl
+  lässt sich je Ausgabe einschalten und ist zunächst deaktiviert.
 - Kachel und IPSView können die automatischen Reihenfarben und Akzente aus
   Pittis Visu Toolkit übernehmen. IPSView kann der Kachel folgen oder eine
   eigene Visu Zentrale verwenden. Auch feste Standardfarben für Kerzen,

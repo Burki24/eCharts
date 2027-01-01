@@ -345,7 +345,8 @@ foreach (glob(__DIR__ . '/fixtures/jslive-packages/*.json') as $file) {
         $sections = array_column(array_filter($items, static fn (array $item): bool => isset($item['name'])), 'items', 'name');
         jsliveTargetAssert(
             array_keys($sections) === [...$expected, $baseName . 'Typography', $baseName . 'Layout', $baseName . 'Guide']
-            && findGaugeFormElement($sections[$expected[array_key_last($expected)]], $prefix . 'VisuToolkitColorSource') !== null
+            && findGaugeFormElement($sections[$expected[array_key_last($expected)]], $prefix . 'VisuToolkitDesignSelection') !== null
+            && findGaugeFormElement($sections[$expected[array_key_last($expected)]], ($prefix === '' ? 'Tile' : 'IPSView') . 'AutoSelectionContrast') === null
             && findGaugeFormElement($sections[$baseName . 'Typography'], $prefix . 'JSLiveFontSizePercent') !== null
             && findGaugeFormElement($sections[$baseName . 'Layout'], $prefix . 'JSLiveShowTooltip') !== null
             && ($prefix === '' || (findGaugeFormElement($sections['IPSViewDesignerOutput'], 'EnableIPSView') !== null

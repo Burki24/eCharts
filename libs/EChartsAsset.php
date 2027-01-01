@@ -757,7 +757,9 @@ final class EChartsAsset
         }
 
         if ($colors) {
-            $palette['accent'] = $colors['info'] ?? $palette['accent'];
+            $palette['accent'] = $colors['--visu-toolkit-design-accent'] ?? $colors['info'] ?? $palette['accent'];
+            $palette['background'] = $colors['--symc-background'] ?? $palette['background'];
+            $palette['text'] = $colors['--symc-text'] ?? $palette['text'];
             $keys = ['blue', 'green', 'yellow', 'red', 'violet', 'orange', 'gray', 'brown'];
             if (array_intersect_key($colors, array_flip($keys))) {
                 $series = [];

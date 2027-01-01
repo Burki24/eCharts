@@ -35,7 +35,7 @@ trait EChartsIPSViewDesignForm
             $this->StageDesignCopy($values, $controls);
             $configuration['IPSViewUseTileDesign'] = false;
             foreach ($values as $name => $value) {
-                $configuration['IPSView' . $name] = $value;
+                $configuration[self::IPSViewCopyTarget($name)] = $value;
             }
             foreach (['UpdateIPSViewGaugePreviewFromForm', 'UpdateGaugePreviewFromForm',
                 'UpdateTimeSeriesPreviewFromForm', 'UpdateBarPreviewFromForm'] as $preview) {
@@ -56,8 +56,10 @@ trait EChartsIPSViewDesignForm
             $controls = self::IndependentDesignControls($form['elements']);
             $fields = self::DesignCopyFields($form['elements'], $controls);
             // Forms opened before a core was installed can still copy their existing fields.
-            if (!array_key_exists('VisuToolkitColorSource', $Values)) {
-                unset($fields['VisuToolkitColorSource']);
+            foreach (['VisuToolkitColorSource', 'VisuToolkitUseDesign', 'TileAutoSelectionContrast'] as $name) {
+                if (!array_key_exists($name, $Values)) {
+                    unset($fields[$name]);
+                }
             }
             if (array_diff_key($Values, $fields) !== [] || array_diff_key($fields, $Values) !== []) {
                 throw new \InvalidArgumentException('Invalid Tile design field selection.');
@@ -104,6 +106,11 @@ trait EChartsIPSViewDesignForm
         // Families with conditional design fields reuse their own visibility handlers.
     }
 
+    private static function IPSViewCopyTarget(string $name): string
+    {
+        return $name === 'TileAutoSelectionContrast' ? 'IPSViewAutoSelectionContrast' : 'IPSView' . $name;
+    }
+
     private function StageDesignCopy(array $values, array $controls): void
     {
         $this->UpdateFormField('IPSViewUseTileDesign', 'value', false);
@@ -112,7 +119,7 @@ trait EChartsIPSViewDesignForm
             if (is_array($value)) {
                 $this->UpdateFormField('IPSView' . $name, 'values', json_encode($value, JSON_THROW_ON_ERROR));
             } else {
-                $this->UpdateFormField('IPSView' . $name, 'value', $value);
+                $this->UpdateFormField(self::IPSViewCopyTarget($name), 'value', $value);
             }
         }
         if (array_key_exists('AnimationEnabled', $values) && method_exists($this, 'UpdateAnimationForm')) {
@@ -144,7 +151,7 @@ trait EChartsIPSViewDesignForm
             if (isset($inputs[self::IPSVIEW_COPY_BUTTON])) {
                 // The same switch and button delimit both the source form and its final nested layout.
                 return array_slice($inputs, array_search(self::IPSVIEW_COPY_BUTTON, array_keys($inputs), true))
-                    + array_intersect_key($inputs, ['IPSViewVisuToolkitColorSource' => true]);
+                    + array_intersect_key($inputs, ['IPSViewVisuToolkitColorSource' => true, 'IPSViewVisuToolkitDesignSelection' => true, 'IPSViewAutoSelectionContrast' => true]);
             }
         }
         throw new RuntimeException('The IPSView designer is missing.');
@@ -155,7 +162,13 @@ trait EChartsIPSViewDesignForm
         $inputs = self::DesignInputs($elements);
         $fields = [];
         foreach ($controls as $target => $control) {
-            $source = substr($target, strlen('IPSView'));
+            if ($target === 'IPSViewVisuToolkitDesignSelection') {
+                // A multi-value Select binds its two properties, not the display name.
+                $fields['VisuToolkitColorSource'] = 'Select';
+                $fields['VisuToolkitUseDesign'] = 'CheckBox';
+                continue;
+            }
+            $source = $target === 'IPSViewAutoSelectionContrast' ? 'TileAutoSelectionContrast' : substr($target, strlen('IPSView'));
             if ($control['type'] !== 'Button' && str_starts_with($target, 'IPSView') && isset($inputs[$source])) {
                 $fields[$source] = $control['type'];
             }
@@ -164,11 +177,15 @@ trait EChartsIPSViewDesignForm
     }
 
     /** Reuse the final family-specific preview action with the same, still unsaved form values. */
-    private static function WireDesignCopy(array &$elements, bool $copyToolkit): void
+    private static function WireDesignCopy(array &$elements, array $tileColors): void
     {
         $fields = self::DesignCopyFields($elements, self::IndependentDesignControls($elements));
-        if ($copyToolkit) {
+        if ($tileColors) {
             $fields['VisuToolkitColorSource'] = 'Select';
+            if ($tileColors[0]['name'] === 'VisuToolkitDesignSelection') {
+                $fields['VisuToolkitUseDesign'] = 'CheckBox';
+                $fields['TileAutoSelectionContrast'] = 'CheckBox';
+            }
         }
         foreach ($elements as &$panel) {
             if (($panel['caption'] ?? '') !== 'IPSView design') {
@@ -185,12 +202,13 @@ trait EChartsIPSViewDesignForm
                 }
                 $script = '$designCopy = []; $IPSViewUseTileDesign = false; ';
                 foreach ($fields as $name => $type) {
+                    $target = self::IPSViewCopyTarget($name);
                     if ($type === 'List') {
                         $script .= '$IPSView' . $name . ' = []; foreach ($' . $name . ' as $designRow) { $IPSView' . $name . '[] = $designRow; } ';
                     } else {
-                        $script .= '$IPSView' . $name . ' = $' . $name . '; ';
+                        $script .= '$' . $target . ' = $' . $name . '; ';
                     }
-                    $script .= '$designCopy[' . var_export($name, true) . '] = $IPSView' . $name . '; ';
+                    $script .= '$designCopy[' . var_export($name, true) . '] = $' . $target . '; ';
                 }
                 $button['onClick'] = $script . $button['onClick'] . ' ' . $preview;
                 return;
@@ -203,7 +221,7 @@ trait EChartsIPSViewDesignForm
     {
         $tileColors = $this->VisuToolkitFormItems(false);
         $ipsColors = $this->VisuToolkitFormItems(true);
-        self::WireDesignCopy($form['elements'], $tileColors && $ipsColors);
+        self::WireDesignCopy($form['elements'], $ipsColors ? $tileColors : []);
         $form['elements'] = $this->WithAnimationFormSections($form['elements']);
         $designer = new EChartsDesignerSections();
         $help = $this->TranslateHelperTextFromDirectory(

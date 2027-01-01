@@ -396,7 +396,7 @@ trait EChartsJSLiveTarget
                 'onClick'                => $draft . 'echo ' . $prefix . '_PreviewJSLiveImportDesign($id, json_encode($draft), ' . ($ipsView ? 'true' : 'false') . ');'];
         }
         $form['actions'][] = $donationSection;
-        return $this->EncodeConfigurationForm($this->ChartToolkitForm($form, $this->VisuToolkitFormItems(false), $this->VisuToolkitFormItems(true)));
+        return $this->EncodeConfigurationForm($this->ChartToolkitForm($form, $this->ChartToolkitFormItems(false), $this->ChartToolkitFormItems(true)));
     }
 
     private function JSLiveImportErrorState(): array

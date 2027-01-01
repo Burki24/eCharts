@@ -118,6 +118,8 @@ Quellwerte, Darstellungen oder vorhandenen Archivdaten.
 
 ### Kachel und IPSView gestalten
 
+[Farben und Design aus dem Visu Toolkit übernehmen](#farben-aus-visu-toolkit)
+
 Im **Kachel-Designer** stehen Theme, Diagrammhintergrund und Titelfarbe unter
 **Farben**. Im **IPSView-Designer** aktivieren Sie die WebContent-Ausgabe
 unter **Ausgabe und Verbindung**. Dort wählen Sie auch die Hintergrundanpassung
@@ -169,14 +171,31 @@ im Formular entfernt sie; vorhandene IPSView-Verknüpfungen würden dann ungült
 
 ### Farben aus Visu Toolkit
 
-Wenn Du Pittis Visu Toolkit mit einer Visu Zentrale verwendest, wähle im
-Kacheldesigner unter **Gestaltungsquelle** die Farbübernahme oder das vollständige
-Design. Beim vollständigen Design ab Toolkit 1.5 haben die Kartenfarben und
-der Designakzent Vorrang. Fehlt der Akzent, gilt wieder die bisherige Farbe.
-**Textkontrast der Auswahl automatisch korrigieren** ist standardmäßig aus.
-Bei einem Kontrast unter 4,5:1 verwendet die Auswahl Schwarz oder Weiß.
-Bei mehreren Zentralen wählst Du die gewünschte Instanz. Speichere die Auswahl
-mit **Übernehmen**. Eine Zuordnung einzelner Farben ist nicht erforderlich.
+Mit dem [Visu Toolkit von Heiko (pitti)](https://community.symcon.de/t/modul-visu-toolkit-html-kacheln-ohne-flackern/145216) kann eine **Visu Zentrale** die Farben mehrerer Ansichten steuern. Die Farben werden automatisch zugeordnet. Die eigene Gestaltung funktioniert auch ohne Toolkit.
+
+1. Richte im Visu Toolkit eine **Visu Zentrale** ein. Für das vollständige Design brauchst Du Visu Toolkit ab Version 1.5 und eine Kachelvisualisierung mit eigenem Design. Wähle diese Visualisierung in der Zentrale aus.
+2. Öffne den Designer der gewünschten Ausgabe. Wähle unter **Gestaltungsquelle** die Zentrale und den gewünschten Umfang. Bei mehreren Zentralen helfen Name und Instanz-ID bei der Auswahl.
+3. Speichere mit **Übernehmen**. Prüfe danach im Designer, welche Farben die Zentrale liefert.
+
+| Gestaltungsquelle | Wirkung |
+| --- | --- |
+| **Eigene Gestaltung verwenden** | Das ist die Voreinstellung. Mit dieser Wahl gelten wieder die gespeicherten lokalen Einstellungen. |
+| **Farben aus Visu Toolkit übernehmen** | Die Ansicht übernimmt die passenden Palettenfarben und Farbrollen. |
+| **Vollständiges Design aus Visu Toolkit übernehmen** | Zusätzlich gelten die passenden Designwerte der Kachelvisualisierung, etwa für Hintergrund, Text und Akzent. |
+
+**Farbrollen** beschreiben, wofür eine Farbe steht. Das Toolkit unterscheidet Information (`info`), Erfolg (`ok`), Warnung (`warning`), Fehler (`error`), Ereignis (`event`), Aufgabe (`task`), Neutral (`neutral`) und Alle (`all`). Jede Ansicht nutzt die für sie passenden Rollen.
+
+Beim vollständigen Design hat die **Design-Akzentfarbe** für Auswahl und Fokus Vorrang. Fehlt sie, gilt die bisherige Farbzuordnung.
+
+**Textkontrast der Auswahl automatisch korrigieren (Design-Akzentfarbe)** ist standardmäßig aus. Schalte die Option ein, wenn der Auswahltext auf der übernommenen Akzentfarbe schwer lesbar ist. Bei einem Kontrast unter 4,5:1 wechselt die Schrift zu Schwarz oder Weiß. Die gespeicherten Farben bleiben erhalten.
+
+**Wenn die Auswahl oder Farben fehlen**
+
+- Ohne kompatible Zentrale und ohne gespeicherte Zuordnung bleibt die Auswahl ausgeblendet.
+- Beim vollständigen Design bedeutet **16/16**, dass die Zentrale alle 16 Designparameter liefert. Welche davon die Ansicht verwendet, hängt vom Modul ab.
+- Fehlt das eigene Design, bleiben die verfügbaren Toolkit-Farben aktiv. Für fehlende Werte und bei Ausfall der Zentrale gelten die bisherigen Einstellungen.
+
+**Besonderheiten der Diagramme**
 
 Mit **Kacheldesign verwenden** folgt IPSView derselben Zentrale. Für eine
 eigene Auswahl schaltest Du diese Option aus. Beim Kopieren des Kacheldesigns
@@ -185,16 +204,13 @@ eigene Auswahl schaltest Du diese Option aus. Beim Kopieren des Kacheldesigns
 - Automatisch eingefärbte Datenreihen verwenden der Reihe nach Blau, Grün,
   Gelb, Rot, Violett, Orange, Grau und Braun. Für längere Reihenlisten
   wiederholt sich die Palette.
-- Je nach Diagramm steuern die Rollen Information, Erfolg, Warnung, Fehler,
-  Ereignis, Aufgabe, Neutral und Alle die passenden Akzente. So kann etwa
-  ein Wasserfalldiagramm Zunahmen und Abnahmen getrennt hervorheben.
+- Bei einem Wasserfalldiagramm kennzeichnen **Erfolg** und **Fehler** die Zunahmen und Abnahmen.
 - CalendarPie verwendet die Warnfarbe für die Raute an unvollständigen Tagen.
   Bei vollständiger Designübernahme nutzt Scatter die Design-Akzentfarbe für
   die Füllung der Bereichsauswahl. Fehlt die jeweilige Farbe, bleibt die
   Raute orange und die Füllung türkis.
-- Eigene Reihenfarben bleiben erhalten. Bei reiner Farbübernahme bleiben auch Hintergrund und Schrift erhalten. Bei
-  JSLive-Importen hebt die Zentrale nur Warnungen und Fehler hervor.
-  Die importierten Farben bleiben erhalten.
+- Eigene Reihenfarben bleiben erhalten. Bei reiner Farbübernahme bleiben auch Hintergrund und Schrift erhalten.
+- Bei JSLive-Importen bietet die Gestaltungsquelle nur die Farbübernahme für Warnungen und Fehler an. Das vollständige Design steht dort nicht zur Wahl. Die importierten Farben bleiben erhalten.
 
 Auch die folgenden festen Standardfarben folgen der Visu Zentrale, sobald
 Du die Übernahme einschaltest. Du musst die Felder dafür nicht umstellen.
@@ -212,9 +228,7 @@ bleibt sichtbar. Wählst Du selbst genau den Standardwert, folgt das Feld
 ebenfalls der Zentrale. Gespeicherte Werte und benutzerdefinierte Farben
 der Messinstrumente bleiben erhalten.
 
-Die Übernahme ist anfangs ausgeschaltet. Fehlt eine Farbe oder fällt die
-Zentrale aus, gelten für die betroffenen Farben wieder die bisherigen
-Einstellungen. Auch nach dem Ausschalten stehen Deine Farben wieder zur Verfügung.
+**Nur IPSView zurücksetzen.** Deaktiviere **Kacheldesign verwenden**, wähle **Eigene Gestaltung verwenden** und speichere mit **Übernehmen**. Die Kachel behält ihre Zentrale.
 
 ### Vorschau und Navigation
 
